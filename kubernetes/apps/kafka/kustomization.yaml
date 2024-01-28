@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - ./namespace.yaml
   - ./kafka/ks.yaml
+  - ./schema-registry/ks.yaml
