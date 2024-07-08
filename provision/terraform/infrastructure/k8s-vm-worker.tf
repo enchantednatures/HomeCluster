@@ -82,7 +82,7 @@ resource "proxmox_virtual_environment_vm" "k8s-work-01" {
     }
     ip_config {
       ipv4 {
-        address = "192.168.1.201/24"
+        address = "192.168.1.202/24"
         gateway = "192.168.1.1"
       }
     }
@@ -102,3 +102,5 @@ resource "local_file" "work-01-ip" {
   filename        = "output/work-01-ip.txt"
   file_permission = "0644"
 }
+
+
