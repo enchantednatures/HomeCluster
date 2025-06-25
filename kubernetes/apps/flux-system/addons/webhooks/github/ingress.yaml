@@ -1,26 +1,23 @@
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
 metadata:
   name: flux-webhook
   namespace: flux-system
   annotations:
     external-dns.alpha.kubernetes.io/target: external.${SECRET_DOMAIN}
-    kubernetes.io/tls-acme: "true"
-    cert-manager.io/cluster-issuer: letsencrypt-production
     external-dns/is-public: "true"
 spec:
-  ingressClassName: external
-  rules:
-    - host: &host flux-webhook.${SECRET_DOMAIN}
-      http:
-        paths:
-          - path: /hook/
-            pathType: Prefix
-            backend:
-              service:
-                name: webhook-receiver
-                port:
-                  number: 80
-  tls:
-    - hosts: [*host]
+  hosts:
+    - flux-webhook.${SECRET_DOMAIN}
+  gateways:
+    - istio-ingress/external-gateway
+  http:
+    - match:
+        - uri:
+            prefix: /hook/
+      route:
+        - destination:
+            host: webhook-receiver.flux-system.svc.cluster.local
+            port:
+              number: 80
