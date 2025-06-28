@@ -9,6 +9,8 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   path: ./kubernetes/apps/tekton-pipelines/tekton-pipelines/app
+  dependsOn:
+    - name: tekton-pipelines
   prune: true
   sourceRef:
     kind: GitRepository
