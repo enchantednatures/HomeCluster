@@ -8,6 +8,9 @@ spec:
   interval: 30m
   path: ./kubernetes/apps
   prune: true
+  dependsOn:
+    - name: cluster-core
+    - name: cluster-infrastructure
   sourceRef:
     kind: GitRepository
     name: home-kubernetes
