@@ -60,7 +60,8 @@ spec:
         - metadata:
             name: elasticsearch-data
           spec:
-            accessModes: [ReadWriteOnce]
+            accessModes:
+              - ReadWriteOnce
             resources:
               requests:
                 storage: 5Gi
