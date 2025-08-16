@@ -2,15 +2,4 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ./ceph-cluster.yaml
-  - ./storage-classes.yaml
-  - ./ceph-object-store.yaml
-  - ./virtual-service.yaml
-  - ./ceph-object-store-secret.sops.yaml
-  - ./ceph-objectstore-admin-user.yaml
-  - ./grafana-dashboard-configmap.yaml
-  - ./networkpolicy.yaml
-  - ./poddisruptionbudget.yaml
-  - ./servicemonitor.yaml
-  # Sample bucket claim for testing - comment out in production
-  # - ./sample-bucket-claim.yaml
+  - ./ks.yaml
