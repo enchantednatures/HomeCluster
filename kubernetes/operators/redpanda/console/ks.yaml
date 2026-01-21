@@ -4,6 +4,8 @@ metadata:
   name: &app console
   namespace: flux-system
 spec:
+  dependsOn:
+    - name: redpanda-cluster
   targetNamespace: redpanda
   commonMetadata:
     labels:
