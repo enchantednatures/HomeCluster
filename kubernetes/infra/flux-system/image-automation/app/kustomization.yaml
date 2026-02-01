@@ -5,6 +5,3 @@ kind: Kustomization
 namespace: flux-system
 resources:
   - ./helmrelease.yaml
-  - ./image-repositories.yaml
-  - ./image-policies.yaml
-  - ./image-update-automation.yaml
