@@ -7,4 +7,5 @@ resources:
   - ./home-assistant/ks.yaml
   - ./home-assistant/backup/ks.yaml
   # - ./home-system-rabbitmq/ks.yaml
-  # - ./node-red/ks.yaml
+  - ./node-red/ks.yaml
+  - ./node-red/backup/ks.yaml
