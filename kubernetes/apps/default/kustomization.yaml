@@ -8,4 +8,6 @@ resources:
   # - ./open-webui-pipelines/ks.yaml
   # - ./dbman/ks.yaml
   # - ./searxng/ks.yaml
+  - ./actual/ks.yaml
+  - ./tandoor/ks.yaml
   - ./sa.yaml
