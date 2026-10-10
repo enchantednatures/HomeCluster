@@ -7,3 +7,4 @@ resources:
   - ./operator/ks.yaml
   - ./csi-addons/ks.yaml
   - ./cluster/ks.yaml
+  - ./exposure/ks.yaml
