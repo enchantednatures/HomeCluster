@@ -59,7 +59,7 @@ spec:
               echo "media prep complete"
           env:
             - name: WIN11_ISO_URL
-              value: "" # 24h Microsoft link from https://www.microsoft.com/en-us/software-download/windows11 or Fido -Win 11 -Ed Pro -Lang English -Arch x64 -GetUrl
+              value: "https://software.download.prss.microsoft.com/dbazure/Windows11_Client_x64_en-us_26300_9457.iso?t=89b820f6-0e41-457c-98cf-731f17c92dfd&P1=1796359251&P2=602&P3=2&P4=QjC2CbrpjOZqQEQHDPJQRtsES7SwpFvgaULPjdY4AowqjpDoL97CRyZtONAIKck5506QAZttp%2bEg0F7WQe10ZE2ItD%2fuaKM2Ol7NpzAXtWqvX%2bO%2bJQLN6p30z72diCbDSoM96QIF8CcaWPy2ehdA%2fMnz4gZ8HFuMJ2qxE45uWrtiLmCg8AeAyEG6l3O8mvV2G7SeCa93V6NmyvmNJsnpgpVrzceWrA68Yl4O7J4mYXQYb%2fnzu2RRe%2f3kundZvmQ5qBPVlVrlJzpjc8J5D%2f3pS3HkRKpcmtlMOVaVPJw00AyGuYVvZubMZ%2f4Z9erdZVu8dNuQRop%2f44ErxE0Glo4W2A%3d%3d"
             - name: INTEL_DRIVER_URL
               value: "https://downloadmirror.intel.com/930885/Release_31.3.zip"
             - name: WIN_ADMIN_PASSWORD
