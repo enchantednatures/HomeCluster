@@ -14,7 +14,7 @@
 
 Pools backing these tiers:
 - `ceph-blockpool` — replica 2, host-domain failure, span class (any); dropped from replica 3 on 2026-11-25, see `docs/ceph-hygiene-runbook.md` section 14.
-- `ceph-blockpool-ssd` — **replica 1** on the `ssd` CRUSH class (`osd.3` melusine + `osd.8` unraid-worker). `osd.8` is ~94% full of other pools, so a second copy cannot be placed and every PG sat degraded; single-copy is deliberate. History in `docs/ceph-hygiene-runbook.md` sections 5 and 14.
+- `ceph-blockpool-ssd` — **replica 1** on the `ssd` CRUSH class (`osd.3` melusine, `osd.8` unraid-worker, `osd.9`/`osd.10` noxx). The noxx OSDs (2x480GB SATA SSD, MegaRAID JBOD, added 2026-12-03) lifted the pool's max available from ~500GiB to ~1.7TiB; replica 1 remains deliberate for now. History in `docs/ceph-hygiene-runbook.md` sections 5 and 14.
 - `ceph-blockpool-nvme` — **replica 1** on the `nvme` CRUSH class (`osd.4`-`osd.7`, the 250GB WD Blue SN570 NVMe drives of `work-00..03`). All four OSDs live on one Proxmox host, so it is not HA against PVE host loss. History in `docs/ceph-hygiene-runbook.md` sections 10 and 14.
 - `ceph-blockpool-economy` — replica 2, failureDomain `osd`, `hdd` class (melusine's 4 HDDs, ~10 TiB)
 
@@ -23,6 +23,7 @@ Pools backing these tiers:
 - work-00..03 OSDs (250GB NVMe passed through as virtio-scsi): `nvme`
 - melusine OSDs: osd.0-2 `hdd` (bare-metal HDD pass-through), osd.3 `ssd` (SATA SSD)
 - unraid-worker OSD (osd.8): `ssd`
+- noxx OSDs: osd.9/osd.10 `ssd` (2x480GB SATA SSD behind the MegaRAID 2208, converted to JBOD 2026-12-03)
 
 `docs/ceph-hygiene-runbook.md` sections 5 and 10 are authoritative for device classes and the pool re-home history.
 
