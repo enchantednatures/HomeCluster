@@ -59,9 +59,9 @@ spec:
               echo "media prep complete"
           env:
             - name: WIN11_ISO_URL
-              value: ""
+              value: "" # 24h Microsoft link from https://www.microsoft.com/en-us/software-download/windows11 or Fido -Win 11 -Ed Pro -Lang English -Arch x64 -GetUrl
             - name: INTEL_DRIVER_URL
-              value: ""
+              value: "https://downloadmirror.intel.com/930885/Release_31.3.zip"
             - name: WIN_ADMIN_PASSWORD
               valueFrom:
                 secretKeyRef:
