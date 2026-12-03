@@ -34,7 +34,7 @@ spec:
                 ca-certificates curl p7zip-full genisoimage
               mkdir -p /media/http/boot /tmp/tools/OEM /tmp/tools/drivers
               if [ ! -f /media/Win11.iso ]; then
-                : "${WIN11_ISO_URL:?Set WIN11_ISO_URL or kubectl cp Win11.iso into the PVC}"
+                : "$${WIN11_ISO_URL:?Set WIN11_ISO_URL or kubectl cp Win11.iso into the PVC}"
                 curl -fL "$WIN11_ISO_URL" -o /media/Win11.iso
               fi
               if [ ! -f /media/http/boot.wim ]; then
@@ -48,7 +48,7 @@ spec:
               fi
               cp /scripts/deploy.ps1 /tmp/tools/deploy.ps1
               cp /scripts/setup.ps1 /tmp/tools/OEM/setup.ps1
-              sed "s/__ADMIN_PASSWORD__/${WIN_ADMIN_PASSWORD}/g" /scripts/unattend.xml > /tmp/tools/unattend.xml
+              sed "s/__ADMIN_PASSWORD__/$${WIN_ADMIN_PASSWORD}/g" /scripts/unattend.xml > /tmp/tools/unattend.xml
               cp /scripts/startnet.cmd /media/http/startnet.cmd
               cp /scripts/startnet-live.cmd /media/http/startnet-live.cmd
               if [ -n "$INTEL_DRIVER_URL" ]; then
