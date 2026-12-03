@@ -28,7 +28,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: ceph-block-economy
+  storageClassName: ceph-block
   resources:
     requests:
       storage: 20Gi

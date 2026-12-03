@@ -68,32 +68,9 @@ mountOptions:
   - discard
   - noatime  # Improve performance by not updating access times
 ---
-# Economy storage class for bulk data
-# yaml-language-server: $schema=https://kubernetesjsonschema.dev/master-standalone-strict/_definitions.json
-apiVersion: ceph.rook.io/v1
-kind: CephBlockPool
-metadata:
-  name: ceph-blockpool-economy
-  namespace: rook-ceph
-  labels:
-    app.kubernetes.io/part-of: rook-ceph
-    pool-type: economy
-spec:
-  failureDomain: osd
-  replicated:
-    size: 2  # Lower replication for cost savings
-    requireSafeReplicaSize: false
-  deviceClass: hdd
-  parameters:
-    compression_mode: aggressive  # Aggressive compression for space savings
-    compression_algorithm: lz4    # Fast compression algorithm
-    pg_num: "32"
-    pgp_num: "32"
-    pg_autoscale_mode: "off"
-    target_size_ratio: "0.2"  # informational only with autoscale off
-  quotas:
-    maxBytes: 3298534883328  # 3TiB - bulk HDD pool for lancache and app migration
----
+# Legacy compatibility StorageClass. The separate ceph-blockpool-economy pool
+# was merged into the HDD-only ceph-blockpool (size 2) on 2026-12-03. Existing
+# PVCs still reference this class; new workloads should use ceph-block.
 # yaml-language-server: $schema=https://kubernetesjsonschema.dev/master-standalone-strict/_definitions.json
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
@@ -104,11 +81,11 @@ metadata:
     performance-tier: economy
   annotations:
     storageclass.kubernetes.io/is-default-class: "false"
-    description: "Economy storage with compression for bulk data"
+    description: "Legacy alias for ceph-block (economy pool merged)"
 provisioner: rook-ceph.rbd.csi.ceph.com
 parameters:
   clusterID: rook-ceph
-  pool: ceph-blockpool-economy
+  pool: ceph-blockpool
   imageFormat: "2"
   imageFeatures: layering,fast-diff,object-map,deep-flatten,exclusive-lock
   csi.storage.k8s.io/provisioner-secret-name: rook-csi-rbd-provisioner

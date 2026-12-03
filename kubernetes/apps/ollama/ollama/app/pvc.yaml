@@ -9,7 +9,7 @@ metadata:
     app.kubernetes.io/name: ollama
     app.kubernetes.io/instance: ollama
 spec:
-  storageClassName: ceph-block-economy
+  storageClassName: ceph-block
   accessModes:
     - ReadWriteOnce
   resources:

@@ -9,7 +9,7 @@ metadata:
     app.kubernetes.io/name: lancache
     app.kubernetes.io/instance: lancache
 spec:
-  storageClassName: ceph-block-economy
+  storageClassName: ceph-block
   accessModes:
     - ReadWriteOnce
   resources:

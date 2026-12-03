@@ -242,7 +242,7 @@ spec:
                   done
 
                   # Find all PVCs using Ceph storage classes
-                  for storage_class in ceph-block ceph-block-ssd ceph-block-retain ceph-block-economy; do
+                  for storage_class in ceph-block ceph-block-ssd ceph-block-retain; do
                     echo "Processing PVCs with storage class: $storage_class"
 
                     kubectl get pvc --all-namespaces -o json | \

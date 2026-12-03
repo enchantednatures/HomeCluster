@@ -172,7 +172,7 @@ spec:
                   MIN_AGE_HOURS="${MIN_AGE_HOURS:-24}"
                   MAX_DELETIONS="${MAX_DELETIONS:-25}"
                   SLEEP_SECONDS="${SLEEP_SECONDS:-5}"
-                  POOLS="${POOLS:-ceph-blockpool ceph-blockpool-ssd ceph-blockpool-economy}"
+                  POOLS="${POOLS:-ceph-blockpool ceph-blockpool-ssd}"
 
                   deleted=0
 
@@ -319,7 +319,7 @@ spec:
                 - name: SLEEP_SECONDS
                   value: "1"
                 - name: POOLS
-                  value: "ceph-blockpool ceph-blockpool-ssd ceph-blockpool-economy"
+                  value: "ceph-blockpool ceph-blockpool-ssd"
               volumeMounts:
                 - name: ceph-config
                   mountPath: /etc/ceph

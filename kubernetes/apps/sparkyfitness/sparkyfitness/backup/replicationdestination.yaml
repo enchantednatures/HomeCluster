@@ -20,5 +20,5 @@ spec:
     copyMethod: Direct
     destinationPVC: sparkyfitness-uploads-restore
     capacity: 10Gi
-    cacheStorageClassName: ceph-block-economy
+    cacheStorageClassName: ceph-block
     cacheCapacity: 10Gi

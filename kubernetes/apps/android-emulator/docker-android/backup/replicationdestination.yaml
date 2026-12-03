@@ -20,5 +20,5 @@ spec:
         cpu: 500m
         memory: 512Mi
     destinationPVC: docker-android-data
-    cacheStorageClassName: ceph-block-economy
+    cacheStorageClassName: ceph-block
     cacheCapacity: 10Gi
