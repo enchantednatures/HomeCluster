@@ -25,7 +25,7 @@ spec:
     # shadow roots (default~hdd/ssd/nvme) overlap, so PG counts are explicit.
     pg_num: "128"
     pgp_num: "128"
-    min_size: "2" # Allow I/O with 2 replicas
+    min_size: "1" # Allow I/O with one replica during OSD maintenance
     compression_mode: "none" # Disable compression for performance
     pg_autoscale_mode: "off"
   compressionMode: none # Disable compression for performance
