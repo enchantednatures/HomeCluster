@@ -9,7 +9,7 @@ metadata:
     app.kubernetes.io/name: immich
     app.kubernetes.io/instance: immich
 spec:
-  storageClassName: ceph-block-economy
+  storageClassName: ceph-block
   accessModes:
     - ReadWriteOnce
   resources:

@@ -6,6 +6,16 @@ This runbook is the durable operational record for the Ceph health hygiene pass 
 
 Cluster baseline: Rook `v1.20.7`, Ceph `20.2.4` (Tentacle), Talos `v1.13.9` with kernel `6.18.44-talos` on all seven nodes. Last verified: 2026-09-26.
 
+> **2026-12-03 update:** `ceph-blockpool-economy` has been retired. Its volumes
+> were copied into `ceph-blockpool`, which is now the single HDD tier:
+> `failureDomain: osd`, `deviceClass: hdd`, size/min_size 2, CRUSH rule
+> `ceph-blockpool-hdd-osd`. The `ceph-block-economy` StorageClass remains only
+> as a legacy alias for the few PVCs that predate the merge; new workloads use
+> `ceph-block`. The `rook` mgr module is also enabled again, so `ceph orch` and
+> the dashboard orchestrator pages work (Ceph 20.2.5 guards the prometheus
+> module against the old `node_proxy_fullreport` crash). Treat older economy
+> pool references below as historical.
+
 The accepted end state is a single `HEALTH_WARN` with exactly these codes:
 
 | Code | State | Reason |

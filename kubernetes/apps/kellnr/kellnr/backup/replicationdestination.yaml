@@ -16,5 +16,5 @@ spec:
     repository: kellnr-backup-secret
     copyMethod: Direct
     destinationPVC: kellnr
-    cacheStorageClassName: ceph-block-economy
+    cacheStorageClassName: ceph-block
     cacheCapacity: 10Gi
