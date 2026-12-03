@@ -27,11 +27,23 @@ is the golden image; the local disk is the fallback.
 ## First install
 
 1. Populate the media PVC (`gateway1-win-media` in `netboot`) with
-   `Win11.iso`. Either set `WIN11_ISO_URL` on the `win11-media-prep` Job or
-   copy the ISO into a helper pod that mounts the PVC.
-2. Set `INTEL_DRIVER_URL` to the Intel Ethernet driver package for the
-   onboard NIC, then run the Job. It extracts `boot/BCD`, `boot/boot.sdi`,
-   and `sources/boot.wim`, downloads `wimboot`, renders `unattend.xml` with the
+   `Win11.iso`. Microsoft generates the ISO link on demand and it expires
+   after 24 hours, so either:
+   - open `https://www.microsoft.com/en-us/software-download/windows11`,
+     choose the x64 multi-edition ISO, and copy the resulting URL into
+     `WIN11_ISO_URL`; or
+   - run `Fido.ps1 -Win 11 -Ed Pro -Lang English -Arch x64 -GetUrl` from
+     `https://github.com/pbatard/Fido` and use that URL; or
+   - download the ISO and copy it into the PVC directly.
+
+   The current English x64 SHA256 is
+   `BD4307DF32BC8AF33B39CCECB1174AEB345386630F89A2B86C7A4E36B55EA650`.
+
+2. The Job already sets `INTEL_DRIVER_URL` to Intel release 31.3:
+   `https://downloadmirror.intel.com/930885/Release_31.3.zip` (1.4 GB, includes
+   the I225/I226 drivers). Change it only if you want a different release.
+3. Run the Job. It extracts `boot/BCD`, `boot/boot.sdi`, and
+   `sources/boot.wim`, downloads `wimboot`, renders `unattend.xml` with the
    SOPS admin password, and builds `tools.iso` with `deploy.ps1`, `setup.ps1`,
    and the drivers.
 3. PXE boot `gateway-1` and choose `install`. `deploy.ps1` finds the disk by
