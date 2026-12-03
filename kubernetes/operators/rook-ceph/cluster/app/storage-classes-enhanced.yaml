@@ -1,12 +1,11 @@
 ---
 # High-performance block pool optimized for SSDs
 #
-# SINGLE COPY BY DESIGN. `default~ssd` only holds osd.3 (447GiB) and osd.8
-# (932GiB). osd.8 is itself ~94% full of *other* pools (ceph-blockpool and the
-# RGW bucket pool), so a second replica can never be placed there and every PG
-# sat `active+undersized+degraded+backfill_toofull` with osd.8 backfillfull.
-# The pool only holds ~354GiB of data, which fits on osd.3 alone. Do not raise
-# this to 2 until the fast OSDs have real headroom.
+# REPLICA 2 since 2026-12-03. `default~ssd` now spans four OSDs across three
+# hosts: osd.3 (melusine), osd.8 (unraid-worker), osd.9/osd.10 (noxx). The
+# noxx 480GB SSDs lifted max available from ~500GiB to ~1.7TiB, so a second
+# replica can finally be placed. Keep failureDomain: host and
+# requireSafeReplicaSize: true.
 # yaml-language-server: $schema=https://kubernetesjsonschema.dev/master-standalone-strict/_definitions.json
 apiVersion: ceph.rook.io/v1
 kind: CephBlockPool
@@ -19,8 +18,8 @@ metadata:
 spec:
   failureDomain: host
   replicated:
-    size: 1
-    requireSafeReplicaSize: false
+    size: 2
+    requireSafeReplicaSize: true
   deviceClass: ssd
   parameters:
     compression_mode: "none"  # Disable compression for maximum performance
@@ -127,9 +126,10 @@ mountOptions:
 ---
 # Ultra-high-performance block pool optimized for NVMe drives
 #
-# SINGLE COPY BY DESIGN, same reason as ceph-blockpool-ssd: the nvme OSDs
-# (osd.4-7, 233GiB each) are ~94% full of ceph-blockpool and RGW data, leaving
-# only a few GiB of pool headroom at size 2. This pool holds <1GiB today.
+# REPLICA 2 since 2026-12-03. The four nvme OSDs (osd.4-7) live on separate
+# Proxmox hosts work-00..03 and now have enough headroom for a second copy
+# (the pool holds <1GiB today). failureDomain: host protects against one PVE
+# host loss.
 # yaml-language-server: $schema=https://kubernetesjsonschema.dev/master-standalone-strict/_definitions.json
 apiVersion: ceph.rook.io/v1
 kind: CephBlockPool
@@ -142,8 +142,8 @@ metadata:
 spec:
   failureDomain: host
   replicated:
-    size: 1
-    requireSafeReplicaSize: false
+    size: 2
+    requireSafeReplicaSize: true
   deviceClass: nvme  # osd.4-7: 250GB WD Blue SN570 NVMe passed to work-00..03
   parameters:
     compression_mode: "none"  # Disable compression for maximum performance
