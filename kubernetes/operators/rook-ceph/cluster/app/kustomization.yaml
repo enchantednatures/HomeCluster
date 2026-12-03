@@ -21,7 +21,6 @@ resources:
   - ./ceph-endstate-verify.yaml
   - ./storage-classes.yaml
   - ./storage-classes-enhanced.yaml
-  - ./win-image-storageclass.yaml
   - ./ceph-filesystem.yaml
   - ./ceph-object-store.yaml
   - ./ceph-objectstore-ssd.yaml
