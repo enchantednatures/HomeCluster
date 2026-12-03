@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/v1/persistentvolumeclaim.json
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gateway1-win-disk
+  namespace: netboot
+  labels:
+    app.kubernetes.io/name: win11-boot
+    app.kubernetes.io/instance: gateway1
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Block
+  storageClassName: ceph-nvme-retain
+  resources:
+    requests:
+      storage: 200Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gateway1-win-media
+  namespace: netboot
+  labels:
+    app.kubernetes.io/name: win11-boot
+    app.kubernetes.io/instance: gateway1
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ceph-block-economy
+  resources:
+    requests:
+      storage: 20Gi

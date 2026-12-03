@@ -1,0 +1,66 @@
+# gateway-1 Windows golden image
+
+`gateway-1` PXE boots from the netboot stack and shows a menu:
+
+| Entry | Action |
+| --- | --- |
+| `talos` | Boot the installed Talos on `nvme2n1` (default) |
+| `windows` | Boot the Windows 11 golden image from Ceph over iSCSI |
+| `local` | Boot the existing Windows on `nvme0n1` (untouched) |
+| `install` | Boot WinPE and install Windows directly onto the Ceph LUN |
+| `live` | Boot WinPE for recovery without installing |
+| `talos-net` | Boot the Talos Image Factory installer for reinstall |
+
+## Ceph target
+
+- Target IQN: `iqn.2026-12.k8s.homelab:gateway1-win11`
+- Host: `work-00`, `192.168.1.211`, port `3260`
+- LUN 1: `gateway1-win-disk`, 200 GiB block PVC on `ceph-nvme-retain`
+- LUN 2: the Windows 11 ISO as a read-only CD
+- LUN 3: the tools ISO as a read-only CD
+- ACL: `192.168.1.202` (the current `gateway-1` address)
+- HTTP: `http://192.168.1.211:8080` for `wimboot`, `boot.wim`, and `startnet.cmd`
+
+The VMs/namespace and the local `nvme0n1` Windows are untouched. The Ceph LUN
+is the golden image; the local disk is the fallback.
+
+## First install
+
+1. Populate the media PVC (`gateway1-win-media` in `netboot`) with
+   `Win11.iso`. Either set `WIN11_ISO_URL` on the `win11-media-prep` Job or
+   copy the ISO into a helper pod that mounts the PVC.
+2. Set `INTEL_DRIVER_URL` to the Intel Ethernet driver package for the
+   onboard NIC, then run the Job. It extracts `boot/BCD`, `boot/boot.sdi`,
+   and `sources/boot.wim`, downloads `wimboot`, renders `unattend.xml` with the
+   SOPS admin password, and builds `tools.iso` with `deploy.ps1`, `setup.ps1`,
+   and the drivers.
+3. PXE boot `gateway-1` and choose `install`. `deploy.ps1` finds the disk by
+   `BusType -eq iSCSI`, offlines every other disk, partitions GPT/ESP/MSR/NTFS,
+   applies the Windows image, injects the Intel NIC driver, runs `bcdboot`,
+   disables the page file and crash dump, and reboots.
+4. The menu defaults to Talos after 30 seconds. Choose `windows` to finish
+   OOBE. `setup.ps1` installs the NVIDIA driver, Steam, and Discord, disables
+   hibernation and NIC power management, and pins the driver-update policy.
+5. After the first clean boot, snapshot the golden image:
+
+   ```sh
+   kubectl -n rook-ceph exec deploy/rook-ceph-tools -- \
+     rbd snap create ceph-blockpool-nvme/<image>@golden-$(date +%Y%m%d)
+   ```
+
+   The CSI image name is in the `gateway1-win-disk` PV's
+   `spec.csi.volumeAttributes.imageName`.
+
+## Normal use
+
+- **Kubernetes node:** `talos` (default), 30-second timeout.
+- **Gaming:** `windows` boots the Ceph LUN. The local `nvme0n1` Windows stays
+  available as `local` if the cluster or Ceph target is down.
+- **Rebuild:** `install` wipes the Ceph LUN and reinstalls; `live` is the
+  recovery shell.
+
+## Restore
+
+Roll the LUN back to the `golden-*` snapshot (or a `VolumeSnapshot`) and boot
+`windows`. The page file is disabled on the iSCSI disk; do not re-enable
+hibernation or fast startup.

@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/v1/configmap.json
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: win11-iscsi-targets
+  namespace: netboot
+data:
+  targets.conf: |
+    <target iqn.2026-12.k8s.homelab:gateway1-win11>
+        backing-store /dev/win-disk
+        initiator-address 192.168.1.202
+        <backing-store /media/Win11.iso>
+            device-type cd
+            readonly 1
+        </backing-store>
+        <backing-store /media/tools.iso>
+            device-type cd
+            readonly 1
+        </backing-store>
+    </target>
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: win11-media-scripts
+  namespace: netboot
+data:
+  startnet.cmd: |
+    @echo off
+    wpeinit
+    for %%d in (D E F G H I J K) do if exist %%d:\deploy.ps1 set TOOLS=%%d
+    if not defined TOOLS (
+      echo Tools CD not found.
+      goto :eof
+    )
+    powershell -NoProfile -ExecutionPolicy Bypass -File %TOOLS%:\deploy.ps1
+  startnet-live.cmd: |
+    @echo off
+    wpeinit
+    echo Windows live environment ready. Run setup.exe from the Windows CD.
+    cmd.exe
+  deploy.ps1: |
+    $ErrorActionPreference = 'Stop'
+    $tools = (Get-Volume -FileSystemLabel 'TOOLS').DriveLetter + ':'
+    $win = (Get-Volume | Where-Object { Test-Path "$($_.DriveLetter):\sources\install.wim" }).DriveLetter + ':'
+    $disk = Get-Disk | Where-Object { $_.BusType -eq 'iSCSI' }
+    if (-not $disk) { throw "iSCSI disk not found; check the iPXE iBFT and Intel NIC driver." }
+    Get-Disk | Where-Object { $_.Number -ne $disk.Number } | Set-Disk -IsOffline $true
+    Clear-Disk -Number $disk.Number -RemoveData -RemoveOEM -Confirm:$false
+    Initialize-Disk -Number $disk.Number -PartitionStyle GPT
+    $esp = New-Partition -DiskNumber $disk.Number -Size 260MB -GptType '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}' -AssignDriveLetter
+    Format-Volume -FileSystem FAT32 -NewFileSystemLabel ESP -Confirm:$false
+    New-Partition -DiskNumber $disk.Number -Size 16MB -GptType '{e3c9e316-0b5c-4db8-817d-f92df00215ae}' | Out-Null
+    $sys = New-Partition -DiskNumber $disk.Number -UseMaximumSize -AssignDriveLetter
+    Format-Volume -FileSystem NTFS -NewFileSystemLabel Windows -Confirm:$false
+    $wim = "$win\sources\install.wim"
+    $index = (dism /Get-WimInfo /WimFile:$wim | Select-String 'Index : (\d+)' | ForEach-Object { $_.Matches[0].Groups[1].Value } | Select-Object -Last 1)
+    dism /Apply-Image /ImageFile:$wim /Index:$index /ApplyDir:"$($sys.DriveLetter):\"
+    dism /Image:"$($sys.DriveLetter):\" /Add-Driver /Driver:"$tools\drivers" /Recurse /ForceUnsigned
+    bcdboot "$($sys.DriveLetter):\Windows" /s "$($esp.DriveLetter):\" /f UEFI
+    New-Item -Path "$($sys.DriveLetter):\Windows\Panther" -ItemType Directory -Force | Out-Null
+    Copy-Item "$tools\unattend.xml" "$($sys.DriveLetter):\Windows\Panther\unattend.xml" -Force
+    Copy-Item "$tools\OEM" "$($sys.DriveLetter):\OEM" -Recurse -Force
+    reg load HKLM\OFF "$($sys.DriveLetter):\Windows\System32\config\SYSTEM"
+    Set-ItemProperty 'HKLM:\OFF\ControlSet001\Services\msiscsi' -Name Start -Value 0
+    Get-ChildItem 'HKLM:\OFF\ControlSet001\Services' | Where-Object { $_.PSChildName -match '^(e1d|e2f|iaStor|storahci)' } | ForEach-Object { Set-ItemProperty $_.PSPath -Name Start -Value 0 }
+    Set-ItemProperty 'HKLM:\OFF\ControlSet001\Control\Session Manager\Memory Management' -Name PagingFiles -Value @() -Type MultiString
+    Set-ItemProperty 'HKLM:\OFF\ControlSet001\Control\CrashControl' -Name CrashDumpEnabled -Value 0
+    reg unload HKLM\OFF
+    wpeutil reboot
+  setup.ps1: |
+    Start-Transcript -Path C:\OEM\provision.log -Append
+    powercfg /h off
+    powercfg /change standby-timeout-ac 0
+    powercfg /change hibernate-timeout-ac 0
+    powercfg /setactive SCHEME_MIN
+    Get-CimInstance Win32_PageFileSetting | Remove-CimInstance -ErrorAction SilentlyContinue
+    Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' -Name PagingFiles -Value @() -Type MultiString
+    Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CrashControl' -Name CrashDumpEnabled -Value 0 -ErrorAction SilentlyContinue
+    New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Force | Out-Null
+    Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name ExcludeWUDriversInQualityUpdate -Value 1 -Type DWord
+    Get-NetAdapter | Where-Object Status -eq 'Up' | ForEach-Object { Set-NetAdapterPowerManagement -Name $_.Name -AllowComputerToTurnOffDevice Disabled -ErrorAction SilentlyContinue }
+    $nvidia = 'https://us.download.nvidia.com/Windows/580.88/580.88-desktop-win10-win11-64bit-international-dch-whql.exe'
+    Invoke-WebRequest $nvidia -OutFile C:\OEM\nvidia.exe -UseBasicParsing
+    Start-Process C:\OEM\nvidia.exe -ArgumentList '-s','-clean','-noreboot' -Wait
+    Invoke-WebRequest 'https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe' -OutFile C:\OEM\SteamSetup.exe -UseBasicParsing
+    Start-Process C:\OEM\SteamSetup.exe -ArgumentList '/S' -Wait
+    Invoke-WebRequest 'https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64' -OutFile C:\OEM\DiscordSetup.exe -UseBasicParsing
+    Start-Process C:\OEM\DiscordSetup.exe -ArgumentList '-s' -Wait
+    New-Item -Path 'C:\Users\Public\Desktop\READY_FOR_NETBOOT.txt' -ItemType File -Value 'Windows Ceph golden image ready.' -Force | Out-Null
+    Stop-Transcript
+  unattend.xml: |
+    <?xml version="1.0" encoding="utf-8"?>
+    <unattend xmlns="urn:schemas-microsoft-com:unattend">
+      <settings pass="specialize">
+        <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+          <ComputerName>gateway-1</ComputerName>
+          <TimeZone>UTC</TimeZone>
+        </component>
+      </settings>
+      <settings pass="oobeSystem">
+        <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+          <OOBE>
+            <HideEULAPage>true</HideEULAPage>
+            <HideOnlineAccountScreens>true</HideOnlineAccountScreens>
+            <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
+            <NetworkLocation>Work</NetworkLocation>
+            <ProtectYourPC>3</ProtectYourPC>
+          </OOBE>
+          <UserAccounts>
+            <LocalAccounts>
+              <LocalAccount wcm:action="add" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+                <Name>gamer</Name>
+                <DisplayName>gamer</DisplayName>
+                <Group>Administrators</Group>
+                <Password>
+                  <Value>__ADMIN_PASSWORD__</Value>
+                  <PlainText>true</PlainText>
+                </Password>
+              </LocalAccount>
+            </LocalAccounts>
+          </UserAccounts>
+          <AutoLogon>
+            <Password>
+              <Value>__ADMIN_PASSWORD__</Value>
+              <PlainText>true</PlainText>
+            </Password>
+            <Username>gamer</Username>
+            <LogonCount>1</LogonCount>
+          </AutoLogon>
+          <FirstLogonCommands>
+            <SynchronousCommand wcm:action="add" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+              <Order>1</Order>
+              <CommandLine>powershell -NoProfile -ExecutionPolicy Bypass -File C:\OEM\setup.ps1</CommandLine>
+            </SynchronousCommand>
+          </FirstLogonCommands>
+        </component>
+      </settings>
+    </unattend>
