@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/v1/secret.json
+apiVersion: v1
+kind: Secret
+metadata:
+    name: openfga-db-user
+    namespace: openfga
+    labels:
+        cnpg.io/reload: "true"
+type: kubernetes.io/basic-auth
+stringData:
+    username: ENC[AES256_GCM,data:QvJ0wy18UA==,iv:bhLqSbnPtjo4ioC3zhm+KnXLOkgK9VnrDypvqp5ZYMo=,tag:1uWgve2/7qf4fi0Z1rUu4g==,type:str]
+    password: ENC[AES256_GCM,data:04LCO4uq44mGDWd2H98xOC/57B4IeT5xmLV0V+tWkubadxwZKjJHeypcDAn/q0hC,iv:Bmq9yAQVS6pMZ6vrraedAfZDwD/gvsi7FeD/BKvIJxo=,tag:pcvOyWcTzHEwIn1xoVLidA==,type:str]
+    uri: ENC[AES256_GCM,data:etYTHU/qV8Gzzq+xte7OCxuXSZ3eBn+eiLtt7wiUh8bbtDbE0yuzl4cfBdPYXq9wrqXO3LDgBjNS3aQU9o14DhBWri+0zZ6BRKUioNsHFw==,iv:CCJnq/jDhBtkhhzS8mzMXYBhBEc4oQ5nT8sLOYAXZJo=,tag:jrBNri+VPE64lI9H2FLBRg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBHT1dEbUJncnJrV1ZFdTFJ
+            R2ZobnlGbXhMaGNnSnNZVnNpYlpGZjVCUlZJCjlEUjVwdmpZZHFuNDNrUDZKL0JO
+            U3pDem14a2g3MnZ3QmFIMXhoTmtxK3cKLS0tIDdBV3VVYlkybXNMS28rN0xzampQ
+            VWQzdk9mS25rdzAzZEtaWjJPV0M1ZW8K6SiRwFwLUWYnnQes3/oCc4eNl5l/YRez
+            z+m1XT9w7Nr62qlQrPGYedEXuwyHrLEQQEn9PT58LFsPqshR6KMJ/g==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age10vdnx33zyesr04jeeepdungzmzhj3572pz9ccev3zsj6dxhvz49slagxdv
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-03T04:24:20Z"
+    mac: ENC[AES256_GCM,data:9SK+6+YciaoNvXy7pr7KMpTI5porN9XzmvotGe/AVu7N0+ArEH4m8W+F/GyDRHIoR9ep0hKlDjUuAgR4+3fXsFMD8ddTmVzNvOusV/Ef57S5iVXVbqn4vqBzuWLdG80FZYXru1RPllrwhiqqJGL5NSPAn7imUYcvereXNVRHd7s=,iv:wPkeklFqzSf2FHPsrkGzvXYVcXBOkso3jnHbJnheIfM=,tag:Eit3NGByeawThSaVA8qMzQ==,type:str]
+    version: 3.13.3

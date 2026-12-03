@@ -50,6 +50,7 @@ resources:
   - ./nfs-subdir-external-provisioner.yaml
   - ./nvidia.yaml
   - ./open-telemetry.yaml
+  - ./openfga.yaml
   - ./piraeus.yaml
   - ./redpanda-charts.yaml
   - ./renovate.yaml

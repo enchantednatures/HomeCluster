@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/v1/secret.json
+apiVersion: v1
+kind: Secret
+metadata:
+    name: postgres-superuser
+    namespace: openfga
+type: Opaque
+stringData:
+    username: ENC[AES256_GCM,data:Yn6jjTulqTw=,iv:m/R3wecbb0epf9BAbn2/NPq2JmuiTHTZ61o3CXXFSfU=,tag:ANIUXHYpa9slIDobitnxOA==,type:str]
+    password: ENC[AES256_GCM,data:FnumT5uUxLWfNICJ8qvznF7Bl1M540OhQ649An/8aFJSKekYrqfkLcxiOni2gwO0,iv:md7R50/1f8U7vjjCe5Tlr55HJPQaFwDeyO7eVZhbVOg=,tag:YGyKdm4r6eunz3d/obZv8A==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBMbzA4LzRwT1k2dmZIZTds
+            QURhTWZuOTJhbDFNbmcvckdLcDJNd29kOTJzCkNEUDZ1Y2tISzkySXVVczZ1emZm
+            Vk1HZUxrOVR2MGdqcjBjMlJ2aiswRFEKLS0tICtOckVYbi9tcXNPWTRFK2tDbFly
+            VDZwbUZuVU1qQWR5MVJYSTQrUDFRakEKiey+noHdlMoXEoLiW22kkZDFdpTgHBP4
+            Q7Xy4payPuSrMaTqTSkkvqNarl+egOSOqdmrAyL4A75k4QPXlw1cVg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age10vdnx33zyesr04jeeepdungzmzhj3572pz9ccev3zsj6dxhvz49slagxdv
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-03T04:24:21Z"
+    mac: ENC[AES256_GCM,data:L7sipJOSZBIzDDYtNnTDdamd51mAbsgRegCObh8GHGzm8dAyA9tYwkmZhUUHLjwRl0P8+oBOign0NxwIkQykXVhQLeMYBKrvs2rux/cIZCtnrUzeZ754JPXf+UGqbVC6IplqaCFLPH+oBxQaxYXXBOKWe5zhbXVTZiTPT2dhkYM=,iv:eMhizyfyJZXocFsm2Li4ovxoDQ3Gnpnsc2RQJXC8Ae8=,tag:K512cSuMYJxVuVXiuXI65A==,type:str]
+    version: 3.13.3

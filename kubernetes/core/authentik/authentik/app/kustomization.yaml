@@ -14,5 +14,6 @@ resources:
   - ./blueprint-passkey-login.yaml
   - ./blueprint-gravitino.sops.yaml
   - ./blueprint-erpnext.sops.yaml
+  - ./blueprint-openfga.sops.yaml
   - ./blueprint-tandoor.sops.yaml
   - ./destinationrule.yaml
