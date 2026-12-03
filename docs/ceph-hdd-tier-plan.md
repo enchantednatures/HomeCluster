@@ -7,7 +7,7 @@ The cluster has 9.5 TiB of unused HDD capacity, but the fast classes are full:
 | Class | OSDs | Raw | Used | Notes |
 |---|---|---|---|---|
 | `hdd` | osd.0-2 | 10 TiB | 726 GiB (5-8%) | all on **melusine** |
-| `ssd` | osd.3, osd.8 | 1.35 TiB | 1.2 TiB (73-96%) | melusine + unraid-worker |
+| `ssd` | osd.3, osd.8, osd.9, osd.10 | 2.2 TiB | ~249 GiB (11%) | melusine + unraid-worker + noxx |
 | `nvme` | osd.4-7 | 932 GiB | 878 GiB (93-97%) | work-00..03, one per host |
 
 Bulk data currently sits in untiered pools that use the default CRUSH rule
