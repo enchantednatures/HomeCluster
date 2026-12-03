@@ -6,3 +6,4 @@ resources:
   - ./namespace.yaml
   - ./netbootxyz/ks.yaml
   - ./proxydhcp/ks.yaml
+  - ./win11-boot/ks.yaml

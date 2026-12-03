@@ -18,6 +18,22 @@ also used by the native Windows gaming boot.
 | Model | `gemma3:12b`, 100% GPU, 8192 context |
 | Tandoor provider | `Ollama Gemma 3 12B`, `openai/gemma3:12b` |
 
+## Boot menu
+
+`gateway-1` is still safelisted in the netboot proxyDHCP, so its MAC script shows
+a menu instead of chaining straight to the Talos installer:
+
+- **Talos v1.13.9 (network)** — the default after 30 seconds.
+- **Windows (local disk)** — uses iPXE `sanboot` to boot
+  `\EFI\Microsoft\Boot\bootmgfw.efi` from the disk containing the Windows Boot
+  Manager. Windows is installed on `nvme0n1`; Talos is on `nvme2n1`.
+
+The menu lives in
+`kubernetes/apps/netboot/netbootxyz/app/configmap.yaml` under
+`MAC-e89c252a405e.ipxe`. Change `--default talos` to `--default windows` if an
+unattended boot should go to Windows instead. The other cluster nodes keep
+their direct Talos chain scripts.
+
 ## Talos image
 
 The node boots a custom Image Factory installer containing the previous
