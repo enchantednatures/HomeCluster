@@ -7,9 +7,6 @@ metadata:
   namespace: flux-system
 spec:
   targetNamespace: netboot
-  dependsOn:
-    - name: rook-ceph-cluster
-    - name: netbootxyz
   commonMetadata:
     labels:
       app.kubernetes.io/part-of: win11-boot
