@@ -103,6 +103,7 @@ spec:
                     - work-03
                     - unraid-worker
                     - melusine
+                    - noxx
       tolerations:
         - effect: NoSchedule
           operator: Exists
@@ -166,6 +167,7 @@ spec:
                     - work-03
                     - unraid-worker
                     - melusine
+                    - noxx
       tolerations:
         - effect: NoSchedule
           operator: Exists
@@ -306,6 +308,18 @@ spec:
         config:
           storeType: bluestore
           metadataDevice: ""
+      # noxx: 2x 480GB SATA SSD behind the onboard MegaRAID 2208. Converted
+      # from Unconfigured(good) to JBOD on 2026-12-03 so the OS sees them as
+      # /dev/sdb (KINGSTON) + /dev/sdc (SanDisk); pinned to the ssd class so
+      # they join default~ssd (ceph-blockpool-ssd).
+      - name: "noxx"
+        devices:
+          - name: "/dev/disk/by-id/wwn-0x50026b7785a40689"
+          - name: "/dev/disk/by-id/wwn-0x5001b448c66f041b"
+        config:
+          storeType: bluestore
+          metadataDevice: ""
+          deviceClass: ssd
 
   security:
     cephx:
