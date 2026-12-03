@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/networking.k8s.io/ingress_v1.json
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: openfga-tailscale
+  namespace: openfga
+  labels:
+    app.kubernetes.io/name: openfga
+    app.kubernetes.io/instance: openfga
+  annotations:
+    tailscale.com/hostname: openfga
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - openfga.rya-bebop.ts.net
+  rules:
+    - host: openfga.rya-bebop.ts.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: openfga
+                port:
+                  number: 8080

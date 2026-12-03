@@ -172,6 +172,7 @@ spec:
       secrets:
         - authentik-blueprint-gravitino
         - authentik-blueprint-erpnext
+        - authentik-blueprint-openfga
         - authentik-blueprint-tandoor
       # Trust proxy headers for HTTPS detection
       web:
