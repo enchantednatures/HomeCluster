@@ -76,6 +76,7 @@ data:
     Copy-Item "$tools\OEM" "$($sys.DriveLetter):\OEM" -Recurse -Force
     reg load HKLM\OFF "$($sys.DriveLetter):\Windows\System32\config\SYSTEM"
     Set-ItemProperty 'HKLM:\OFF\ControlSet001\Services\msiscsi' -Name Start -Value 0
+    Set-ItemProperty 'HKLM:\OFF\ControlSet001\Services\iScsiPrt' -Name Start -Value 0 -ErrorAction SilentlyContinue
     Get-ChildItem 'HKLM:\OFF\ControlSet001\Services' | Where-Object { $_.PSChildName -match '^(e1d|e2f|rt640|rt640x64|rt25cx21|iaStor|storahci)' } | ForEach-Object {
       Set-ItemProperty $_.PSPath -Name Start -Value 0
       if ($_.PSChildName -match '^(e1d|e2f|rt640|rt640x64|rt25cx21)') {
