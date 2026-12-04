@@ -14,9 +14,9 @@
 
 - Target IQN: `iqn.2026-12.k8s.homelab:gateway1-win11`
 - Host: `work-00`, `192.168.1.211`, port `3260`
-- LUN 1: `gateway1-win-disk`, 200 GiB block PVC on `ceph-nvme-retain`
-- LUN 2: the Windows 11 ISO as a read-only CD
-- LUN 3: the tools ISO as a read-only CD
+- LUN 0: `gateway1-win-disk`, 200 GiB block PVC on `ceph-nvme-retain`
+- LUN 1: the Windows 11 ISO as a read-only CD
+- LUN 2: the tools ISO as a read-only CD
 - ACL: `192.168.1.202` (the current `gateway-1` address)
 - HTTP: `http://192.168.1.211:8080` for `wimboot`, `boot.wim`, and `startnet.cmd`
 
@@ -43,9 +43,12 @@ is back.
    x64 SHA256 is
    `BD4307DF32BC8AF33B39CCECB1174AEB345386630F89A2B86C7A4E36B55EA650`.
 
-2. The Job already sets `INTEL_DRIVER_URL` to Intel release 31.3:
-   `https://downloadmirror.intel.com/930885/Release_31.3.zip` (1.4 GB, includes
-   the I225/I226 drivers). Change it only if you want a different release.
+2. The Job sets `NIC_DRIVER_URL` to the Microsoft Update Catalog Realtek
+   `rt640x64` package for the RTL8125. The same files are put on the tools ISO
+   (for the installed image) and injected into WinPE, where `startnet.cmd`
+   runs `drvload` before `wpeinit`. `deploy.ps1` marks the Realtek service
+   boot-critical so Windows can start from iSCSI. Change the URL only if you
+   need a different NIC driver.
 3. Let Flux replace the Job after changing the manifest. It extracts
    `boot/BCD`, `boot/boot.sdi`, and `sources/boot.wim`, downloads `wimboot`,
    renders `unattend.xml` with the SOPS admin password, and builds `tools.iso`
