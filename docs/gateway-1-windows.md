@@ -37,10 +37,9 @@ is back.
      `https://github.com/pbatard/Fido` and use that URL; or
    - download the ISO and copy it into the PVC directly.
 
-   Set `WIN11_ISO_SIZE` to the ISO's exact byte length. The Job verifies the
-   size before reusing a file, resumes a partial download with `curl -C -`, and
-   refuses to continue if the final size does not match. The current English
-   x64 SHA256 is
+   Set `WIN11_ISO_SIZE` to the ISO's exact byte length and `WIN11_ISO_SHA256`
+   to its SHA-256. The Job resumes partial downloads with `aria2c`, verifies
+   the size, then verifies the hash. The current English x64 SHA256 is
    `BD4307DF32BC8AF33B39CCECB1174AEB345386630F89A2B86C7A4E36B55EA650`.
 
 2. The Job sets `NIC_DRIVER_URL` to the Microsoft Update Catalog Realtek
