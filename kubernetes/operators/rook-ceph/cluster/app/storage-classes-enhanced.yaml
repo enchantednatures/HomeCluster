@@ -67,8 +67,6 @@ volumeBindingMode: Immediate
 mountOptions:
   - discard
   - noatime  # Improve performance by not updating access times
-mountOptions:
-  - discard
 ---
 # Ultra-high-performance block pool optimized for NVMe drives
 #

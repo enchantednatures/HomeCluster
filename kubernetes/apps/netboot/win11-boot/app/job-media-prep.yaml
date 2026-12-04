@@ -33,10 +33,23 @@ spec:
               DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
                 ca-certificates curl p7zip-full genisoimage
               mkdir -p /media/http/boot /tmp/tools/OEM /tmp/tools/drivers
+              # A previous run may have left a truncated ISO behind. Verify the
+              # expected size before reusing it, otherwise resume/restart the
+              # download and check the final size.
+              if [ -f /media/Win11.iso ] && [ "$$(stat -c %s /media/Win11.iso)" -ne "$${WIN11_ISO_SIZE}" ]; then
+                echo "Removing incomplete Win11.iso ($$(stat -c %s /media/Win11.iso) bytes, expected $${WIN11_ISO_SIZE})"
+                rm -f /media/Win11.iso
+              fi
               if [ ! -f /media/Win11.iso ]; then
                 : "$${WIN11_ISO_URL:?Set WIN11_ISO_URL or kubectl cp Win11.iso into the PVC}"
-                curl -fL "$WIN11_ISO_URL" -o /media/Win11.iso
+                curl -fL --retry 10 --retry-delay 5 --retry-all-errors \
+                  --continue-at - --connect-timeout 30 \
+                  "$WIN11_ISO_URL" -o /media/Win11.iso
               fi
+              [ "$$(stat -c %s /media/Win11.iso)" -eq "$${WIN11_ISO_SIZE}" ] || {
+                echo "Win11.iso size mismatch: $$(stat -c %s /media/Win11.iso) != $${WIN11_ISO_SIZE}"
+                exit 1
+              }
               if [ ! -f /media/http/boot.wim ]; then
                 7z x -y -o/tmp/iso /media/Win11.iso boot/BCD boot/boot.sdi sources/boot.wim
                 cp /tmp/iso/boot/BCD /media/http/boot/BCD
@@ -59,7 +72,9 @@ spec:
               echo "media prep complete"
           env:
             - name: WIN11_ISO_URL
-              value: "https://software.download.prss.microsoft.com/dbazure/Windows11_Client_x64_en-us_26300_9457.iso?t=89b820f6-0e41-457c-98cf-731f17c92dfd&P1=1796359251&P2=602&P3=2&P4=QjC2CbrpjOZqQEQHDPJQRtsES7SwpFvgaULPjdY4AowqjpDoL97CRyZtONAIKck5506QAZttp%2bEg0F7WQe10ZE2ItD%2fuaKM2Ol7NpzAXtWqvX%2bO%2bJQLN6p30z72diCbDSoM96QIF8CcaWPy2ehdA%2fMnz4gZ8HFuMJ2qxE45uWrtiLmCg8AeAyEG6l3O8mvV2G7SeCa93V6NmyvmNJsnpgpVrzceWrA68Yl4O7J4mYXQYb%2fnzu2RRe%2f3kundZvmQ5qBPVlVrlJzpjc8J5D%2f3pS3HkRKpcmtlMOVaVPJw00AyGuYVvZubMZ%2f4Z9erdZVu8dNuQRop%2f44ErxE0Glo4W2A%3d%3d"
+              value: "https://software.download.prss.microsoft.com/dbazure/Windows11_Client_x64_en-us_26300_9457.iso?t=9b873b06-73b6-4338-949e-c9b441392d30&P1=1796476310&P2=602&P3=2&P4=qlZ0SHqQ29FLzDTAwmN3DBcEDEyVW%2foQB4%2bv4Y18M%2bWhXPp5IW1tGwWCA2cQ0LFISbq01GJrDHt5xUf3icJPxjYiYOH8%2bjgYB%2brpiZrW%2fwiDl1FgDIIp5gwGd0CY4PAFwWBgOvKqyJLgt0ugeJN0PqZ1Jc1Q8OrZFeM%2fEM1xPLdyRfSv1K5seafSFxqnnMiUEk8e9Q7opJcrWkXsstBccwMY1Ugrcz1BMNhWGZKXKLsSju0UohMFe7lTxIlgjIOuglZr36gsOzVVRRxovB0seMs4ey9T6c6pIkHAeqDXBgkuXGjx4GhbG7ziSi5m7X%2fHBM40pe2hjSGKcnYBSDr3mQ%3d%3d"
+            - name: WIN11_ISO_SIZE
+              value: "9047330816"
             - name: INTEL_DRIVER_URL
               value: "https://downloadmirror.intel.com/930885/Release_31.3.zip"
             - name: WIN_ADMIN_PASSWORD
