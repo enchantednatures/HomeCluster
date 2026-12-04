@@ -31,7 +31,7 @@ metadata:
 data:
   winpeshl.ini: |
     [LaunchApps]
-    %SYSTEMROOT%\System32\startnet.cmd
+    X:\Windows\System32\startnet.cmd
   startnet.cmd: |
     @echo off
     wpeinit
@@ -42,6 +42,20 @@ data:
     for %%d in (D E F G H I J K) do if exist %%d:\deploy.ps1 set TOOLS=%%d
     if not defined TOOLS (
       echo Tools CD not found.
+      goto :eof
+    )
+    if not exist X:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe (
+      rem The stock Windows Setup boot.wim has no PowerShell. Fall back to
+      rem interactive Setup; Autounattend.xml on the tools CD applies the
+      rem iSCSI/NIC boot-critical settings.
+      for %%d in (D E F G H I J K) do if exist %%d:\setup.exe set WIN=%%d
+      if not defined WIN (
+        echo Windows Setup not found.
+        cmd.exe
+        goto :eof
+      )
+      echo PowerShell not found; starting interactive Windows Setup.
+      start "" %WIN%\setup.exe
       goto :eof
     )
     powershell -NoProfile -ExecutionPolicy Bypass -File %TOOLS%:\deploy.ps1
@@ -115,6 +129,34 @@ data:
         <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
           <ComputerName>gateway-1</ComputerName>
           <TimeZone>UTC</TimeZone>
+        </component>
+        <component name="Microsoft-Windows-Deployment" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <RunSynchronous>
+            <RunSynchronousCommand wcm:action="add">
+              <Order>1</Order>
+              <Path>cmd /c "reg add HKLM\SYSTEM\CurrentControlSet\Services\msiscsi /v Start /t REG_DWORD /d 0 /f"</Path>
+            </RunSynchronousCommand>
+            <RunSynchronousCommand wcm:action="add">
+              <Order>2</Order>
+              <Path>cmd /c "reg add HKLM\SYSTEM\CurrentControlSet\Services\iScsiPrt /v Start /t REG_DWORD /d 0 /f"</Path>
+            </RunSynchronousCommand>
+            <RunSynchronousCommand wcm:action="add">
+              <Order>3</Order>
+              <Path>cmd /c "reg query HKLM\SYSTEM\CurrentControlSet\Services\rt640x64 &gt;nul 2&gt;&amp;1 &amp;&amp; reg add HKLM\SYSTEM\CurrentControlSet\Services\rt640x64 /v Start /t REG_DWORD /d 0 /f &amp;&amp; reg add HKLM\SYSTEM\CurrentControlSet\Services\rt640x64 /v BootFlags /t REG_DWORD /d 1 /f"</Path>
+            </RunSynchronousCommand>
+            <RunSynchronousCommand wcm:action="add">
+              <Order>4</Order>
+              <Path>cmd /c "reg query HKLM\SYSTEM\CurrentControlSet\Services\rt25cx21 &gt;nul 2&gt;&amp;1 &amp;&amp; reg add HKLM\SYSTEM\CurrentControlSet\Services\rt25cx21 /v Start /t REG_DWORD /d 0 /f &amp;&amp; reg add HKLM\SYSTEM\CurrentControlSet\Services\rt25cx21 /v BootFlags /t REG_DWORD /d 1 /f"</Path>
+            </RunSynchronousCommand>
+            <RunSynchronousCommand wcm:action="add">
+              <Order>5</Order>
+              <Path>cmd /c "reg add &quot;HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management&quot; /v PagingFiles /t REG_MULTI_SZ /d &quot;&quot; /f"</Path>
+            </RunSynchronousCommand>
+            <RunSynchronousCommand wcm:action="add">
+              <Order>6</Order>
+              <Path>cmd /c "reg add HKLM\SYSTEM\CurrentControlSet\Control\CrashControl /v CrashDumpEnabled /t REG_DWORD /d 0 /f"</Path>
+            </RunSynchronousCommand>
+          </RunSynchronous>
         </component>
       </settings>
       <settings pass="oobeSystem">
