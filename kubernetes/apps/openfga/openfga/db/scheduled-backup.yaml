@@ -8,7 +8,7 @@ metadata:
 spec:
   cluster:
     name: openfga-db
-  schedule: "20 * * * *"
+  schedule: "0 20 * * * *"
   backupOwnerReference: self
   method: plugin
   pluginConfiguration:
