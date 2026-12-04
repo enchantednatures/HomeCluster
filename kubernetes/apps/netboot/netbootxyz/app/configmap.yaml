@@ -59,52 +59,50 @@ data:
     set win-target iqn.2026-12.k8s.homelab:gateway1-win11
     set initiator-iqn iqn.2026-12.k8s.client:gateway-1
 
+    :menu
     menu gateway-1 boot options
     item --gap Operating systems:
     item talos     Talos (local nvme2n1) [default]
     item windows   Windows 11 (Ceph golden)
-    item local     Windows (local nvme0n1)
     item --gap Install / recovery:
     item install   Windows 11 installer (write to Ceph)
     item live      Windows live/recovery (WinPE)
     item talos-net Talos installer (network)
     item --gap Tools:
     item shell     iPXE shell
-    choose --default talos --timeout 30000 target && goto ${target} || goto talos
+    choose --default talos --timeout 30000 target && goto $${target} || goto talos
 
     :talos
-    sanboot --no-describe --drive 2 --filename \EFI\BOOT\BOOTX64.EFI || goto talos-net
+    # Select the disk containing the installed Talos UKI, not a guessed drive
+    # number. Update this path when the Talos version changes.
+    sanboot --no-describe --drive 0 --filename \EFI\Linux\Talos-v1.13.9.efi || goto talos-net
 
     :windows
     echo Booting Windows 11 from Ceph iSCSI LUN 1...
-    sanboot iscsi:${iscsi-ip}:::1:${win-target} || goto failed
-
-    :local
-    echo Booting Windows Boot Manager from local nvme0n1...
-    sanboot --no-describe --drive 0 --filename \EFI\Microsoft\Boot\bootmgfw.efi || goto failed
+    sanboot iscsi:$${iscsi-ip}:::1:$${win-target} || goto failed
 
     :install
     echo Hooking Ceph LUNs and booting WinPE installer...
-    sanhook --drive 0x80 iscsi:${iscsi-ip}:::1:${win-target} || goto failed
-    sanhook --drive 0x81 iscsi:${iscsi-ip}:::2:${win-target} || goto failed
-    sanhook --drive 0x82 iscsi:${iscsi-ip}:::3:${win-target} || goto failed
-    kernel http://${iscsi-ip}:8080/wimboot
-    initrd http://${iscsi-ip}:8080/boot/BCD BCD
-    initrd http://${iscsi-ip}:8080/boot/boot.sdi boot.sdi
-    initrd http://${iscsi-ip}:8080/boot.wim boot.wim
-    initrd http://${iscsi-ip}:8080/startnet.cmd startnet.cmd
+    sanhook --drive 0x80 iscsi:$${iscsi-ip}:::1:$${win-target} || goto failed
+    sanhook --drive 0x81 iscsi:$${iscsi-ip}:::2:$${win-target} || goto failed
+    sanhook --drive 0x82 iscsi:$${iscsi-ip}:::3:$${win-target} || goto failed
+    kernel http://$${iscsi-ip}:8080/wimboot
+    initrd http://$${iscsi-ip}:8080/boot/BCD BCD
+    initrd http://$${iscsi-ip}:8080/boot/boot.sdi boot.sdi
+    initrd http://$${iscsi-ip}:8080/boot.wim boot.wim
+    initrd http://$${iscsi-ip}:8080/startnet.cmd startnet.cmd
     boot || goto failed
 
     :live
     echo Hooking Ceph LUNs and booting Windows live environment...
-    sanhook --drive 0x80 iscsi:${iscsi-ip}:::1:${win-target} || goto failed
-    sanhook --drive 0x81 iscsi:${iscsi-ip}:::2:${win-target} || goto failed
-    sanhook --drive 0x82 iscsi:${iscsi-ip}:::3:${win-target} || goto failed
-    kernel http://${iscsi-ip}:8080/wimboot
-    initrd http://${iscsi-ip}:8080/boot/BCD BCD
-    initrd http://${iscsi-ip}:8080/boot/boot.sdi boot.sdi
-    initrd http://${iscsi-ip}:8080/boot.wim boot.wim
-    initrd http://${iscsi-ip}:8080/startnet-live.cmd startnet.cmd
+    sanhook --drive 0x80 iscsi:$${iscsi-ip}:::1:$${win-target} || goto failed
+    sanhook --drive 0x81 iscsi:$${iscsi-ip}:::2:$${win-target} || goto failed
+    sanhook --drive 0x82 iscsi:$${iscsi-ip}:::3:$${win-target} || goto failed
+    kernel http://$${iscsi-ip}:8080/wimboot
+    initrd http://$${iscsi-ip}:8080/boot/BCD BCD
+    initrd http://$${iscsi-ip}:8080/boot/boot.sdi boot.sdi
+    initrd http://$${iscsi-ip}:8080/boot.wim boot.wim
+    initrd http://$${iscsi-ip}:8080/startnet-live.cmd startnet.cmd
     boot || goto failed
 
     :talos-net
@@ -112,7 +110,7 @@ data:
     chain --autofree https://pxe.factory.talos.dev/pxe/1e37ccf27ce1b716176726acda9130216bd2d4a311381da7011fdca1bbe941a7/v1.13.9/metal-amd64 || goto failed
 
     :failed
-    echo Boot failed: ${err}
+    echo Boot failed: $${err}
     sleep 5
     goto menu
 
