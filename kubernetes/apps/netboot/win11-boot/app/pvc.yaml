@@ -28,7 +28,9 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: ceph-block
+  # Keep the ISO and tools on SSD: the HDD ceph-block pool stalls multi-GB
+  # writes and cannot reliably finish the 8.4 GiB download.
+  storageClassName: ceph-block-ssd
   resources:
     requests:
       storage: 20Gi
