@@ -17,6 +17,22 @@ The built-in playground is disabled. It is deprecated, only works on
 ship a dashboard; use the [fga CLI](https://github.com/openfga/cli) or the
 [VS Code extension](https://github.com/openfga/vscode-ext).
 
+## CLI
+
+`scripts/fga-openfga.sh` wraps the `fga` CLI: it reads the app password from the
+SOPS blueprint, obtains a short-lived Authentik token through a temporary
+port-forward to Authentik, and passes it to the CLI.
+
+```sh
+./scripts/fga-openfga.sh store list
+./scripts/fga-openfga.sh store create --name demo
+./scripts/fga-openfga.sh model write --store-id <id> --file model.fga
+```
+
+It uses the Tailscale API URL by default. Override `FGA_API_URL`,
+`OPENFGA_AUTH_DOMAIN`, or `OPENFGA_APP_PASSWORD` when needed. The public
+Authentik token endpoint is not used because it times out through Cloudflare.
+
 ## Authentication
 
 OpenFGA validates Authentik access tokens.
@@ -30,10 +46,8 @@ OpenFGA validates Authentik access tokens.
 The app password is stored in the SOPS-encrypted Authentik blueprint
 `kubernetes/core/authentik/authentik/app/blueprint-openfga.sops.yaml`.
 
-Fetch a token from inside the cluster (Authentik's public token endpoint can be
-slow through Cloudflare). From outside the cluster, use
-`https://auth.${SECRET_DOMAIN}/application/o/token/` and omit the `Host` and
-`X-Forwarded-Proto` headers.
+The wrapper above is the easiest way to get a token from a workstation. To do
+it manually from inside the cluster:
 
 ```sh
 APP_PASSWORD="$(sops -d kubernetes/core/authentik/authentik/app/blueprint-openfga.sops.yaml \
