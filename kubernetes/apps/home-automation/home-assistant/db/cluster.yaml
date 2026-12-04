@@ -26,7 +26,7 @@ spec:
                 values:
                   - unraid-worker
   storage:
-    size: 10Gi
+    size: 20Gi
     storageClass: ceph-block-ssd
   resources:
     requests:
