@@ -40,7 +40,7 @@ spec:
                 echo "Removing oversized Win11.iso ($$(stat -c %s /media/Win11.iso) bytes, expected $${WIN11_ISO_SIZE})"
                 rm -f /media/Win11.iso
               fi
-              if [ ! -f /media/Win11.iso ]; then
+              if [ ! -f /media/Win11.iso ] || [ "$$(stat -c %s /media/Win11.iso)" -ne "$${WIN11_ISO_SIZE}" ]; then
                 : "$${WIN11_ISO_URL:?Set WIN11_ISO_URL or kubectl cp Win11.iso into the PVC}"
                 aria2c -x 16 -s 16 -k 1M \
                   --continue=true --allow-overwrite=true --auto-file-renaming=false \
