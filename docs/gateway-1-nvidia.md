@@ -3,7 +3,8 @@
 `gateway-1` is the bare-metal gaming desktop. Its RTX 3080 was previously
 passed through to the `rusalka` KubeVirt workstation, which has been removed.
 It now runs on the host and serves the `ollama` workload in Kubernetes; it is
-also used by the native Windows gaming boot.
+also used by the Windows 11 golden image that boots from Ceph over iSCSI (see
+`docs/gateway-1-windows.md`).
 
 ## Current layout
 

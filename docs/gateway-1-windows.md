@@ -6,7 +6,6 @@
 | --- | --- |
 | `talos` | Boot the installed Talos on `nvme2n1` (default) |
 | `windows` | Boot the Windows 11 golden image from Ceph over iSCSI |
-| `local` | Boot the existing Windows on `nvme0n1` (untouched) |
 | `install` | Boot WinPE and install Windows directly onto the Ceph LUN |
 | `live` | Boot WinPE for recovery without installing |
 | `talos-net` | Boot the Talos Image Factory installer for reinstall |
@@ -21,8 +20,10 @@
 - ACL: `192.168.1.202` (the current `gateway-1` address)
 - HTTP: `http://192.168.1.211:8080` for `wimboot`, `boot.wim`, and `startnet.cmd`
 
-The VMs/namespace and the local `nvme0n1` Windows are untouched. The Ceph LUN
-is the golden image; the local disk is the fallback.
+The 4 TB `nvme0n1` NTFS volume is a game/data drive, not a Windows boot target.
+The Ceph LUN is the only Windows system disk. If the Ceph target is unavailable,
+boot Talos and repair Ceph; Windows will not be bootable until the iSCSI target
+is back.
 
 ## First install
 
@@ -36,24 +37,27 @@ is the golden image; the local disk is the fallback.
      `https://github.com/pbatard/Fido` and use that URL; or
    - download the ISO and copy it into the PVC directly.
 
-   The current English x64 SHA256 is
+   Set `WIN11_ISO_SIZE` to the ISO's exact byte length. The Job verifies the
+   size before reusing a file, resumes a partial download with `curl -C -`, and
+   refuses to continue if the final size does not match. The current English
+   x64 SHA256 is
    `BD4307DF32BC8AF33B39CCECB1174AEB345386630F89A2B86C7A4E36B55EA650`.
 
 2. The Job already sets `INTEL_DRIVER_URL` to Intel release 31.3:
    `https://downloadmirror.intel.com/930885/Release_31.3.zip` (1.4 GB, includes
    the I225/I226 drivers). Change it only if you want a different release.
-3. Run the Job. It extracts `boot/BCD`, `boot/boot.sdi`, and
-   `sources/boot.wim`, downloads `wimboot`, renders `unattend.xml` with the
-   SOPS admin password, and builds `tools.iso` with `deploy.ps1`, `setup.ps1`,
-   and the drivers.
-3. PXE boot `gateway-1` and choose `install`. `deploy.ps1` finds the disk by
+3. Let Flux replace the Job after changing the manifest. It extracts
+   `boot/BCD`, `boot/boot.sdi`, and `sources/boot.wim`, downloads `wimboot`,
+   renders `unattend.xml` with the SOPS admin password, and builds `tools.iso`
+   with `deploy.ps1`, `setup.ps1`, and the drivers.
+4. PXE boot `gateway-1` and choose `install`. `deploy.ps1` finds the disk by
    `BusType -eq iSCSI`, offlines every other disk, partitions GPT/ESP/MSR/NTFS,
    applies the Windows image, injects the Intel NIC driver, runs `bcdboot`,
    disables the page file and crash dump, and reboots.
-4. The menu defaults to Talos after 30 seconds. Choose `windows` to finish
+5. The menu defaults to Talos after 30 seconds. Choose `windows` to finish
    OOBE. `setup.ps1` installs the NVIDIA driver, Steam, and Discord, disables
    hibernation and NIC power management, and pins the driver-update policy.
-5. After the first clean boot, snapshot the golden image:
+6. After the first clean boot, snapshot the golden image:
 
    ```sh
    kubectl -n rook-ceph exec deploy/rook-ceph-tools -- \
@@ -66,8 +70,8 @@ is the golden image; the local disk is the fallback.
 ## Normal use
 
 - **Kubernetes node:** `talos` (default), 30-second timeout.
-- **Gaming:** `windows` boots the Ceph LUN. The local `nvme0n1` Windows stays
-  available as `local` if the cluster or Ceph target is down.
+- **Gaming:** `windows` boots the Ceph LUN. There is no local Windows fallback;
+  if the Ceph target is down, fix Ceph first.
 - **Rebuild:** `install` wipes the Ceph LUN and reinstalls; `live` is the
   recovery shell.
 

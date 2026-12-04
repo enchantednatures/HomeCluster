@@ -7,8 +7,8 @@ metadata:
   namespace: flux-system
 spec:
   targetNamespace: netboot
-  dependsOn:
-    - name: rook-ceph-cluster
+  # Keep netboot reconcilable while Ceph is HEALTH_WARN/Progressing. Its PVCs
+  # are already bound, and the PXE menu is part of the recovery path.
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
