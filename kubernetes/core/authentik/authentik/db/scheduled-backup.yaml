@@ -8,7 +8,7 @@ metadata:
 spec:
   cluster:
     name: authentik-db
-  schedule: "40 * * * *"
+  schedule: "0 40 * * * *"
   backupOwnerReference: self
   method: plugin
   pluginConfiguration:

@@ -8,7 +8,7 @@ metadata:
 spec:
   cluster:
     name: kellnr-db
-  schedule: "0 4 * * *"
+  schedule: "0 0 4 * * *"
   backupOwnerReference: self
   method: plugin
   pluginConfiguration:

@@ -6,7 +6,7 @@ metadata:
   name: harbor-db
   namespace: harbor
 spec:
-  schedule: "45 * * * *"  # Hourly, staggered against the other clusters
+  schedule: "0 45 * * * *"  # Hourly, staggered against the other clusters
   immediate: true
   backupOwnerReference: self
   cluster:

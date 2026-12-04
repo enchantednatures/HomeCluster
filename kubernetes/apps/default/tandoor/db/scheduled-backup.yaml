@@ -8,7 +8,7 @@ metadata:
 spec:
   cluster:
     name: tandoor-db
-  schedule: "30 3 * * *"
+  schedule: "0 30 3 * * *"
   backupOwnerReference: self
   method: plugin
   pluginConfiguration:
