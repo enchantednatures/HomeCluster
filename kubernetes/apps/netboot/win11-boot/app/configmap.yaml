@@ -8,12 +8,15 @@ metadata:
 data:
   targets.conf: |
     <target iqn.2026-12.k8s.homelab:gateway1-win11>
+        # LUN 0: Windows system disk
         backing-store /dev/win-disk
         initiator-address 192.168.1.202
+        # LUN 1: Windows installation ISO
         <backing-store /media/Win11.iso>
             device-type cd
             readonly 1
         </backing-store>
+        # LUN 2: tools ISO (deploy.ps1, drivers, unattend.xml)
         <backing-store /media/tools.iso>
             device-type cd
             readonly 1
@@ -26,9 +29,16 @@ metadata:
   name: win11-media-scripts
   namespace: netboot
 data:
+  winpeshl.ini: |
+    [LaunchApps]
+    %SYSTEMROOT%\System32\startnet.cmd
   startnet.cmd: |
     @echo off
     wpeinit
+    rem The RTL8125 driver is injected into X:\Windows\System32 via wimboot.
+    rem WinPE does not always load it automatically; drvload makes iSCSI work.
+    if exist X:\Windows\System32\rt640x64.inf drvload X:\Windows\System32\rt640x64.inf
+    wpeutil InitializeNetwork
     for %%d in (D E F G H I J K) do if exist %%d:\deploy.ps1 set TOOLS=%%d
     if not defined TOOLS (
       echo Tools CD not found.
@@ -38,6 +48,8 @@ data:
   startnet-live.cmd: |
     @echo off
     wpeinit
+    if exist X:\Windows\System32\rt640x64.inf drvload X:\Windows\System32\rt640x64.inf
+    wpeutil InitializeNetwork
     echo Windows live environment ready. Run setup.exe from the Windows CD.
     cmd.exe
   deploy.ps1: |
@@ -64,7 +76,12 @@ data:
     Copy-Item "$tools\OEM" "$($sys.DriveLetter):\OEM" -Recurse -Force
     reg load HKLM\OFF "$($sys.DriveLetter):\Windows\System32\config\SYSTEM"
     Set-ItemProperty 'HKLM:\OFF\ControlSet001\Services\msiscsi' -Name Start -Value 0
-    Get-ChildItem 'HKLM:\OFF\ControlSet001\Services' | Where-Object { $_.PSChildName -match '^(e1d|e2f|iaStor|storahci)' } | ForEach-Object { Set-ItemProperty $_.PSPath -Name Start -Value 0 }
+    Get-ChildItem 'HKLM:\OFF\ControlSet001\Services' | Where-Object { $_.PSChildName -match '^(e1d|e2f|rt640|rt640x64|rt25cx21|iaStor|storahci)' } | ForEach-Object {
+      Set-ItemProperty $_.PSPath -Name Start -Value 0
+      if ($_.PSChildName -match '^(e1d|e2f|rt640|rt640x64|rt25cx21)') {
+        New-ItemProperty $_.PSPath -Name BootFlags -Value 1 -PropertyType DWord -Force | Out-Null
+      }
+    }
     Set-ItemProperty 'HKLM:\OFF\ControlSet001\Control\Session Manager\Memory Management' -Name PagingFiles -Value @() -Type MultiString
     Set-ItemProperty 'HKLM:\OFF\ControlSet001\Control\CrashControl' -Name CrashDumpEnabled -Value 0
     reg unload HKLM\OFF

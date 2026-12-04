@@ -31,25 +31,32 @@ spec:
             - |
               apt-get update
               DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-                ca-certificates curl p7zip-full genisoimage
+                ca-certificates curl p7zip-full genisoimage aria2
               mkdir -p /media/http/boot /tmp/tools/OEM /tmp/tools/drivers
-              # A previous run may have left a truncated ISO behind. Verify the
-              # expected size before reusing it, otherwise resume/restart the
-              # download and check the final size.
-              if [ -f /media/Win11.iso ] && [ "$$(stat -c %s /media/Win11.iso)" -ne "$${WIN11_ISO_SIZE}" ]; then
-                echo "Removing incomplete Win11.iso ($$(stat -c %s /media/Win11.iso) bytes, expected $${WIN11_ISO_SIZE})"
+              # A previous run may have left a partial ISO behind. Keep anything
+              # smaller than the expected size so aria2 can resume it; drop
+              # oversized files and let the final size/hash checks catch corruption.
+              if [ -f /media/Win11.iso ] && [ "$$(stat -c %s /media/Win11.iso)" -gt "$${WIN11_ISO_SIZE}" ]; then
+                echo "Removing oversized Win11.iso ($$(stat -c %s /media/Win11.iso) bytes, expected $${WIN11_ISO_SIZE})"
                 rm -f /media/Win11.iso
               fi
               if [ ! -f /media/Win11.iso ]; then
                 : "$${WIN11_ISO_URL:?Set WIN11_ISO_URL or kubectl cp Win11.iso into the PVC}"
-                curl -fL --retry 10 --retry-delay 5 --retry-all-errors \
-                  --continue-at - --connect-timeout 30 \
-                  "$WIN11_ISO_URL" -o /media/Win11.iso
+                aria2c -x 16 -s 16 -k 1M \
+                  --continue=true --allow-overwrite=true --auto-file-renaming=false \
+                  --file-allocation=none --max-tries=0 --retry-wait=5 \
+                  --timeout=60 --connect-timeout=30 --summary-interval=30 \
+                  -d /media -o Win11.iso "$WIN11_ISO_URL"
               fi
               [ "$$(stat -c %s /media/Win11.iso)" -eq "$${WIN11_ISO_SIZE}" ] || {
                 echo "Win11.iso size mismatch: $$(stat -c %s /media/Win11.iso) != $${WIN11_ISO_SIZE}"
                 exit 1
               }
+              if ! echo "$${WIN11_ISO_SHA256}  /media/Win11.iso" | sha256sum -c -; then
+                echo "Win11.iso hash mismatch; removing it so the next run redownloads"
+                rm -f /media/Win11.iso
+                exit 1
+              fi
               if [ ! -f /media/http/boot.wim ]; then
                 7z x -y -o/tmp/iso /media/Win11.iso boot/BCD boot/boot.sdi sources/boot.wim
                 cp /tmp/iso/boot/BCD /media/http/boot/BCD
@@ -64,9 +71,17 @@ spec:
               sed "s/__ADMIN_PASSWORD__/$${WIN_ADMIN_PASSWORD}/g" /scripts/unattend.xml > /tmp/tools/unattend.xml
               cp /scripts/startnet.cmd /media/http/startnet.cmd
               cp /scripts/startnet-live.cmd /media/http/startnet-live.cmd
-              if [ -n "$INTEL_DRIVER_URL" ]; then
-                curl -fL "$INTEL_DRIVER_URL" -o /tmp/intel.zip
-                7z x -y -o/tmp/tools/drivers /tmp/intel.zip
+              cp /scripts/winpeshl.ini /media/http/winpeshl.ini
+              if [ -n "$NIC_DRIVER_URL" ]; then
+                curl -fL "$NIC_DRIVER_URL" -o /tmp/nic-driver.cab
+                7z x -y -o/tmp/tools/drivers /tmp/nic-driver.cab
+                # These files are injected into WinPE's X:\Windows\System32 by
+                # wimboot so startnet.cmd can drvload the RTL8125 before wpeinit.
+                mkdir -p /media/http/realtek
+                cp /tmp/tools/drivers/rt640x64.inf \
+                   /tmp/tools/drivers/rt640x64.sys \
+                   /tmp/tools/drivers/rt640x64.cat \
+                   /media/http/realtek/
               fi
               genisoimage -quiet -o /media/tools.iso -V TOOLS -J -R /tmp/tools
               echo "media prep complete"
@@ -75,8 +90,10 @@ spec:
               value: "https://software.download.prss.microsoft.com/dbazure/Windows11_Client_x64_en-us_26300_9457.iso?t=9b873b06-73b6-4338-949e-c9b441392d30&P1=1796476310&P2=602&P3=2&P4=qlZ0SHqQ29FLzDTAwmN3DBcEDEyVW%2foQB4%2bv4Y18M%2bWhXPp5IW1tGwWCA2cQ0LFISbq01GJrDHt5xUf3icJPxjYiYOH8%2bjgYB%2brpiZrW%2fwiDl1FgDIIp5gwGd0CY4PAFwWBgOvKqyJLgt0ugeJN0PqZ1Jc1Q8OrZFeM%2fEM1xPLdyRfSv1K5seafSFxqnnMiUEk8e9Q7opJcrWkXsstBccwMY1Ugrcz1BMNhWGZKXKLsSju0UohMFe7lTxIlgjIOuglZr36gsOzVVRRxovB0seMs4ey9T6c6pIkHAeqDXBgkuXGjx4GhbG7ziSi5m7X%2fHBM40pe2hjSGKcnYBSDr3mQ%3d%3d"
             - name: WIN11_ISO_SIZE
               value: "9047330816"
-            - name: INTEL_DRIVER_URL
-              value: "https://downloadmirror.intel.com/930885/Release_31.3.zip"
+            - name: WIN11_ISO_SHA256
+              value: "BD4307DF32BC8AF33B39CCECB1174AEB345386630F89A2B86C7A4E36B55EA650"
+            - name: NIC_DRIVER_URL
+              value: "https://catalog.s.download.windowsupdate.com/c/msdownload/update/driver/drvs/2026/07/bbe37f35-8784-4205-8dd5-82178b3264f7_e88540b81b13d06419b9c593b6de7bd10789ac25.cab"
             - name: WIN_ADMIN_PASSWORD
               valueFrom:
                 secretKeyRef:
