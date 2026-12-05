@@ -68,10 +68,16 @@ spec:
       namespace: actions-runner-system
     template:
       spec:
-        serviceAccountName: *name
+        # Do not override serviceAccountName: the chart creates
+        # <name>-gha-rs-kube-mode with the Kubernetes-mode RBAC.
+        # actions-runner runs as uid 1001; the work PVC must be writable or the
+        # runner cannot create /home/runner/_work/_tool.
+        securityContext:
+          fsGroup: 1001
+          fsGroupChangePolicy: OnRootMismatch
         containers:
           - name: runner
-            image: ghcr.io/actions/actions-runner:latest
+            image: ghcr.io/actions/actions-runner:2.338.2
             command:
               - /home/runner/run.sh
             resources:
@@ -94,8 +100,11 @@ spec:
                 value: /certs/client
               - name: DOCKER_CLI_EXPERIMENTAL
                 value: enabled
+            volumeMounts:
+              - name: certs
+                mountPath: /certs
           - name: dind
-            image: docker:dind
+            image: docker:27-dind
             securityContext:
               privileged: true
             resources:
