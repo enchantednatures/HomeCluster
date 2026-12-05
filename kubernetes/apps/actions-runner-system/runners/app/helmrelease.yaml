@@ -75,6 +75,7 @@ spec:
         securityContext:
           fsGroup: 1001
           fsGroupChangePolicy: OnRootMismatch
+        priorityClassName: actions-runner-high-priority
         containers:
           - name: runner
             image: ghcr.io/actions/actions-runner:2.338.2
