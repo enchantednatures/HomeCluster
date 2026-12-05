@@ -31,7 +31,13 @@ port-forward to Authentik, and passes it to the CLI.
 
 It uses the Tailscale API URL by default. Override `FGA_API_URL`,
 `OPENFGA_AUTH_DOMAIN`, or `OPENFGA_APP_PASSWORD` when needed. The public
-Authentik token endpoint is not used because it times out through Cloudflare.
+Authentik token endpoint is not used because it adds the Cloudflare tunnel and
+Istio gateway to the token path.
+
+The access token is cached in `${XDG_CACHE_HOME:-$HOME/.cache}/openfga/token`
+(mode `0600`) and reused until 60 seconds before expiry. The first call in a
+token lifetime performs the port-forward and token exchange; later calls go
+straight to OpenFGA. Delete that file to force a refresh.
 
 ## Authentication
 
