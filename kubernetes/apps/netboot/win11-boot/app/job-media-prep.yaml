@@ -23,7 +23,7 @@ spec:
         kubernetes.io/hostname: work-00
       containers:
         - name: prep
-          image: ubuntu:24.04
+          image: ubuntu:26.04
           command:
             - /bin/bash
             - -ce
