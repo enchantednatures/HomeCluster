@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://kubernetesjsonschema.dev/master-standalone-strict/_definitions.json
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStoreUser
+metadata:
+  name: photos
+  namespace: rook-ceph
+  labels:
+    app.kubernetes.io/name: photos
+    app.kubernetes.io/instance: ceph-objectstore-archive
+    app.kubernetes.io/component: object-storage
+spec:
+  store: ceph-objectstore-archive
+  displayName: "Photos archive user"
+  quotas:
+    maxBuckets: 10
+    maxSize: 4Ti
+    maxObjects: 1000000

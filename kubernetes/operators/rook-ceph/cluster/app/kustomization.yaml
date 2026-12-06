@@ -25,6 +25,7 @@ resources:
   - ./ceph-object-store.yaml
   - ./ceph-objectstore-ssd.yaml
   - ./ceph-objectstore-nvme.yaml
+  - ./ceph-objectstore-archive.yaml
   # - ./virtual-service.yaml  # Superseded by ../exposure/virtual-service.yaml (envsubst disabled in this Kustomization)
   # - ./istio-config-enhanced.yaml  # Superseded by ../exposure/virtual-service.yaml (schema errors + stray fault injection)
   - ./ceph-object-store-secret.sops.yaml
@@ -33,6 +34,7 @@ resources:
   - ./ceph-objectstore-admin-user.yaml
   - ./ceph-objectstore-user-harbor.yaml
   - ./ceph-objectstore-user-kellnr.yaml
+  - ./ceph-objectstore-user-photos.yaml
   - ./grafana-dashboard-configmap.yaml
   - ./ceph-dashboard-grafana.yaml
   # - ./network-policies-enhanced.yaml  # Temporarily disabled due to port range validation

@@ -1,0 +1,91 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/ceph.rook.io/v1/cephobjectstore.json
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStore
+metadata:
+  name: ceph-objectstore-archive
+  namespace: rook-ceph
+  labels:
+    app.kubernetes.io/name: ceph-objectstore-archive
+    app.kubernetes.io/part-of: rook-ceph
+    app.kubernetes.io/component: object-storage
+spec:
+  # Metadata stays on SSD; it is tiny and latency-sensitive.
+  metadataPool:
+    failureDomain: host
+    deviceClass: ssd
+    replicated:
+      size: 2
+      requireSafeReplicaSize: false
+    parameters:
+      compression_mode: aggressive
+      compression_algorithm: snappy
+      pg_num: "8"
+      pgp_num: "8"
+      pg_autoscale_mode: "off"
+    application: rgw
+  # Bulk photo archive uses the HDD class. All three HDD OSDs currently live
+  # on melusine, so failureDomain: osd is the only option that can use the
+  # stranded HDD capacity. This tolerates an OSD failure, not a host failure.
+  dataPool:
+    failureDomain: osd
+    deviceClass: hdd
+    erasureCoded:
+      dataChunks: 2
+      codingChunks: 1
+    parameters:
+      compression_mode: aggressive
+      compression_algorithm: snappy
+      pg_num: "32"
+      pgp_num: "32"
+      pg_autoscale_mode: "off"
+    application: rgw
+  # Preserve pools on deletion for data safety
+  preservePoolsOnDelete: true
+  # Gateway configuration
+  gateway:
+    instances: 2
+    port: 80
+    resources:
+      limits:
+        cpu: "1000m"
+        memory: "2Gi"
+      requests:
+        cpu: "500m"
+        memory: "1Gi"
+    priorityClassName: system-cluster-critical
+    placement:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: kubernetes.io/arch
+                  operator: In
+                  values:
+                    - amd64
+                - key: node-role.kubernetes.io/worker
+                  operator: Exists
+      podAntiAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app: rook-ceph-rgw
+                  rook_object_store: ceph-objectstore-archive
+              topologyKey: kubernetes.io/hostname
+      tolerations:
+        - effect: NoSchedule
+          operator: Exists
+        - effect: NoExecute
+          operator: Exists
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+  hosting:
+    advertiseEndpoint:
+      dnsName: rook-ceph-rgw-ceph-objectstore-archive.rook-ceph.svc.cluster.local
+      port: 80
+      useTls: false
+    dnsNames:
+      - ceph-s3-archive.rya-bebop.ts.net
