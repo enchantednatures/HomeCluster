@@ -41,9 +41,8 @@ spec:
       pgp_num: "32"
       pg_autoscale_mode: "off"
     application: rgw
-  # Preserve pools on deletion for data safety. Temporarily false so the
-  # EC -> replica-2 pool rebuild can delete the old empty test pool.
-  preservePoolsOnDelete: false
+  # Preserve pools on deletion for data safety
+  preservePoolsOnDelete: true
   # Gateway configuration
   gateway:
     instances: 2
