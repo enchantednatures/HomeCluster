@@ -56,7 +56,7 @@ spec:
             fsGroup: 2016
           initContainers:
             - name: snapshot-inventory
-              image: bitnami/kubectl@sha256:2e3118eead7cc4090a4a682f39b6532e8788955b3560e24694255d5bf6760e07 # digest pin of bitnami/kubectl:latest; satisfies Kyverno disallow-latest-tag
+              image: bitnami/kubectl@sha256:dcd171e373cc4d94003388f7f63aa95a67ec17aef68cdb65f122ee324d72da3f # digest pin of bitnami/kubectl:latest; satisfies Kyverno disallow-latest-tag
               imagePullPolicy: IfNotPresent
               command:
                 - /bin/bash
