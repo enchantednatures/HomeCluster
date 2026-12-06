@@ -83,3 +83,31 @@ spec:
                 name: rook-ceph-rgw-ceph-objectstore-nvme
                 port:
                   number: 80
+---
+# Tailscale (private) S3 endpoint for the HDD photo archive object store
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: &app rook-rgw-archive-tailscale
+  namespace: rook-ceph
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/instance: *app
+  annotations:
+    tailscale.com/hostname: ceph-s3-archive
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - ceph-s3-archive.rya-bebop.ts.net
+  rules:
+    - host: ceph-s3-archive.rya-bebop.ts.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: rook-ceph-rgw-ceph-objectstore-archive
+                port:
+                  number: 80
