@@ -14,6 +14,9 @@ spec:
   restic:
     # The secret containing S3/restic credentials
     repository: kellnr-backup-secret
+    # One-shot: run `restic unlock` before the next sync to clear the stale
+    # exclusive lock left by an interrupted prune (2026-12-06).
+    unlock: "2026-12-06"
     # Direct copy: mover co-locates on the PV node, crash-consistent, no PVC clone
     # (csi-driver-nfs has no VolumeSnapshot support)
     copyMethod: Direct
