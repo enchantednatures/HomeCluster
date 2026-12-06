@@ -1,0 +1,10 @@
+---
+# actionlint configuration for this repository.
+#
+# OpenCode runs on a self-hosted ARC scale set, so its label must be declared.
+
+self-hosted-runner:
+  labels:
+    - homecluster-runner
+
+config-variables: null
