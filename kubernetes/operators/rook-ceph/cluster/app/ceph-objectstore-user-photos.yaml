@@ -14,5 +14,5 @@ spec:
   displayName: "Photos archive user"
   quotas:
     maxBuckets: 10
-    maxSize: 4Ti
+    maxSize: 3584Gi
     maxObjects: 1000000
