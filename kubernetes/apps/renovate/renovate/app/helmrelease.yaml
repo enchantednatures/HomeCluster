@@ -12,7 +12,7 @@ spec:
   chart:
     spec:
       chart: renovate
-      version: 47.13.2 # datasource=helm depName=renovate repository=https://docs.renovatebot.com/helm-charts
+      version: 47.15.0 # datasource=helm depName=renovate repository=https://docs.renovatebot.com/helm-charts
       sourceRef:
         kind: HelmRepository
         name: renovate
