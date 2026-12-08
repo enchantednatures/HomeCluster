@@ -1,9 +1,9 @@
 # Lightroom Photos to Ceph Object Store
 
-Status: **staging copy in progress** (started 2026-12-06 23:33 UTC). The unique
-~3.1 TiB library is being copied to the `photos` bucket on
-`ceph-objectstore-archive`, using replica 2 on the existing SMR HDDs. Expected
-5–7 days at ~6–7 MB/s. The source has **not** been deleted.
+Status: **staging copy in progress**, supervised by the `photos-ceph-copy`
+Kubernetes Job. The unique ~3.1 TiB library is being copied to the `photos`
+bucket on `ceph-objectstore-archive`, using replica 2 on the existing SMR HDDs.
+Expected several days at ~5–7 MB/s. The source has **not** been deleted.
 
 ## Current destination
 
@@ -77,50 +77,64 @@ in `mdstat` (only `md1`–`md6` data disks). SMART passes on the six data disks,
 but there is little redundancy. Get the photos off before pulling any array
 disk.
 
-## Resuming after a reboot
+## Kubernetes supervisor
 
-The copy script, rclone config, log, and status live on the Unraid cache drive:
+The copy is driven by `Job/photos-ceph-copy` in the `photos` namespace. Flux
+owns it through `Kustomization/photos-ceph-copy`, created from
+`kubernetes/apps/photos/copy/app`.
+
+- `Secret/photos-ceph-copy-ssh` holds the SOPS-encrypted ed25519 private key
+  and a pinned `known_hosts` entry for `192.168.1.241`.
+- Tower authorizes the public key with a forced command:
+  `command="/mnt/cache/system/photos-migration/remote-copy.sh"` and
+  `from="192.168.1.0/24,10.244.0.0/16,10.69.0.0/16"`. The key cannot open a
+  shell or run arbitrary rclone commands.
+- The wrapper is `scripts/photos-ceph-remote-copy.sh`, installed at
+  `/mnt/cache/system/photos-migration/remote-copy.sh`. It restores the
+  Tailscale `/etc/hosts` entry, takes `flock`, runs `rclone mkdir`/`cleanup`/
+  `copyto`/`copy`, and streams progress back over SSH.
+- The Job runs `ssh -tt` in a retry loop. The PTY means deleting the pod sends
+  SIGHUP to the remote copy; the replacement pod reconnects and resumes.
+  `flock` prevents overlapping copies.
+- The Job uses `alpine:3.25` only as an SSH client; rclone still executes on
+  tower with local disk reads.
+
+### Monitoring
+
+```bash
+kubectl -n photos get job,pod
+kubectl -n photos logs -f job/photos-ceph-copy
+```
+
+On tower:
 
 ```bash
 BASE=/mnt/cache/system/photos-migration
-```
-
-On boot, re-add the private endpoint to `/etc/hosts` and restart the script:
-
-```bash
-TSIP=$(tailscale status | awk '/ceph-s3-archive/{print $1; exit}')
-grep -q ceph-s3-archive.rya-bebop.ts.net /etc/hosts || \
-  echo "$TSIP ceph-s3-archive.rya-bebop.ts.net" >> /etc/hosts
-
-nohup "$BASE/copy.sh" >"$BASE/copy.out" 2>&1 &
-echo $! > "$BASE/copy.pid"
-```
-
-`rclone copy` is idempotent; it skips objects already present.
-
-## Running copy
-
-On `tower`:
-
-```bash
-BASE=/mnt/cache/system/photos-migration
-
-# Process / logs
-cat "$BASE/copy.status"
 tail -5 "$BASE/copy.log"
-ps -o pid,etime,pcpu,cmd -p "$(cat "$BASE/copy.pid")"
-
-# Bytes/objects copied so far
+tail -3 "$BASE/copy.status"
 rclone --config "$BASE/rclone.conf" size archive:photos
-
-# Destination pool usage
-kubectl -n rook-ceph exec deploy/rook-ceph-tools -- \
-  ceph df | grep ceph-objectstore-archive.rgw.buckets.data
 ```
 
-The running command is:
+If the Job/pod is deleted, Flux recreates the Job on the next reconcile, or
+force it:
 
 ```bash
+flux reconcile kustomization photos-ceph-copy --with-source
+```
+
+Because the Job template is immutable, changing it in Git requires deleting
+the old Job before reconciling; the new Job starts from the bucket state.
+
+### The running command
+
+The wrapper runs with `BASE=/mnt/cache/system/photos-migration`:
+
+```bash
+rclone --config "$BASE/rclone.conf" mkdir archive:photos
+rclone --config "$BASE/rclone.conf" cleanup archive:photos
+rclone --config "$BASE/rclone.conf" copyto \
+  /mnt/user/lightroom/duplicate-photos/newer/20130704-HDC_2478.JPG \
+  archive:photos/_unique/duplicate-photos/newer/20130704-HDC_2478.JPG
 rclone --config "$BASE/rclone.conf" copy /mnt/user/lightroom archive:photos \
   --exclude "duplicate-photos/**" \
   --transfers 8 \
@@ -132,20 +146,16 @@ rclone --config "$BASE/rclone.conf" copy /mnt/user/lightroom archive:photos \
   --low-level-retries 20 \
   --stats 1m \
   --stats-one-line \
-  --log-file "$BASE/copy.log" \
   --log-level INFO
 ```
 
-If the process dies, restarting the same command is safe: rclone skips objects
-already present and resumes multipart uploads. Do not run `rclone cleanup`
-while the copy is active; it would abort in-progress multipart uploads.
-After the copy finishes, run:
+The old `/mnt/cache/system/photos-migration/copy.sh` nohup loop is retired.
+If the Job is unavailable, running the wrapper directly on tower is a manual
+fallback; it uses the same lock and log:
 
 ```bash
-rclone --config "$BASE/rclone.conf" cleanup archive:photos
+/mnt/cache/system/photos-migration/remote-copy.sh
 ```
-
-This removes orphaned multipart parts from interrupted attempts.
 
 ## Verification
 
@@ -223,10 +233,21 @@ the new store passes its own checks.
 
 ## Cleanup / rollback
 
-- `/mnt/cache/system/photos-migration/rclone.conf` contains the `photos` user keys. Remove it when the
-  migration is done.
+- Remove the `photos` app from Git (`kubernetes/apps/photos/`) and reconcile.
+  Flux prunes the Job and the SSH Secret. The namespace has
+  `kustomize.toolkit.fluxcd.io/prune: disabled`; delete it manually if you no
+  longer want it.
+- Remove the `photos-ceph-copy` forced-command line from
+  `/boot/config/ssh/root/authorized_keys` on tower. A timestamped backup was
+  made before the key was added.
+- Delete the `photos-ceph-copy-ssh` Secret; it contains the private key.
+- Remove `/mnt/cache/system/photos-migration/rclone.conf` (the `photos` user
+  keys) when verification is done. The wrapper script/logs can be removed too.
 - Remove the temporary `ceph-s3-archive.rya-bebop.ts.net` `/etc/hosts` entry
   from `tower` when it is no longer needed.
+- Do not leave the `photos-ceph-copy` app in Git after the Job finishes:
+  `ttlSecondsAfterFinished` deletes the completed Job after 7 days, and Flux
+  would recreate it on the next reconcile.
 - The store has `preservePoolsOnDelete: true`; deleting the CR will not delete
   the pools automatically.
 - Bucket versioning is not enabled (the MinIO client download was unavailable).
