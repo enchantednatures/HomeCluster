@@ -77,18 +77,41 @@ in `mdstat` (only `md1`–`md6` data disks). SMART passes on the six data disks,
 but there is little redundancy. Get the photos off before pulling any array
 disk.
 
+## Resuming after a reboot
+
+The copy script, rclone config, log, and status live on the Unraid cache drive:
+
+```bash
+BASE=/mnt/cache/system/photos-migration
+```
+
+On boot, re-add the private endpoint to `/etc/hosts` and restart the script:
+
+```bash
+TSIP=$(tailscale status | awk '/ceph-s3-archive/{print $1; exit}')
+grep -q ceph-s3-archive.rya-bebop.ts.net /etc/hosts || \
+  echo "$TSIP ceph-s3-archive.rya-bebop.ts.net" >> /etc/hosts
+
+nohup "$BASE/copy.sh" >"$BASE/copy.out" 2>&1 &
+echo $! > "$BASE/copy.pid"
+```
+
+`rclone copy` is idempotent; it skips objects already present.
+
 ## Running copy
 
 On `tower`:
 
 ```bash
+BASE=/mnt/cache/system/photos-migration
+
 # Process / logs
-cat /tmp/lightroom-archive-copy-t8.status
-tail -5 /tmp/lightroom-archive-copy-t8.log
-ps -o pid,etime,pcpu,cmd -p "$(cat /tmp/lightroom-archive-copy-t8.pid)"
+cat "$BASE/copy.status"
+tail -5 "$BASE/copy.log"
+ps -o pid,etime,pcpu,cmd -p "$(cat "$BASE/copy.pid")"
 
 # Bytes/objects copied so far
-rclone --config /tmp/photos-rclone.conf size archive:photos
+rclone --config "$BASE/rclone.conf" size archive:photos
 
 # Destination pool usage
 kubectl -n rook-ceph exec deploy/rook-ceph-tools -- \
@@ -98,7 +121,7 @@ kubectl -n rook-ceph exec deploy/rook-ceph-tools -- \
 The running command is:
 
 ```bash
-rclone --config /tmp/photos-rclone.conf copy /mnt/user/lightroom archive:photos \
+rclone --config "$BASE/rclone.conf" copy /mnt/user/lightroom archive:photos \
   --exclude "duplicate-photos/**" \
   --transfers 8 \
   --checkers 8 \
@@ -109,7 +132,7 @@ rclone --config /tmp/photos-rclone.conf copy /mnt/user/lightroom archive:photos 
   --low-level-retries 20 \
   --stats 1m \
   --stats-one-line \
-  --log-file /tmp/lightroom-archive-copy-t8.log \
+  --log-file "$BASE/copy.log" \
   --log-level INFO
 ```
 
@@ -119,17 +142,17 @@ while the copy is active; it would abort in-progress multipart uploads.
 After the copy finishes, run:
 
 ```bash
-rclone --config /tmp/photos-rclone.conf cleanup archive:photos
+rclone --config "$BASE/rclone.conf" cleanup archive:photos
 ```
 
-This removes orphaned multipart parts from the earlier stopped attempt.
+This removes orphaned multipart parts from interrupted attempts.
 
 ## Verification
 
 Compare source and destination by size and hash:
 
 ```bash
-rclone --config /tmp/photos-rclone.conf check \
+rclone --config /mnt/cache/system/photos-migration/rclone.conf check \
   /mnt/user/lightroom archive:photos \
   --exclude "duplicate-photos/**" \
   --one-way \
@@ -139,7 +162,7 @@ rclone --config /tmp/photos-rclone.conf check \
 For an irreplaceable archive, follow with a full read-back:
 
 ```bash
-rclone --config /tmp/photos-rclone.conf check \
+rclone --config /mnt/cache/system/photos-migration/rclone.conf check \
   /mnt/user/lightroom archive:photos \
   --exclude "duplicate-photos/**" \
   --download
@@ -148,9 +171,9 @@ rclone --config /tmp/photos-rclone.conf check \
 Store a manifest in the bucket:
 
 ```bash
-rclone --config /tmp/photos-rclone.conf lsjson -R archive:photos --hash \
+rclone --config /mnt/cache/system/photos-migration/rclone.conf lsjson -R archive:photos --hash \
   > /tmp/photos-manifest.json
-rclone --config /tmp/photos-rclone.conf copyto \
+rclone --config /mnt/cache/system/photos-migration/rclone.conf copyto \
   /tmp/photos-manifest.json archive:photos/_manifests/photos-manifest.json
 ```
 
@@ -200,7 +223,7 @@ the new store passes its own checks.
 
 ## Cleanup / rollback
 
-- `/tmp/photos-rclone.conf` contains the `photos` user keys. Remove it when the
+- `/mnt/cache/system/photos-migration/rclone.conf` contains the `photos` user keys. Remove it when the
   migration is done.
 - Remove the temporary `ceph-s3-archive.rya-bebop.ts.net` `/etc/hosts` entry
   from `tower` when it is no longer needed.
