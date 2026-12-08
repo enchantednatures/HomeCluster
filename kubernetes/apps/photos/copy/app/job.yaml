@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/v1/job.json
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: photos-ceph-copy
+  namespace: photos
+  labels:
+    app.kubernetes.io/name: photos-ceph-copy
+    app.kubernetes.io/part-of: photos
+spec:
+  backoffLimit: 100
+  activeDeadlineSeconds: 2592000
+  ttlSecondsAfterFinished: 604800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: photos-ceph-copy
+        app.kubernetes.io/part-of: photos
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: ssh-copy
+          # datasource=docker depName=alpine
+          image: alpine:3.25
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              set -u
+              apk add --no-cache openssh-client >/dev/null || exit 1
+              while true; do
+                  ssh -i /keys/id_ed25519 \
+                      -o IdentitiesOnly=yes \
+                      -o UserKnownHostsFile=/keys/known_hosts \
+                      -o StrictHostKeyChecking=yes \
+                      -o BatchMode=yes \
+                      -o ServerAliveInterval=30 \
+                      -o ServerAliveCountMax=3 \
+                      -o ConnectTimeout=10 \
+                      root@192.168.1.241
+                  rc=$?
+                  if [ "$rc" -eq 0 ]; then
+                      echo "copy completed successfully"
+                      exit 0
+                  fi
+                  echo "ssh/rclone exited $rc; retrying in 60s"
+                  sleep 60
+              done
+          env:
+            - name: HOME
+              value: /tmp
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - NET_RAW
+          volumeMounts:
+            - name: ssh-key
+              mountPath: /keys
+              readOnly: true
+      volumes:
+        - name: ssh-key
+          secret:
+            secretName: photos-ceph-copy-ssh
+            defaultMode: 0400
