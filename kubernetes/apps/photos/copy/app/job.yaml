@@ -35,7 +35,7 @@ spec:
               set -u
               apk add --no-cache openssh-client >/dev/null || exit 1
               while true; do
-                  ssh -i /keys/id_ed25519 \
+                  ssh -T -i /keys/id_ed25519 \
                       -o IdentitiesOnly=yes \
                       -o UserKnownHostsFile=/keys/known_hosts \
                       -o StrictHostKeyChecking=yes \
