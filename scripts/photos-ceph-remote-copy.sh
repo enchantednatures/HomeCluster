@@ -54,7 +54,7 @@ fi
     --low-level-retries 20 \
     --stats 1m \
     --stats-one-line \
-    --log-level NOTICE 2>&1 | tee -a "$LOG"
+    --log-level INFO 2>&1 | tee -a "$LOG"
 
 rc=${PIPESTATUS[0]}
 echo "exit=$rc $(date -u +%FT%TZ)" | tee -a "$STATUS"
