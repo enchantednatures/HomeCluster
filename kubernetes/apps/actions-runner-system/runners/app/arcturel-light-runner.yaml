@@ -2,7 +2,7 @@
 #
 # arcturel's light pool: lint, tsc/eslint/vite and plan jobs of
 # arcturel/arcturel's pull requests, which route to the label
-# `arcturel-light`. No job here runs a container, so there is no Docker
+# `arcturel-pr-light`. No job here runs a container, so there is no Docker
 # daemon and nothing privileged. Registers in arcturel's `arcturel-ci`
 # runner group with arcturel's own GitHub App (arcturel-github-app).
 ---
@@ -35,7 +35,7 @@ spec:
     # joins it to the pool arcturel's workflows already route to.
     runnerScaleSetName: arcturel-light-marrakesh
     scaleSetLabels:
-      - arcturel-light
+      - arcturel-pr-light
     githubConfigUrl: https://github.com/arcturel
     githubConfigSecret: arcturel-github-app
     # The pull-request pools' group. Never a main-only group: those admit
@@ -58,6 +58,10 @@ spec:
       namespace: actions-runner-system
     template:
       spec:
+        # arcturel's runner image (the stock one plus the toolchain the workflows
+        # assume) is private on ghcr.io: this Secret holds a read-only pull token.
+        imagePullSecrets:
+          - name: arcturel-ghcr-pull
         # The runner image runs as uid 1001; the work volume must be
         # group-writable for it.
         securityContext:
@@ -65,7 +69,7 @@ spec:
           fsGroupChangePolicy: OnRootMismatch
         containers:
           - name: runner
-            image: ghcr.io/actions/actions-runner:2.338.2
+            image: ghcr.io/arcturel/actions-runner:2.338.0-20261120@sha256:ecb2625bbbb4e682825e538c1bf66faf88b93e506f13c5fb3a56480305f900f0
             command:
               - /home/runner/run.sh
             resources:
