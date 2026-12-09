@@ -8,8 +8,11 @@ metadata:
 data:
   targets.conf: |
     <target iqn.2026-12.k8s.homelab:gateway1-win11>
+        # tgt-admin's config parser cannot mix a scalar backing-store with
+        # block-style ones, so every LUN uses block form.
         # LUN 0: Windows system disk
-        backing-store /dev/win-disk
+        <backing-store /dev/win-disk>
+        </backing-store>
         initiator-address 192.168.1.202
         # LUN 1: Windows installation ISO
         <backing-store /media/Win11.iso>
