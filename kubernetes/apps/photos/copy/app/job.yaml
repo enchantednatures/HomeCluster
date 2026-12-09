@@ -18,6 +18,10 @@ spec:
         app.kubernetes.io/name: photos-ceph-copy
         app.kubernetes.io/part-of: photos
     spec:
+      # gateway-1 has been flapping NodeNotReady; keep the supervisor on the
+      # stable Proxmox worker VMs.
+      nodeSelector:
+        node-role.kubernetes.io/worker: ""
       restartPolicy: OnFailure
       securityContext:
         seccompProfile:
