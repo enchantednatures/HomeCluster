@@ -54,7 +54,12 @@ spec:
             - |
               apt-get update
               DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends tgt
-              exec tgtd -f -c /etc/tgt-targets.conf
+              # tgtd has no config-file option; tgt-admin applies targets.conf
+              # against the running daemon.
+              tgtd -f &
+              sleep 2
+              tgt-admin --update ALL -c /etc/tgt-targets.conf
+              wait
           ports:
             - name: iscsi
               containerPort: 3260
