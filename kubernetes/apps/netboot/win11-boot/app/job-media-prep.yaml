@@ -57,10 +57,14 @@ spec:
                 rm -f /media/Win11.iso
                 exit 1
               fi
-              if [ ! -f /media/http/boot.wim ]; then
-                7z x -y -o/tmp/iso /media/Win11.iso boot/BCD boot/boot.sdi sources/boot.wim
-                cp /tmp/iso/boot/BCD /media/http/boot/BCD
-                cp /tmp/iso/boot/boot.sdi /media/http/boot/boot.sdi
+              if [ ! -f /media/http/boot.wim ] || [ ! -f /media/http/boot/BCD ] || [ ! -f /media/http/boot/boot.sdi ]; then
+                rm -rf /tmp/iso
+                # Microsoft ISOs store the boot catalog as lowercase boot/bcd.
+                # Extract the whole boot directory and match names regardless
+                # of case instead of hardcoding boot/BCD.
+                7z x -y -o/tmp/iso /media/Win11.iso boot sources/boot.wim
+                cp "$$(find /tmp/iso/boot -maxdepth 1 -iname bcd)" /media/http/boot/BCD
+                cp "$$(find /tmp/iso/boot -maxdepth 1 -iname boot.sdi)" /media/http/boot/boot.sdi
                 cp /tmp/iso/sources/boot.wim /media/http/boot.wim
               fi
               if [ ! -f /media/http/wimboot ]; then
