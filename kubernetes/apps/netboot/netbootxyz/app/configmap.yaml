@@ -78,14 +78,14 @@ data:
     sanboot --no-describe --drive 0 --filename \EFI\Linux\Talos-v1.13.9.efi || goto talos-net
 
     :windows
-    echo Booting Windows 11 from Ceph iSCSI LUN 0...
-    sanboot iscsi:$${iscsi-ip}:::0:$${win-target} || goto failed
+    echo Booting Windows 11 from Ceph iSCSI LUN 1...
+    sanboot iscsi:$${iscsi-ip}:::1:$${win-target} || goto failed
 
     :install
     echo Hooking Ceph LUNs and booting WinPE installer...
-    sanhook --drive 0x80 iscsi:$${iscsi-ip}:::0:$${win-target} || goto failed
-    sanhook --drive 0x81 iscsi:$${iscsi-ip}:::1:$${win-target} || goto failed
-    sanhook --drive 0x82 iscsi:$${iscsi-ip}:::2:$${win-target} || goto failed
+    sanhook --drive 0x80 iscsi:$${iscsi-ip}:::1:$${win-target} || goto failed
+    sanhook --drive 0x81 iscsi:$${iscsi-ip}:::2:$${win-target} || goto failed
+    sanhook --drive 0x82 iscsi:$${iscsi-ip}:::3:$${win-target} || goto failed
     kernel http://$${iscsi-ip}:8080/wimboot
     initrd http://$${iscsi-ip}:8080/boot/BCD BCD
     initrd http://$${iscsi-ip}:8080/boot/boot.sdi boot.sdi
@@ -99,9 +99,9 @@ data:
 
     :live
     echo Hooking Ceph LUNs and booting Windows live environment...
-    sanhook --drive 0x80 iscsi:$${iscsi-ip}:::0:$${win-target} || goto failed
-    sanhook --drive 0x81 iscsi:$${iscsi-ip}:::1:$${win-target} || goto failed
-    sanhook --drive 0x82 iscsi:$${iscsi-ip}:::2:$${win-target} || goto failed
+    sanhook --drive 0x80 iscsi:$${iscsi-ip}:::1:$${win-target} || goto failed
+    sanhook --drive 0x81 iscsi:$${iscsi-ip}:::2:$${win-target} || goto failed
+    sanhook --drive 0x82 iscsi:$${iscsi-ip}:::3:$${win-target} || goto failed
     kernel http://$${iscsi-ip}:8080/wimboot
     initrd http://$${iscsi-ip}:8080/boot/BCD BCD
     initrd http://$${iscsi-ip}:8080/boot/boot.sdi boot.sdi

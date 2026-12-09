@@ -14,9 +14,10 @@
 
 - Target IQN: `iqn.2026-12.k8s.homelab:gateway1-win11`
 - Host: `work-00`, `192.168.1.211`, port `3260`
-- LUN 0: `gateway1-win-disk`, 200 GiB block PVC on `ceph-nvme-retain`
-- LUN 1: the Windows 11 ISO as a read-only CD
-- LUN 2: the tools ISO as a read-only CD
+- LUN 0: tgt controller (reserved)
+- LUN 1: `gateway1-win-disk`, 200 GiB block PVC on `ceph-nvme-retain`
+- LUN 2: the Windows 11 ISO as a read-only CD
+- LUN 3: the tools ISO as a read-only CD
 - ACL: `192.168.1.202` (the current `gateway-1` address)
 - HTTP: `http://192.168.1.211:8080` for `wimboot`, `boot.wim`, and `startnet.cmd`
 
