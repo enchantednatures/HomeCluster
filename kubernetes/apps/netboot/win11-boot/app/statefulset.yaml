@@ -54,7 +54,7 @@ spec:
             - |
               apt-get update
               DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends tgt
-              exec tgtd -f --conf /etc/tgt/targets.conf
+              exec tgtd -f --conf /etc/tgt-targets.conf
           ports:
             - name: iscsi
               containerPort: 3260
@@ -66,7 +66,9 @@ spec:
             - name: media
               mountPath: /media
             - name: targets
-              mountPath: /etc/tgt/targets.conf
+              # Keep this out of /etc/tgt: the tgt package owns that path and
+              # dpkg stops at a conffile prompt when a file is mounted there.
+              mountPath: /etc/tgt-targets.conf
               subPath: targets.conf
           resources:
             requests:
