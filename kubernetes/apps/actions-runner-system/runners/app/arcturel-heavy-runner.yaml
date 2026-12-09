@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://kubernetesjsonschema.dev/master-standalone-strict/_definitions.json
 #
 # arcturel's heavy pool: Rust builds and database suites of
-# arcturel/arcturel's pull requests (label `arcturel-heavy`). A job wants 16 GiB
+# arcturel/arcturel's pull requests (label `arcturel-pr-heavy`). A job wants 16 GiB
 # and 5 CPUs, and starts a Postgres `services:` container on a host port the
 # runner picks, so the runner drives a Docker daemon in the same pod over a
 # shared socket; a published port lands in the pod's network namespace, which
@@ -39,7 +39,7 @@ spec:
     nameOverride: *name
     runnerScaleSetName: arcturel-heavy-marrakesh
     scaleSetLabels:
-      - arcturel-heavy
+      - arcturel-pr-heavy
     githubConfigUrl: https://github.com/arcturel
     githubConfigSecret: arcturel-github-app
     runnerGroup: arcturel-ci
@@ -60,12 +60,16 @@ spec:
       namespace: actions-runner-system
     template:
       spec:
+        # arcturel's runner image (the stock one plus the toolchain the workflows
+        # assume) is private on ghcr.io: this Secret holds a read-only pull token.
+        imagePullSecrets:
+          - name: arcturel-ghcr-pull
         securityContext:
           fsGroup: 1001
           fsGroupChangePolicy: OnRootMismatch
         containers:
           - name: runner
-            image: ghcr.io/actions/actions-runner:2.338.2
+            image: ghcr.io/arcturel/actions-runner:2.338.0-20261120@sha256:ecb2625bbbb4e682825e538c1bf66faf88b93e506f13c5fb3a56480305f900f0
             command:
               - /home/runner/run.sh
             env:
