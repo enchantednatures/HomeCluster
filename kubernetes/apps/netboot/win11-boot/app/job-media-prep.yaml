@@ -38,10 +38,11 @@ spec:
               # oversized files and let the final size/hash checks catch corruption.
               if [ -f /media/Win11.iso ] && [ "$$(stat -c %s /media/Win11.iso)" -gt "$${WIN11_ISO_SIZE}" ]; then
                 echo "Removing oversized Win11.iso ($$(stat -c %s /media/Win11.iso) bytes, expected $${WIN11_ISO_SIZE})"
-                rm -f /media/Win11.iso
+                rm -f /media/Win11.iso /media/.Win11.iso.verified
               fi
               if [ ! -f /media/Win11.iso ] || [ "$$(stat -c %s /media/Win11.iso)" -ne "$${WIN11_ISO_SIZE}" ]; then
                 : "$${WIN11_ISO_URL:?Set WIN11_ISO_URL or kubectl cp Win11.iso into the PVC}"
+                rm -f /media/.Win11.iso.verified
                 aria2c -x 16 -s 16 -k 1M \
                   --continue=true --allow-overwrite=true --auto-file-renaming=false \
                   --file-allocation=none --max-tries=0 --retry-wait=5 \
@@ -52,10 +53,19 @@ spec:
                 echo "Win11.iso size mismatch: $$(stat -c %s /media/Win11.iso) != $${WIN11_ISO_SIZE}"
                 exit 1
               }
-              if ! echo "$${WIN11_ISO_SHA256}  /media/Win11.iso" | sha256sum -c -; then
-                echo "Win11.iso hash mismatch; removing it so the next run redownloads"
-                rm -f /media/Win11.iso
-                exit 1
+              # Hashing 9 GiB takes a long time when Ceph OSDs are slow, so
+              # remember a successful verification on the volume and skip it
+              # on later runs as long as the pinned size and hash still match.
+              if [ -f /media/.Win11.iso.verified ] && \
+                 [ "$$(cat /media/.Win11.iso.verified)" = "$${WIN11_ISO_SHA256} $${WIN11_ISO_SIZE}" ]; then
+                echo "Win11.iso: SHA-256 already verified"
+              else
+                if ! echo "$${WIN11_ISO_SHA256}  /media/Win11.iso" | sha256sum -c -; then
+                  echo "Win11.iso hash mismatch; removing it so the next run redownloads"
+                  rm -f /media/Win11.iso /media/.Win11.iso.verified
+                  exit 1
+                fi
+                printf '%s %s\n' "$${WIN11_ISO_SHA256}" "$${WIN11_ISO_SIZE}" > /media/.Win11.iso.verified
               fi
               if [ ! -f /media/http/boot.wim ] || [ ! -f /media/http/boot/BCD ] || [ ! -f /media/http/boot/boot.sdi ]; then
                 rm -rf /tmp/iso
