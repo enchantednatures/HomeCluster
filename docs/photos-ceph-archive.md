@@ -96,6 +96,11 @@ owns it through `Kustomization/photos-ceph-copy`, created from
 - The Job runs `ssh -tt` in a retry loop. The PTY means deleting the pod sends
   SIGHUP to the remote copy; the replacement pod reconnects and resumes.
   `flock` prevents overlapping copies.
+- The Job is pinned to `node-role.kubernetes.io/worker` so it stays off the
+  flapping `gateway-1` node.
+- The wrapper refuses to start if an rclone copy is already running (`pgrep`)
+  and bounds each session to four hours (`timeout`); the Job reconnects and
+  resumes. This prevents a dead SSH session from leaving an unbounded orphan.
 - The Job uses `alpine:3.25` only as an SSH client; rclone still executes on
   tower with local disk reads.
 
@@ -135,7 +140,8 @@ rclone --config "$BASE/rclone.conf" cleanup archive:photos
 rclone --config "$BASE/rclone.conf" copyto \
   /mnt/user/lightroom/duplicate-photos/newer/20130704-HDC_2478.JPG \
   archive:photos/_unique/duplicate-photos/newer/20130704-HDC_2478.JPG
-rclone --config "$BASE/rclone.conf" copy /mnt/user/lightroom archive:photos \
+timeout --signal=TERM --kill-after=30s 14400 \
+  rclone --config "$BASE/rclone.conf" copy /mnt/user/lightroom archive:photos \
   --exclude "duplicate-photos/**" \
   --transfers 8 \
   --checkers 8 \

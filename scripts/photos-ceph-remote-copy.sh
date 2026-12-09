@@ -18,6 +18,13 @@ if [ -n "${TSIP}" ] && ! grep -q 'ceph-s3-archive.rya-bebop.ts.net' /etc/hosts; 
     echo "$TSIP ceph-s3-archive.rya-bebop.ts.net" >> /etc/hosts
 fi
 
+# A dead SSH session can leave rclone orphaned even after the wrapper exits.
+# Refuse to start a second copy; the Job retries until the old one is gone.
+if pgrep -f "[r]clone --config $CONFIG copy /mnt/user/lightroom archive:photos" >/dev/null; then
+    echo "an rclone copy is already running" >&2
+    exit 75
+fi
+
 exec 9>"$LOCK"
 if ! flock -n 9; then
     echo "another photo copy is already running" >&2
@@ -43,7 +50,10 @@ if ! /usr/bin/rclone --config "$CONFIG" copyto \
     exit 1
 fi
 
-/usr/bin/rclone --config "$CONFIG" copy /mnt/user/lightroom archive:photos \
+# Bound a session to four hours so a dead SSH connection cannot leave an
+# unbounded rclone process. The Job reconnects and resumes.
+/usr/bin/timeout --signal=TERM --kill-after=30s 14400 \
+    /usr/bin/rclone --config "$CONFIG" copy /mnt/user/lightroom archive:photos \
     --exclude "duplicate-photos/**" \
     --transfers 8 \
     --checkers 8 \
