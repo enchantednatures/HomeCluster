@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/v1/secret.json
+apiVersion: v1
+kind: Secret
+metadata:
+    name: arcturel-ghcr-pull
+    namespace: actions-runner-system
+    labels:
+        app.kubernetes.io/name: arcturel-ghcr-pull
+type: kubernetes.io/dockerconfigjson
+data:
+    .dockerconfigjson: ENC[AES256_GCM,data:RQCsnXuJPyCnSDtNIexBc6eLRUSJdGDmVfkolcLWK/4UrBA9IfzdrcZrrMK8tn2tn/ByRhTP+b6TEkQ4Hi1j8TzdmthWiqCVtHDs57i8UQRjioIYpBTzSrKHH1CI4mLsHaG8p7IJGFpY4SY6uTyP2By+/M/VyeUjjXJ8mPvZkgEp1Wv3jRodKB4DyoREY3AYFKtIaymUQ6kABUMR6Uv7coRffP1/ZxImZZP4427dpjuy4MD0XCLEA0ityHhDLLuLvw/5ICd7YbldxadjxRu+stPe1OsFuqPzpiDPAnhhRXZu/p8vzMxAzm462sjXfsCuDSMvzc14PRo=,iv:8aKaCPybYu/hWBBvX0xfm6SojCqTAhx7v3MCNcTf1ME=,tag:eq4iHonct6JBCaAmBdMXOQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBobzE0c0N4M0lqMWpmOUVh
+            bzByOG42Qk8ySzV1NEdPTXJCMm1iU2ZIQVhRCjgxR0ZhbXFuTEltOW15N1JlNmNu
+            THBEMS9xc0xTL25CUEFKSFgrWUUybTAKLS0tIEJ5THVkb2Z0cjREQTJkanR5d2R2
+            MlZnUmZTeXhVRHoxclVleTJEZ2xiWm8K5kjaJ9J0Z3e1zNlxpdXwEBRKLRpYyp+N
+            yTTeeEDga2NJ9f/5PggtADhe63DxBC4LjmBPohehHbAKYeNwq17G3g==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age10vdnx33zyesr04jeeepdungzmzhj3572pz9ccev3zsj6dxhvz49slagxdv
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-10T17:11:47Z"
+    mac: ENC[AES256_GCM,data:E+RthpKyLvFlYET66m2h2GPH8GgOPk+bEuvewAjVuoh8vuX3lE6wd7vqY7P0j07t/SRjgW2kdE6LO7yfMYB4aGIxDKNq1HGEY7yed7j6tAk6XbnIWUt/sAeoP340HWOiwDdmYyXtk2UAqaa3WIribtB12Hawpjp1U8t8FtKSIc8=,iv:oFeWru3y5ypHhz2Kq7984BGiIOSujfb5GLny1Ia3548=,tag:BcIzVTsGiVI/EorZicDOLA==,type:str]
+    version: 3.13.3

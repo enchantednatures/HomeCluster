@@ -9,3 +9,4 @@ resources:
   - ./arcturel-github-app.sops.yaml
   - ./arcturel-light-runner.yaml
   - ./arcturel-heavy-runner.yaml
+  - ./arcturel-ghcr-pull.sops.yaml
