@@ -383,6 +383,16 @@ scripts-ceph-snapshot-gc: ## Inventory or delete orphaned Rook-Ceph CSI snapshot
 	@test -f $(SCRIPTS_DIR)/ceph-snapshot-gc.sh || (echo "Script not found at $(SCRIPTS_DIR)/ceph-snapshot-gc.sh" && exit 1)
 	@bash $(SCRIPTS_DIR)/ceph-snapshot-gc.sh $(ARGS)
 
+.PHONY: arcturel-ghcr-secret
+arcturel-ghcr-secret: ## Write the SOPS pull secret for arcturel's runners (prompts for a GHCR token)
+	@test -f $(SCRIPTS_DIR)/arcturel-ghcr-secret.sh || (echo "Script not found at $(SCRIPTS_DIR)/arcturel-ghcr-secret.sh" && exit 1)
+	@bash $(SCRIPTS_DIR)/arcturel-ghcr-secret.sh $(ARGS)
+
+.PHONY: arcturel-runners-resync
+arcturel-runners-resync: ## Repoint arcturel's runner scale sets at their pull-request labels
+	@test -f $(SCRIPTS_DIR)/arcturel-runners-resync.sh || (echo "Script not found at $(SCRIPTS_DIR)/arcturel-runners-resync.sh" && exit 1)
+	@bash $(SCRIPTS_DIR)/arcturel-runners-resync.sh $(ARGS)
+
 # =============================================================================
 # CLUSTER
 # =============================================================================
