@@ -1,28 +1,26 @@
 #!/usr/bin/env bash
 #
-# arcturel-runners-resync.sh - repoint arcturel's runner scale sets at the
-# pull-request labels their workflows request.
+# arcturel-runners-resync.sh - re-register arcturel's runner scale sets so they
+# advertise the pull-request labels their workflows request.
 #
-# ARC applies spec.runnerScaleSetLabels only when it creates a scale set. PR
-# #1740 renamed the labels to arcturel-pr-heavy / arcturel-pr-light, but both
-# scale sets already existed, so the Actions service still advertises the old
-# labels and no job is ever assigned to these listeners.
+# ARC applies spec.runnerScaleSetLabels only when it registers a scale set, and
+# the Actions service silently ignores label changes on an existing one (a PATCH
+# returns 200 but keeps the old labels). PR #1740 renamed the labels to
+# arcturel-pr-heavy / arcturel-pr-light, so the only way to fix the two existing
+# sets is to remove them and let ARC register them again.
 #
-# GitHub offers no UI or public REST way to delete a scale set, but the Actions
-# service API that ARC itself calls (authenticated with the same registration
-# token flow) accepts an in-place PATCH of the label list. This script uses
-# that: it patches the labels on the existing scale sets and waits for them to
-# reconnect, which is zero-downtime. Deleting the AutoscalingRunnerSet instead
-# would also work (ARC removes the scale set, Flux recreates it), but it takes
-# the pools offline and depends on a reconcile round trip.
-#
-# The script is idempotent: scale sets that already advertise the right label
-# are left alone.
+# This script deletes each stale scale set through the Actions service API (the
+# same credential path ARC uses) and then deletes the matching
+# AutoscalingListener resource. The AutoscalingRunnerSet controller sees the
+# listener is gone, notices the scale set no longer exists, and registers a new
+# one from the current spec labels. The AutoscalingRunnerSet itself, and the
+# Git-managed HelmRelease, are left untouched.
 #
 # It authenticates with the arcturel-github-app Secret already in the cluster,
 # so no extra login is needed. It refuses to run until the arcturel-ghcr-pull
-# Secret exists: advertising the new labels before the image pull works would
-# only send jobs to runners that cannot start.
+# Secret exists and can actually read the image: advertising the new labels
+# before the image pull works would only send jobs to runners that cannot
+# start. Scale sets that already advertise the right label are left alone.
 #
 # Usage:
 #   ./scripts/arcturel-runners-resync.sh [--dry-run] [--wait-for-secret SECONDS]
@@ -196,65 +194,97 @@ get_scale_set() {
         | jq -c '.value[0] // empty'
 }
 
-# Patch the labels on each stale scale set -----------------------------------
-patched=0
+listener_for() {
+    kubectl -n "${namespace}" get autoscalinglistener -o json \
+        | jq -r --arg ss "$1" '[.items[]? | select(.spec.autoscalingRunnerSetName == $ss) | .metadata.name][0] // empty'
+}
+
+# Re-register each stale scale set -------------------------------------------
+stale=""
 for pool_spec in ${pools}; do
     name="${pool_spec%%:*}"
     label="${pool_spec##*:}"
     current="$(get_scale_set "${name}")"
-    if [[ -z "${current}" ]]; then
-        log "${name}: not registered; ARC will create it with the current spec labels"
-        continue
-    fi
-    if jq -e --arg label "${label}" 'any(.labels[]; .name == $label)' <<<"${current}" >/dev/null; then
+    if [[ -n "${current}" ]] && jq -e --arg label "${label}" 'any(.labels[]; .name == $label)' <<<"${current}" >/dev/null; then
         log "${name}: already advertises ${label}"
         continue
     fi
 
-    id="$(jq -r '.id' <<<"${current}")"
-    body="$(jq -c --arg label "${label}" '
-        . as $scale_set
-        | {
-            name: $scale_set.name,
-            runnerGroupId: $scale_set.runnerGroupId,
-            enabled: $scale_set.enabled,
-            runnerSetting: $scale_set.runnerSetting,
-            labels: (
-                [$scale_set.labels[] | select(.name == $scale_set.name)]
-                + [{name: $label, type: "system"}]
-            )
-        }' <<<"${current}")"
-
+    id="$(jq -r '.id // empty' <<<"${current}")"
     if ${dry_run}; then
-        log "${name}: would add ${label} alongside $(jq -r '[.labels[].name] | join(", ")' <<<"${current}") (id ${id})"
+        if [[ -n "${id}" ]]; then
+            log "${name}: would delete scale set ${id} and let ARC re-register it with ${label}"
+        else
+            log "${name}: not registered; ARC will create it with ${label}"
+        fi
         continue
     fi
 
-    log "${name}: adding ${label} to the scale set labels"
-    status="$(curl -sS -o "${WORKDIR}/patch.json" -w '%{http_code}' -X PATCH \
-        -H "Authorization: Bearer ${admin_token}" \
-        -H 'Content-Type: application/json' \
-        -d "${body}" \
-        "${scale_set_url}/${id}?api-version=6.0-preview")"
-    if [[ "${status}" != "200" ]]; then
-        die "${name}: patch failed (HTTP ${status}): $(head -c 300 "${WORKDIR}/patch.json").
-       Fallback: kubectl -n ${namespace} delete autoscalingrunnerset ${name}, then
-       flux reconcile kustomization actions-runner-runners --with-source so ARC removes
-       and re-registers the scale set with the labels from the current spec"
+    if [[ -n "${id}" ]]; then
+        log "${name}: deleting scale set ${id} (labels cannot be changed in place)"
+        status="$(curl -sS -o "${WORKDIR}/delete.out" -w '%{http_code}' -X DELETE \
+            -H "Authorization: Bearer ${admin_token}" \
+            "${scale_set_url}/${id}?api-version=6.0-preview")"
+        if [[ "${status}" != "204" && "${status}" != "404" ]]; then
+            die "${name}: delete failed (HTTP ${status}): $(head -c 300 "${WORKDIR}/delete.out")"
+        fi
     fi
-    patched=$((patched + 1))
+
+    # ARC cannot tell a deleted scale set from a transient error (the Actions
+    # service answers GET by id with 200 and a null body), so clearing the id it
+    # recorded takes the create path instead of the gone-check path.
+    if [[ -n "$(kubectl -n "${namespace}" get autoscalingrunnerset "${name}" \
+        -o jsonpath='{.metadata.annotations.runner-scale-set-id}')" ]]; then
+        log "${name}: clearing the recorded runner-scale-set-id so ARC registers a new scale set"
+        kubectl -n "${namespace}" annotate "autoscalingrunnerset/${name}" \
+            runner-scale-set-id- >/dev/null
+    fi
+
+    stale="${stale} ${pool_spec}"
 done
 
-if ${dry_run} || [[ "${patched}" -eq 0 ]]; then
+if ${dry_run} || [[ -z "${stale}" ]]; then
     exit 0
 fi
 
-# Wait for the listeners to reconnect with the new labels --------------------
-log "waiting for the scale sets to reconnect"
-converged=false
-for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36; do
+# Wait for ARC to register the scale sets again ------------------------------
+log "waiting for ARC to register the scale sets again"
+registered=false
+for _ in $(seq 1 60); do
     pending=0
-    for pool_spec in ${pools}; do
+    for pool_spec in ${stale}; do
+        name="${pool_spec%%:*}"
+        label="${pool_spec##*:}"
+        current="$(get_scale_set "${name}")"
+        if ! jq -e --arg label "${label}" \
+            'any(.labels[]; .name == $label)' <<<"${current}" >/dev/null 2>&1; then
+            pending=1
+        fi
+    done
+    if [[ "${pending}" -eq 0 ]]; then
+        registered=true
+        break
+    fi
+    sleep 5
+done
+${registered} || die "the scale sets were not registered in time; check the controller logs in ${namespace}"
+
+# The listener pod bakes the scale set id in at startup, so give it a fresh pod
+for pool_spec in ${stale}; do
+    name="${pool_spec%%:*}"
+    listener="$(listener_for "${name}")"
+    if [[ -n "${listener}" ]]; then
+        log "${name}: restarting ${listener} so it picks up the new scale set id"
+        kubectl -n "${namespace}" delete autoscalinglistener "${listener}" --ignore-not-found >/dev/null
+    fi
+done
+
+# Wait for the listeners to reconnect ----------------------------------------
+log "waiting for the listeners to come back online"
+converged=false
+for _ in $(seq 1 60); do
+    pending=0
+    for pool_spec in ${stale}; do
         name="${pool_spec%%:*}"
         label="${pool_spec##*:}"
         current="$(get_scale_set "${name}")"
@@ -270,14 +300,16 @@ for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27
     fi
     sleep 5
 done
-${converged} || die "the scale sets never came back online; check the listener pods in ${namespace}"
+${converged} || die "the listeners did not come back online in time; check the listener pods in ${namespace}"
 
 log "scale sets now advertise:"
 for pool_spec in ${pools}; do
     name="${pool_spec%%:*}"
+    id="$(kubectl -n "${namespace}" get autoscalingrunnerset "${name}" \
+        -o jsonpath='{.metadata.annotations.runner-scale-set-id}')"
     current="$(get_scale_set "${name}")"
-    printf '    %s: labels=[%s] status=%s\n' \
-        "${name}" \
+    printf '    %s: id=%s labels=[%s] status=%s\n' \
+        "${name}" "${id}" \
         "$(jq -r '[.labels[].name] | join(", ")' <<<"${current}")" \
         "$(jq -r '.status' <<<"${current}")"
 done
