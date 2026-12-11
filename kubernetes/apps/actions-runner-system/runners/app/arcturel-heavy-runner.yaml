@@ -116,16 +116,12 @@ spec:
               - name: docker-graph-storage
                 mountPath: /var/lib/docker
         volumes:
+          # The workspace only lives for one job, so it does not need a
+          # PersistentVolume. Keeping it on an emptyDir avoids depending on
+          # ceph-block, which stalled runner startup whenever Ceph was degraded.
           - name: work
-            ephemeral:
-              volumeClaimTemplate:
-                spec:
-                  accessModes:
-                    - ReadWriteOnce
-                  storageClassName: ceph-block
-                  resources:
-                    requests:
-                      storage: 60Gi
+            emptyDir:
+              sizeLimit: 60Gi
           - name: dind-sock
             emptyDir: {}
           - name: docker-graph-storage
