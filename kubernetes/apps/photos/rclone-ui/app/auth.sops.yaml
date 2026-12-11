@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/v1/secret.json
+apiVersion: v1
+kind: Secret
+metadata:
+    name: rclone-ui-auth
+    namespace: photos
+type: Opaque
+stringData:
+    username: ENC[AES256_GCM,data:6OkyYinX,iv:9AbvMBQja+GfDY5TIANH/v//GNB3NxxXCF4JVER3ieo=,tag:PqVFGNXfvsXle80HF/DX2A==,type:str]
+    password: ENC[AES256_GCM,data:JC7kaJM3HsUQfnK4NVU6vDF5igCcWsPY5PgzjrOoZOc=,iv:nx10xdmAZLWRJr6n6kjPnM/lhbC/Q6xSTYORGo00L1k=,tag:mZzV7cxufV7q9QtMcJv+AQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBraTlyQWloTFBTOFJwbUsr
+            NFQyL0J6K0tpSy9MZGxLVTVxY2hpRTFIWGk0CmJySnZETWZDaFNTd2tYR3ZGdEIz
+            L2NZVzBuYjhITjlSVk8vZkpxTjNGT0kKLS0tIDk4NmYxREljMDkzaWZ5MGZDYnJy
+            ZWNtYmpXcGhVZEZra1VCbUVwMTZWWXcKuDJkEdXVHkJL0SYUl5bRMG+TKoBlU/mn
+            oD2hfhxqXg9UGtttkFum8yI28LtX2GQx5x0ZrwuooTyiqUtKScdPGA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age10vdnx33zyesr04jeeepdungzmzhj3572pz9ccev3zsj6dxhvz49slagxdv
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-11T20:53:15Z"
+    mac: ENC[AES256_GCM,data:UmQmozg4LswzrK/5hLbd6NIa7g1pibZMiKqnNN5FXUko7ihYDZaksSzdoEk3VZgiXMI29rlIvlm3gA3Di0xbbH9vlMk9gQ6G4qKGB+Uvvz00cYvn5dwkboWSncFBK5r1gdB2PCFFRuWu3PBj7HihDWVsnx4dUdmXIbyTZDtGbac=,iv:63z0Yg3bDT0OeUKRTfu/mDfI0MVudbs98OKO/VwZxSo=,tag:I3AJEisls8LIyAR0Yb9vRA==,type:str]
+    version: 3.13.3

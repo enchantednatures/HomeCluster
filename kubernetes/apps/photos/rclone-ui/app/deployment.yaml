@@ -31,14 +31,30 @@ spec:
           # datasource=docker depName=rclone/rclone
           image: rclone/rclone:1.76.0
           imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
           args:
-            - gui
-            - --no-auth
-            - --no-open-browser
-            - --addr=0.0.0.0:5580
-            - --api-addr=0.0.0.0:5572
-            - --rc-allow-origin=https://rclone-ui.rya-bebop.ts.net
-            - --config=/config/rclone.conf
+            - |
+              exec rclone gui \
+                --no-open-browser \
+                --addr=0.0.0.0:5580 \
+                --api-addr=0.0.0.0:5572 \
+                --rc-allow-origin=https://rclone-ui.rya-bebop.ts.net \
+                --config=/config/rclone.conf \
+                --user "$RCLONE_UI_USER" \
+                --pass "$RCLONE_UI_PASS"
+          env:
+            - name: RCLONE_UI_USER
+              valueFrom:
+                secretKeyRef:
+                  name: rclone-ui-auth
+                  key: username
+            - name: RCLONE_UI_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: rclone-ui-auth
+                  key: password
           ports:
             - name: gui
               containerPort: 5580
