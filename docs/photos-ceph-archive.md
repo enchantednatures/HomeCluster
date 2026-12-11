@@ -92,7 +92,10 @@ owns it through `Kustomization/photos-ceph-copy`, created from
 - The wrapper is `scripts/photos-ceph-remote-copy.sh`, installed at
   `/mnt/cache/system/photos-migration/remote-copy.sh`. It restores the
   Tailscale `/etc/hosts` entry, takes `flock`, runs `rclone mkdir`/`cleanup`/
-  `copyto`/`copy`, and streams progress back over SSH.
+  `copyto`, then splits the copy into three concurrent streams:
+  `photos/`, `house_of_moonmoth/`, and everything else. Each stream has its own
+  `copy-a.log`/`copy-b.log`/`copy-c.log`; the combined `copy.log` tails them
+  into the pod log.
 - The Job runs `ssh -tt` in a retry loop. The PTY means deleting the pod sends
   SIGHUP to the remote copy; the replacement pod reconnects and resumes.
   `flock` prevents overlapping copies.
@@ -115,6 +118,9 @@ On tower:
 
 ```bash
 BASE=/mnt/cache/system/photos-migration
+tail -2 "$BASE/copy-a.log"
+tail -2 "$BASE/copy-b.log"
+tail -2 "$BASE/copy-c.log"
 tail -5 "$BASE/copy.log"
 tail -3 "$BASE/copy.status"
 rclone --config "$BASE/rclone.conf" size archive:photos
@@ -140,20 +146,18 @@ rclone --config "$BASE/rclone.conf" cleanup archive:photos
 rclone --config "$BASE/rclone.conf" copyto \
   /mnt/user/lightroom/duplicate-photos/newer/20130704-HDC_2478.JPG \
   archive:photos/_unique/duplicate-photos/newer/20130704-HDC_2478.JPG
-timeout --signal=TERM --kill-after=30s 14400 \
-  rclone --config "$BASE/rclone.conf" copy /mnt/user/lightroom archive:photos \
-  --exclude "duplicate-photos/**" \
-  --transfers 8 \
-  --checkers 8 \
-  --s3-upload-concurrency 4 \
-  --s3-chunk-size 64M \
-  --s3-upload-cutoff 4G \
-  --retries 10 \
-  --low-level-retries 20 \
-  --stats 1m \
-  --stats-one-line \
-  --log-level INFO
+
+# Three streams, started together; the group is bounded by timeout:
+# A: photos/                         -> copy-a.log
+# B: house_of_moonmoth/              -> copy-b.log
+# C: everything else (root files...) -> copy-c.log
+timeout --signal=TERM --kill-after=30s 14400 bash -c 'run_copies'
 ```
+
+Each stream uses `--transfers 4 --checkers 4 --s3-upload-concurrency 2` and
+the shared `--s3-chunk-size 64M`, `--s3-upload-cutoff 4G`, retry, and INFO
+settings. A/B use `--include` for their subtree; C excludes `photos/`,
+`house_of_moonmoth/`, and `duplicate-photos/`.
 
 The old `/mnt/cache/system/photos-migration/copy.sh` nohup loop is retired.
 If the Job is unavailable, running the wrapper directly on tower is a manual
