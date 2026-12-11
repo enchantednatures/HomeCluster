@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/networking.k8s.io/ingress_v1.json
+---
+# Private Tailscale GUI endpoint. Open this with the API URL query parameter:
+# https://rclone-ui.rya-bebop.ts.net/?url=https%3A%2F%2Frclone-api.rya-bebop.ts.net%2F
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rclone-ui-tailscale
+  namespace: photos
+  annotations:
+    tailscale.com/hostname: rclone-ui
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - rclone-ui.rya-bebop.ts.net
+  rules:
+    - host: rclone-ui.rya-bebop.ts.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: rclone-ui
+                port:
+                  number: 5580
+---
+# Private Tailscale RC API endpoint used by the GUI. It has no auth; the
+# Tailscale tailnet is the only boundary.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rclone-api-tailscale
+  namespace: photos
+  annotations:
+    tailscale.com/hostname: rclone-api
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - rclone-api.rya-bebop.ts.net
+  rules:
+    - host: rclone-api.rya-bebop.ts.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: rclone-ui
+                port:
+                  number: 5572

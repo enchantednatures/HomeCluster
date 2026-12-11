@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./namespace.yaml
   - ./copy/ks.yaml
+  - ./rclone-ui/ks.yaml
