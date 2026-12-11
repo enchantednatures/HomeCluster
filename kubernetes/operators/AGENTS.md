@@ -21,6 +21,7 @@ kubernetes/operators/
 ├── redpanda/                   # Redpanda (operator + console)
 ├── rook-ceph/                  # Ceph storage (operator + cluster)
 ├── schema-registry/            # Confluent Schema Registry
+├── strimzi/                    # Strimzi Kafka operator
 └── volsync/                    # Volume replication
 ```
 
