@@ -54,3 +54,19 @@ spec:
       strategy: none
     dcgm:
       enabled: false
+    # Time-slice the RTX 3080 so ollama and Tdarr can share it. This is not
+    # hardware partitioning; both workloads share the 10 GiB of VRAM and the
+    # GPU time-slices CUDA work.
+    devicePlugin:
+      config:
+        create: true
+        name: time-slicing-config
+        default: any
+        data:
+          any: |-
+            version: v1
+            sharing:
+              timeSlicing:
+                resources:
+                  - name: nvidia.com/gpu
+                    replicas: 4
