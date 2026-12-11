@@ -18,5 +18,6 @@ resources:
   - ./rabbitmq-operator
   - ./redpanda
   - ./schema-registry
+  - ./strimzi
   - ./volsync
   - ./rook-ceph

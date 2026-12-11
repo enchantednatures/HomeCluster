@@ -6,5 +6,6 @@ metadata:
   name: strimzi
   namespace: flux-system
 spec:
-  interval: 1h
-  url: https://strimzi.io/charts/
+  type: oci
+  interval: 5m
+  url: oci://quay.io/strimzi-helm
