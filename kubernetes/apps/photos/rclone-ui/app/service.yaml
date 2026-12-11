@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/v1/service.json
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rclone-ui
+  namespace: photos
+  labels:
+    app.kubernetes.io/name: rclone-ui
+    app.kubernetes.io/part-of: photos
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: rclone-ui
+  ports:
+    - name: gui
+      port: 5580
+      targetPort: gui
+    - name: api
+      port: 5572
+      targetPort: api
