@@ -300,23 +300,43 @@ spec:
           storeType: bluestore
           metadataDevice: ""
           deviceClass: ssd
+      # melusine: 3x HDD (osd.0-2) + 1x 480GB Kingston SSD (osd.3,
+      # auto-detected ssd). The 2026-12-11 Samsung SM871 SATA SSDs are pinned
+      # per-device to the ssd class so they join default~ssd
+      # (ceph-blockpool-ssd / ceph-objectstore-ssd).
       - name: "melusine"
         devices:
           - name: "/dev/disk/by-id/wwn-0x5000c500910e0aa4"
           - name: "/dev/disk/by-id/wwn-0x50014ee2699a89a1"
           - name: "/dev/disk/by-id/wwn-0x50026b7785a3ff96"
           - name: "/dev/disk/by-id/wwn-0x5000c500b2e2754c"
+          # wwn-0x5001b444a8e473d4 (1TB SanDisk SSD) is deliberately NOT in
+          # Ceph: it backs the OpenEBS local PV at /var/openebs/local.
+          - name: "/dev/disk/by-id/wwn-0x5002538d407dedd2"
+            config:
+              deviceClass: ssd
+          - name: "/dev/disk/by-id/wwn-0x5002538d407dedab"
+            config:
+              deviceClass: ssd
+          - name: "/dev/disk/by-id/wwn-0x5002538d407dedc3"
+            config:
+              deviceClass: ssd
         config:
           storeType: bluestore
           metadataDevice: ""
       # noxx: 2x 480GB SATA SSD behind the onboard MegaRAID 2208. Converted
       # from Unconfigured(good) to JBOD on 2026-12-03 so the OS sees them as
-      # /dev/sdb (KINGSTON) + /dev/sdc (SanDisk); pinned to the ssd class so
-      # they join default~ssd (ceph-blockpool-ssd).
+      # /dev/sda (KINGSTON) + /dev/sdb (SanDisk); pinned to the ssd class so
+      # they join default~ssd (ceph-blockpool-ssd). 3x further 512GB Samsung
+      # SM871 SSDs were added on 2026-12-11 (sdd/sde/sdf) and inherit the same
+      # node-level ssd class.
       - name: "noxx"
         devices:
           - name: "/dev/disk/by-id/wwn-0x50026b7785a40689"
           - name: "/dev/disk/by-id/wwn-0x5001b448c66f041b"
+          - name: "/dev/disk/by-id/wwn-0x5002538d407dedae"
+          - name: "/dev/disk/by-id/wwn-0x5002538d407dedd1"
+          - name: "/dev/disk/by-id/wwn-0x5002538d407dedbb"
         config:
           storeType: bluestore
           metadataDevice: ""

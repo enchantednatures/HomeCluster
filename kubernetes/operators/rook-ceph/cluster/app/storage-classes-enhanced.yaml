@@ -1,11 +1,12 @@
 ---
 # High-performance block pool optimized for SSDs
 #
-# REPLICA 2 since 2026-12-03. `default~ssd` now spans four OSDs across three
-# hosts: osd.3 (melusine), osd.8 (unraid-worker), osd.9/osd.10 (noxx). The
-# noxx 480GB SSDs lifted max available from ~500GiB to ~1.7TiB, so a second
-# replica can finally be placed. Keep failureDomain: host and
-# requireSafeReplicaSize: true.
+# REPLICA 2 since 2026-12-03. As of 2026-12-11 `default~ssd` spans ten OSDs
+# across three hosts: osd.3 (melusine), osd.8 (unraid-worker), osd.9/osd.10
+# (noxx), plus six 512GB Samsung SM871 SATA SSDs added on melusine and noxx.
+# The class-level capacity grows to ~5TiB raw; the 500GiB pool quota below
+# still caps how much of it this pool can consume. Keep failureDomain: host
+# and requireSafeReplicaSize: true.
 # yaml-language-server: $schema=https://kubernetesjsonschema.dev/master-standalone-strict/_definitions.json
 apiVersion: ceph.rook.io/v1
 kind: CephBlockPool
