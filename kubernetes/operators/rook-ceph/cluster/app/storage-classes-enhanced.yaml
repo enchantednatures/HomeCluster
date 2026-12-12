@@ -4,9 +4,9 @@
 # REPLICA 2 since 2026-12-03. As of 2026-12-11 `default~ssd` spans ten OSDs
 # across three hosts: osd.3 (melusine), osd.8 (unraid-worker), osd.9/osd.10
 # (noxx), plus six 512GB Samsung SM871 SATA SSDs added on melusine and noxx.
-# The class-level capacity grows to ~5TiB raw; the 500GiB pool quota below
-# still caps how much of it this pool can consume. Keep failureDomain: host
-# and requireSafeReplicaSize: true.
+# The class-level capacity grows to ~5TiB raw / ~2.5TiB usable at replica 2;
+# the 2TiB pool quota below is ~80% of that usable capacity. Keep
+# failureDomain: host and requireSafeReplicaSize: true.
 # yaml-language-server: $schema=https://kubernetesjsonschema.dev/master-standalone-strict/_definitions.json
 apiVersion: ceph.rook.io/v1
 kind: CephBlockPool
@@ -29,7 +29,9 @@ spec:
     pg_autoscale_mode: "off"
     target_size_ratio: "0.04"  # informational only with autoscale off
   quotas:
-    maxBytes: 536870912000  # 500Gi in bytes - Adjust based on your cluster capacity
+    # Raised from 500GiB on 2026-12-12 after six 512GB SSDs were added to the
+    # ssd class. 2TiB leaves ~0.5TiB of rebalancing headroom on the class.
+    maxBytes: 2199023255552
   statusCheck:
     mirror:
       disabled: false
