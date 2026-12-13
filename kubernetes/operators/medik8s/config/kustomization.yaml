@@ -18,4 +18,5 @@ resources:
   # Secrets
   - ./ipmi-credentials-shared.sops.yaml
   - ./melusine-ipmi-credentials.sops.yaml
+  - ./noxx-ipmi-credentials.sops.yaml
   - ./proxmox-fence-credentials.sops.yaml

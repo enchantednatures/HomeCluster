@@ -1,0 +1,21 @@
+---
+# Node configuration for noxx baremetal node
+# This file contains node-specific labels and annotations for GitOps management
+apiVersion: v1
+kind: Node
+metadata:
+  name: noxx
+  labels:
+    # Medik8s baremetal label for IPMI fencing
+    medik8s.io/baremetal: "true"
+    # Node type labels
+    topology.kubernetes.io/zone: external
+    node.kubernetes.io/instance-type: external
+    # Kubevirt scheduling (disabled when node is not ready)
+    kubevirt.io/schedulable: "false"
+  annotations:
+    # IPMI configuration reference
+    medik8s.io/ipmi-secret: noxx-ipmi-credentials
+    medik8s.io/ipmi-address: "192.168.1.233"
+    # Node description
+    node-description: "Baremetal storage node with IPMI fencing capability"

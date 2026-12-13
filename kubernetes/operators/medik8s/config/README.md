@@ -12,8 +12,8 @@ This directory contains NodeHealthCheck configurations for different node types 
   - Order 2: Proxmox API fencing (via fence_proxmox agent)
 - **Threshold**: 5 minutes unhealthy before remediation
 
-### 2. Bare Metal (melusine)
-- **Selector**: `topology.kubernetes.io/zone: external` + `node.kubernetes.io/instance-type: external`
+### 2. Bare Metal (melusine, noxx)
+- **Selector**: `medik8s.io/baremetal: "true"`
 - **Health Check**: nodehealthcheck-baremetal.yaml
 - **Remediation**:
   - Order 1: Self-node remediation (watchdog-based)
@@ -39,9 +39,13 @@ kubectl label node work-02 topology.kubernetes.io/zone=pve --overwrite
 kubectl label node work-03 topology.kubernetes.io/zone=pve --overwrite
 kubectl label node ctrl-01 topology.kubernetes.io/zone=pve --overwrite
 
-# Bare Metal (melusine) - already has correct labels
+# Bare Metal (melusine, noxx) - labels are Git-managed in kubernetes/infra/nodes/config/
 kubectl label node melusine topology.kubernetes.io/zone=external --overwrite
 kubectl label node melusine node.kubernetes.io/instance-type=external --overwrite
+kubectl label node melusine medik8s.io/baremetal=true --overwrite
+kubectl label node noxx topology.kubernetes.io/zone=external --overwrite
+kubectl label node noxx node.kubernetes.io/instance-type=external --overwrite
+kubectl label node noxx medik8s.io/baremetal=true --overwrite
 
 # UnRAID Worker - already labeled by hostname
 ```
@@ -49,10 +53,10 @@ kubectl label node melusine node.kubernetes.io/instance-type=external --overwrit
 ## Credentials Required
 
 ### IPMI Credentials (for bare metal)
-Stored in: `ipmi-credentials.sops.yaml`
-- IPMI_HOST
-- IPMI_USERNAME
-- IPMI_PASSWORD
+Stored per node in `medik8s-system`:
+- `melusine-ipmi-credentials` for melusine
+- `noxx-ipmi-credentials` for noxx
+- `ipmi-credentials-shared` is the legacy shared fallback
 
 ### Proxmox Credentials (for VMs)
 Stored in: `proxmox-fence-credentials.sops.yaml`

@@ -17,3 +17,4 @@ spec:
       sharedSecretName: ipmi-credentials-shared
       nodeSecretNames:
         melusine: melusine-ipmi-credentials
+        noxx: noxx-ipmi-credentials
