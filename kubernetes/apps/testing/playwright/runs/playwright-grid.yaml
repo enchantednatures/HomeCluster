@@ -13,7 +13,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: playwright
-          image: mcr.microsoft.com/playwright:v1.65.2-noble
+          image: mcr.microsoft.com/playwright:v1.66.0-noble
           workingDir: /work
           command:
             - bash
