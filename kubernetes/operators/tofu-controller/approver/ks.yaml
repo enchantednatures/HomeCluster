@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app tofu-approver
+  namespace: flux-system
+spec:
+  # No targetNamespace: the RBAC intentionally spans tofu-system and
+  # flux-system, and the bot manifests already set explicit namespaces.
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: tofu-controller
+  path: ./deploy/app
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: tofu-approver
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  wait: false
+  interval: 30m
+  retryInterval: 1m
+  timeout: 5m

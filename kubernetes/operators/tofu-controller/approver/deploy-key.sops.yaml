@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/v1/secret.json
+apiVersion: v1
+kind: Secret
+metadata:
+    name: tofu-approver-deploy-key
+    namespace: flux-system
+type: Opaque
+stringData:
+    identity: ENC[AES256_GCM,data:laGhU50MZZKR9CoIERTMOOKHnBL9HfWCMM7pH5ygFodXJxY2zzwUgcKa0rL9bmIpwhgINlNvJMKrSDLiL3Q6crOYSevuSn3DjT89jWvun3cbqytdL6VpHafddMpBvFK5vTNTzCAUwlW38r/yJ6/9Xuxc+zkojZugUnLMKtP4nFU+dTqWerAMcuGiFm1FFm7DhnKMJjjB9QP7cX6wChPtZjUy4B/JRyXqsDy5KSwO7owyQjC7fGayL2BbgA1NHcvePfSrZHyuio1+c9w4Mghyxmo2nZS+60Ko5OtL84rRYf5tHwdZAULy8hxFCzrGK8SbPIVrpxoiQU8uiNESnKkHXFmjufX5K2sb++j+E66Hb84ouiD3y/sd5nURkK1YQS0QeQwuc3Nv7wORgLfzSuDq1teG3+8UeSg90y9/ZAyPh3AeD0qE8sYlui+IqkBY4UR+k82IRO18k1qHSqlWJg9Jbr8B/BpfGh1y6hV74/4Az/He0aUv0cNmSkWznwZXSyGAMpWkgwD6ivf+c+ht2epVz4ko8Bwwc4Zw6dsN,iv:pUqo4LLafhWsue3OOUyZ3gJXpk3p77eKJDe4WjNeoxo=,tag:mdnOe+rwZRdc4SKsBmSxtA==,type:str]
+    known_hosts: ENC[AES256_GCM,data:LeT3Y2TTO8zzru8+QoGDzSd5fmcAnzOGhw6QCroVyM9M4QlpuuLXK2Lo+YqrEMuRlDRsQiv4uY0405aPyiXrBvExJyzkfvvuI6PZYv2CSI7i1L73RKiYY6b5BjWyICbnxT+7cG0CCdxwdtfWJlfy89YPbhboFAxEYiEJZtRFWjjmK10V/kOTlzgi5G6hPLhcBE1dhMJ2ugjze0vnn41i4MgPHqz2iKS3SZr1VUqu+itSGzaGYuwQ2qQANgdhGEHKn+JEFUOWUxXeIInUY9WnwrBuJAjhX5FA10I7/0IjtmUf8WUF+/RX4ZYZmAELdLtAyuKHrHI9K9KWJ1Iyv00sMppIB7s3MmpiS1O5HlOq2SRRLg8kPuBFSPVWz4zAQvAMNJVH6quVwaoVIrSisuxu+UfNytblrLGGkzlDyz/jPYzzphDNXOYKr5naADafwmCUyRsEwkPcXGFQM2AARvAokiVrX/j0h73VAnUYzPd2wrFoQ4/i/HpKPFfP4blm7IXfrLGHfHfrZToXcYgGk5pUcAnvGyYjoZAwWB20M1aZTK9VkXNXjTKlr/avjIhcUV2PimGdjbeIqsw6iQ8Lfnfutu2BCdDpw+ueqTwHOWIpjhW3n2/XfgUc5KEYCvi/ja0z7k62DODX67jffJEp+uO6FU/sERITRQDSmOAM0ZW7EnwA0iQFAZYfgVIOkQNUglCzRJRDJdkICvtH6qE06hYBjeoeflgK+ttD5jndvvwS+GBrL6A4ah9zNly0yvWKJR6NF0Ed/1kQeLxmGW74lrHHKVAXhSE1a71gy+ZN1hPGiBK7hugt4MsuvyxjYzF8WiuqhqCztMG6fzVdqyXxHLPLj+Xkh2zAchyhPNhIvO1dEW5CDhPBGcViGU/7su1J37q/HPCgOtUX8BUh0Q1I85h/inER3isVgz8cQM/plPDBzr8y8rCi6kOB4n8haDoIFxjgXvZI9RFiHvylj3UvX17lTvMAaR8E7fc3dxLWmaPP9pNjgnblL/sYDWKRvK+S8hwsVUW2JYWklaahy5PH+fwjoOf0mjXmX4mfWJqkp1ANDTxLNDLD3lHNSCwznUbq3tLvNoTQT8nv/sagV61W,iv:lYwv5Pc270VeLmEkWwbVWZIHxdIuKwkfjAxlNK/ayFQ=,tag:wyGkl6NnVZBKtjeCkqsQaA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA5MkxUOGRVbDlmTDM1L3Vw
+            dGdPU1BsUndHczVISWN0NU9yWUJHajdXYWpJCisxR1lNUzhLUURqOHR6VVFkcTNW
+            NVdoQnlpT1BOdjlkSjkwRkxMSngrbGsKLS0tIDVBMnIvV3BQK29wdndKMUJaZFlM
+            R29ROGZjRGtHRFgvUEtPczdCQkwwZGMKPfHwMirstee529RqCky2V5YBSRyPthLo
+            B3VVc9+e8VStCeEuIfXI+9lg9nRDpc9/7X+2Picn/hhhEsWPcNDwvg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age10vdnx33zyesr04jeeepdungzmzhj3572pz9ccev3zsj6dxhvz49slagxdv
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-15T03:02:50Z"
+    mac: ENC[AES256_GCM,data:ffy9MjeL0gG6aocLtTHLD2REMTp+P8szdbNVuOWx/UL6qwLpetO+3NAZj8Txx702vbNuFEScBIO8XcalW4Y277PKD2ATLl2dPjvt8rWrIF3KlMtl2+VRrqsIiqgAnYGLZNFTWsg08nrFVV7T2WZD9PEL6KQW2CT3qdZUNtQuCIE=,iv:FBd0xd50t6twJJC1BMal02zhHEV4OK6B3VqVu53ptQk=,tag:z2k/COxyOJyumGVfC3aycA==,type:str]
+    version: 3.13.3

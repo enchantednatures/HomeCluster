@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/v1/secret.json
+apiVersion: v1
+kind: Secret
+metadata:
+    name: tofu-infrastructure-vars
+    namespace: tofu-system
+type: Opaque
+stringData:
+    TF_VAR_proxmox: ENC[AES256_GCM,data:etxq833ASR9Mf5hxC7RrYg1qOu7YagU0DFN+puaEBhX965OMJjJV1CdFBfPFPOIihpZykCt/VgAXWlY1M0wmYmnBIv/rPKjnDExNWJDEpy5Qy5EFKfhAMmw59AgWKIpFqiGIJLmnhF2YZ15FdNwb5jwcvdgKdHebgY7GBZg9dx+M98FlkIA1KcBYTO40hM9BVjUdUmRNF2QFrXTZdfQrOjcRP6g=,iv:8lWpUB0e0JREnxtR3kgeX27Y/mAF5T/3+oVzfgjiGxc=,tag:XlVrP/e/24A4YssEteBbpQ==,type:str]
+    TF_VAR_aws_access_key: ENC[AES256_GCM,data:5U8Vn4Q5LL6puIK0BwTAbtA38gqMe5lRGdykt3KEPo4=,iv:IkMgVOzfjeHZCjIFd7buWVWoVSQU7wuTuxy8B0p8A34=,tag:uyZZ1AmNk0T+rQemORSWJg==,type:str]
+    TF_VAR_aws_secret_key: ENC[AES256_GCM,data:tAwU54IE75KNVX4JSWvutP6OHHNUjlLkCi/q2AIrx/OEJtSjnSdQlM5T8Nggg3THEbToIeC2ZoCnZDk0NXpZ0Q==,iv:nV0d7gKlRt1IztlpGTN0sdJg3lmyApDeQdVp6iXp/tQ=,tag:4vHMXna8LhLW4pmDA85atA==,type:str]
+    TF_VAR_aws_state_bucket: ENC[AES256_GCM,data:L2mR6100DU15zxx83Cwm+jQ=,iv:B5VdEDCAiNbwm4usIG6b1m1dk7XfJx8sZ4ReVTosaI8=,tag:9ZX/jM0OYkB+AI6MyCgfTQ==,type:str]
+    TF_VAR_aws_state_key: ENC[AES256_GCM,data:3ZdoX+I=,iv:Slg/fzKedYoMR7qFbI+gN/LMlNY0011KMXNMXlfMmzY=,tag:HGDrPaRwhs+NHxse+u4CIw==,type:str]
+    TF_VAR_aws_region: ENC[AES256_GCM,data:xRQqrw==,iv:NMVFlkFXn9AE+QFvzWnX8yvsJBOxnJ5diBooF1pdwOg=,tag:iz3r8uq+MtdXqFijUa48rA==,type:str]
+    TF_VAR_aws_s3_endpoint: ENC[AES256_GCM,data:ZUx5zWPbPsoK5OJcnqjble21i9AuEkM4DPkJ5QCm4LB1zq6XFIwB4ot+/Ri8kvGT1KBuT6UtP4W2Eidi+JIJKJM=,iv:aWTqmakeUdoF7te8sWffeBrFQhFm6nGodiMbYJ4XChg=,tag:RYBxKDUlMPLPTKE7h8a8wA==,type:str]
+    TF_VAR_github_owner: ENC[AES256_GCM,data:9jPBLbrEhumECsCviDRH9A==,iv:WNkzMRYRQKnMbNhw3POG7WlgBy5azkUHL5l/51sg1hQ=,tag:JT3SosgHfBkC1nhlj0cRFQ==,type:str]
+    TF_VAR_github_repository: ENC[AES256_GCM,data:x1ktSyS0L5grkz4=,iv:Df+N5f89ah4GueQoJ6J7Zg3JLxZQrLwaliTm1209N/k=,tag:Bto0rrTMw5fnusLCU2NVNQ==,type:str]
+    TF_VAR_github_token: ENC[AES256_GCM,data:bwd564uF7MpAB+pJC3lSEPIcZfjW7dQoiGThL5Ro6+j9G31nYRPoU2xhPKAYspca9KLK2Fk7ig7svehOTKGiGI0aX/vsyhbiaVQrg6ToS4+sQKwiqhpGhrUyaQx1,iv:x3RMEf7/yr1q6Ofo1knl4MaGFAJq3IesDgqFwFf4CIo=,tag:zDFqucwe87XZhRXyGiEVFQ==,type:str]
+    TF_VAR_tailscale_tailnet: ENC[AES256_GCM,data:t/mlJQw=,iv:RKBahhcMuZ8WOhbOOrFqi1qClzyL7Iuq4gYK3DGeTkI=,tag:Yg96chW4owhvBchDhLksuA==,type:str]
+    TF_VAR_tailscale_auth_key: ENC[AES256_GCM,data:betToUw=,iv:tFfj6Zpn9nGjkcw59O3tP7Fs65/toLLShK6t1uNoZrA=,tag:QnGK/QPC2zdZAw214u0WKg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBrZDRiRDByOXdrZkZaeHo3
+            dTZmRjdXNlg0VnRsWnFkV3JaSWdhUzdFaFNNCmkzMFhIOTltRVhNVk96UGd1N0pk
+            SDZSVGRrOER3MnVDMG95MGdyVmVsQ2MKLS0tIGZ2c3JqMHBCWTlZeU5rOGViS2hp
+            U0pIemZLYVNhdDM0dWRtNGpZSTlicUEKSZB1IQTe1hXIlc5MPysiLiZhN5+7Q0Uu
+            l4C+Y+Ct1Pdum2QWnZYj9kptemIuEK2E7EaSnW7d1uZJ+az0ngS70A==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age10vdnx33zyesr04jeeepdungzmzhj3572pz9ccev3zsj6dxhvz49slagxdv
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-15T01:54:42Z"
+    mac: ENC[AES256_GCM,data:uF065xE0Ar6Mlot2gzuPSIx150IMU+A/Bb9H7xUYnKzmnL6NumlbSaZcQ/f6Y2VcWCq2EXTR7BOnfsflImOmmXXgxCnJeZu2vGgZ9tyoWp/QtiOttbS250ZojxjPrdGZ6YL2DJIRs5K3d2J+5cXCU2wu4lR9PWYfkm5csIK+dwc=,iv:/CqshDp5GCLai3jJ6o4j37B0GTWhALEpDbODB4BOM5g=,tag:ZS3R1V3Ia3DBrByQlrJKjg==,type:str]
+    version: 3.13.3
