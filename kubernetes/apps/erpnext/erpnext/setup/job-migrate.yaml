@@ -35,7 +35,7 @@ spec:
           - 1000
       containers:
         - name: migrate
-          image: "frappe/erpnext:v16.62.0"
+          image: "frappe/erpnext:v16.63.0"
           imagePullPolicy: IfNotPresent
           command:
             - bash
