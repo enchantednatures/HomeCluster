@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: k6-operator
-      version: 4.7.0 # datasource=helm depName=k6-operator repository=https://grafana.github.io/helm-charts
+      version: 4.8.0 # datasource=helm depName=k6-operator repository=https://grafana.github.io/helm-charts
       sourceRef:
         kind: HelmRepository
         name: grafana
