@@ -6,14 +6,14 @@ metadata:
   name: &app tofu-approver
   namespace: flux-system
 spec:
-  # No targetNamespace: the RBAC intentionally spans tofu-system and
-  # flux-system, and the bot manifests already set explicit namespaces.
+  # No targetNamespace: RBAC deliberately spans tofu-system and flux-system,
+  # and the generated overlays set explicit namespaces.
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
     - name: tofu-controller
-  path: ./deploy/app
+  path: ./deploy/overlays/prod
   prune: true
   sourceRef:
     kind: GitRepository
@@ -22,7 +22,7 @@ spec:
     provider: sops
     secretRef:
       name: sops-age
-  wait: false
-  interval: 30m
+  wait: true
+  interval: 10m
   retryInterval: 1m
   timeout: 5m
