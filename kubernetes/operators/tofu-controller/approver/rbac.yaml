@@ -1,0 +1,89 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: tofu-approver
+  namespace: tofu-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: discord-bot
+  namespace: tofu-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: tofu-approver-terraform-reader
+  namespace: tofu-system
+rules:
+  - apiGroups:
+      - infra.contrib.fluxcd.io
+    resources:
+      - terraforms
+    verbs:
+      - get
+      - list
+      - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tofu-approver-terraform-reader
+  namespace: tofu-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: tofu-approver-terraform-reader
+subjects:
+  - kind: ServiceAccount
+    name: tofu-approver
+    namespace: tofu-system
+  - kind: ServiceAccount
+    name: discord-bot
+    namespace: tofu-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: tofu-approver-approval-writer
+  namespace: flux-system
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    verbs:
+      - create
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    resourceNames:
+      - tofu-approval
+    verbs:
+      - get
+      - patch
+  - apiGroups:
+      - kustomize.toolkit.fluxcd.io
+    resources:
+      - kustomizations
+    resourceNames:
+      - tofu-infrastructure
+    verbs:
+      - get
+      - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tofu-approver-approval-writer
+  namespace: flux-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: tofu-approver-approval-writer
+subjects:
+  - kind: ServiceAccount
+    name: tofu-approver
+    namespace: tofu-system
