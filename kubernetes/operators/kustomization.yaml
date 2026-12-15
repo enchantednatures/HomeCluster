@@ -19,5 +19,6 @@ resources:
   - ./redpanda
   - ./schema-registry
   - ./strimzi
+  - ./tofu-controller
   - ./volsync
   - ./rook-ceph
