@@ -16,6 +16,24 @@ spec:
     kind: GitRepository
     name: harbor
     namespace: tofu-system
+  varsFrom:
+    - kind: Secret
+      name: tofu-harbor-vars
+      varsKeys:
+        - harbor_url
+        - harbor_username
+        - harbor_password
+        - harbor_pull_robot_secret
+        - aws_access_key
+        - aws_secret_key
+        - aws_state_bucket
+        - aws_state_key
+        - aws_region
+        - aws_s3_endpoint
+    - kind: Secret
+      name: ghcr-pull
+      varsKeys:
+        - .dockerconfigjson:ghcr_dockerconfigjson
   backendConfig:
     customConfiguration: |
       backend "s3" {
@@ -36,15 +54,6 @@ spec:
       }
   runnerPodTemplate:
     spec:
-      envFrom:
-        - secretRef:
-            name: tofu-harbor-vars
-      env:
-        - name: TF_VAR_ghcr_dockerconfigjson
-          valueFrom:
-            secretKeyRef:
-              name: ghcr-pull
-              key: .dockerconfigjson
       resources:
         requests:
           cpu: 250m
