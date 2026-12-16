@@ -4,9 +4,10 @@ locals {
 }
 
 provider "harbor" {
-  url      = var.harbor_url
-  username = var.harbor_username
-  password = var.harbor_password
+  url          = var.harbor_url
+  username     = var.harbor_username
+  password     = var.harbor_password
+  robot_prefix = "robot$"
 }
 
 resource "harbor_registry" "ghcr" {
@@ -27,12 +28,10 @@ resource "harbor_project" "ghcr" {
 }
 
 resource "harbor_robot_account" "pull" {
-  name              = "ghcr-pull"
-  description       = "Pull-only robot account for the GHCR proxy-cache project."
-  level             = "system"
-  secret_wo         = var.harbor_pull_robot_secret
-  secret_wo_version = 1
-  duration          = -1
+  name        = "ghcr-pull"
+  description = "Pull-only robot account for the GHCR proxy-cache project."
+  level       = "system"
+  duration    = -1
 
   permissions {
     kind      = "project"

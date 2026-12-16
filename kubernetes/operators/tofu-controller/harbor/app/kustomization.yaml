@@ -7,4 +7,3 @@ resources:
   - ./terraform.yaml
   - ./harbor-git-auth.sops.yaml
   - ./tofu-harbor-vars.sops.yaml
-  - ./harbor-ghcr-pull.sops.yaml

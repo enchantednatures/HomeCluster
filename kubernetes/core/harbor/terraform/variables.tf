@@ -14,26 +14,8 @@ variable "harbor_password" {
   sensitive   = true
 }
 
-variable "harbor_pull_robot_secret" {
-  description = "Secret for the ghcr project-level pull-only robot account."
-  type        = string
-  sensitive   = true
-}
-
 variable "ghcr_dockerconfigjson" {
   description = "Decoded dockerconfigjson JSON containing credentials for ghcr.io (e.g. from the ghcr-pull Secret)."
-  type        = string
-  sensitive   = true
-}
-
-variable "aws_access_key" {
-  description = "Access key for the S3-compatible OpenTofu state backend."
-  type        = string
-  sensitive   = true
-}
-
-variable "aws_secret_key" {
-  description = "Secret key for the S3-compatible OpenTofu state backend."
   type        = string
   sensitive   = true
 }
