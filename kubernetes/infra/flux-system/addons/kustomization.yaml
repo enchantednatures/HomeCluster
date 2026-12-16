@@ -4,6 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   # - ./istio-config.yaml
+  - ./network-policy-tofu-controller.yaml
   - ./monitoring/ks.yaml
   - ./notifications/github
   # Webhooks moved to separate Kustomization with Istio dependency

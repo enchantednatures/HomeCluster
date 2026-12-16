@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/networking.k8s.io/networkpolicy_v1.json
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-tofu-controller-source-controller
+  namespace: flux-system
+spec:
+  policyTypes:
+    - Ingress
+  podSelector:
+    matchLabels:
+      app: source-controller
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tofu-system
+      ports:
+        - port: 9090
+          protocol: TCP
