@@ -10,6 +10,12 @@ provider "harbor" {
   robot_prefix = "robot$"
 }
 
+provider "kubernetes" {
+  host                   = "https://kubernetes.default.svc"
+  token                  = fileexists("/var/run/secrets/kubernetes.io/serviceaccount/token") ? file("/var/run/secrets/kubernetes.io/serviceaccount/token") : ""
+  cluster_ca_certificate = fileexists("/var/run/secrets/kubernetes.io/serviceaccount/ca.crt") ? file("/var/run/secrets/kubernetes.io/serviceaccount/ca.crt") : ""
+}
+
 resource "harbor_registry" "ghcr" {
   provider_name = "github"
   name          = "ghcr"
@@ -41,5 +47,25 @@ resource "harbor_robot_account" "pull" {
       action   = "pull"
       resource = "repository"
     }
+  }
+}
+
+resource "kubernetes_secret_v1" "harbor_ghcr_pull" {
+  metadata {
+    name      = "harbor-ghcr-pull"
+    namespace = "tofu-system"
+  }
+
+  type = "kubernetes.io/dockerconfigjson"
+  data = {
+    ".dockerconfigjson" = jsonencode({
+      auths = {
+        "harbor.enchantednatures.com" = {
+          username = harbor_robot_account.pull.full_name
+          password = harbor_robot_account.pull.secret
+          auth     = base64encode("${harbor_robot_account.pull.full_name}:${harbor_robot_account.pull.secret}")
+        }
+      }
+    })
   }
 }

@@ -10,7 +10,6 @@ resources:
   - ./pg-rustfs-backup-secret-replication.yaml
   - ./ghcr-pull-secret-replication.yaml
   - ./harbor-ghcr-pull-secret-replication.yaml
-  - ./harbor-ghcr-pull-secret-type.yaml
   - ./cnpg-object-store-replication.yaml
   - ./cnpg-disable-istio-sidecar.yaml
   - ./dragonfly-disable-istio-sidecar.yaml
