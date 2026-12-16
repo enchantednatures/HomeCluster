@@ -31,10 +31,6 @@ spec:
       name: ghcr-pull
       varsKeys:
         - ".dockerconfigjson:ghcr_dockerconfigjson"
-  writeOutputsToSecret:
-    name: harbor-ghcr-pull
-    outputs:
-      - ghcr_pull_dockerconfigjson:.dockerconfigjson
   backendConfig:
     customConfiguration: |
       backend "s3" {

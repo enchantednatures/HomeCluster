@@ -6,5 +6,9 @@ terraform {
       source  = "goharbor/harbor"
       version = "~> 3.12"
     }
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "~> 3.2"
+    }
   }
 }
