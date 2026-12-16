@@ -6,19 +6,19 @@ metadata:
     namespace: tofu-system
 type: kubernetes.io/dockerconfigjson
 data:
-    .dockerconfigjson: ENC[AES256_GCM,data:6PDhox7Wc4Derhkhr0za8rL5564mBR1BXH6DvtCF6JW0VXP84kGPMCPM8XjlzTSguu2S+MHboqiyslp1xry+W8fu8P6zt6E+BBlXGitti40SE6OnuH5Pfo0wJkgxBSmKqvJZjV5oIkC4bxEZEMbBbpZu2vcDQmtjYdQNtv58HkZF4KC4L2iDztgMKSv4jBGD5txYOGa4tSfF8nINAAhRQlLp/cLxvKjtScQlFPwjyOZcDrfdJw0Uyyp2emcODjaMnxDxWwsONK79HucuBCLv4p2j4gtAGfrEPvd7PsbkA1uKHLXYAT4jOxMZ0tCtgrbnXuf+/O9qnNU=,iv:fomdpXd4B8TzO42yhjCmv9kq76cYv+6U3DA59A84+yY=,tag:A0yVC76l9caPS7+u+lZ/kQ==,type:str]
+    .dockerconfigjson: ENC[AES256_GCM,data:sxeoqvzWG370zyq8L7VWuC2aaffhFYzlYqMgRNkhnsK3mPoFq1f/Re1cC0IByFzXcj9B3L+i8vzFsda0O93vpx3vM5reo51eoTcvG30EHbxyq/+lZAxcgFycSlclHiWFmx6A1Xx87jQGBQl7h1oGTCjyB6sy+igXss2B0sTIlQaJQODZh0xkc83FNJ7tgvNgKcaqqFMgcdmYno01vg5lUzYFlKzp6sTmIxCB6saT8bMHMFtlk7u9DzhZbs1c7DSN8iZTYO6HBxumOdcHjak1eHD0m5+lxuWgTPXmTpEDiO1aynbnfwHeu1YtJwUVfL5sIIEGH3p009BoZb94GGXCcVdSBYA=,iv:ixgk+vRscUMsfMpouiZ7BEjTnPagWwmYEjv92XNpChM=,tag:iBQvD1LnyMF2Av+zUhJ7CQ==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAvYmRqd25iNE1Sc2w3K0tS
-            YzNRbG9pM0liYjh4OElnQW5xK1ZueDV0dGdJCjZmbXhhQ0NZVlZUTHVTL0lzNytV
-            cnl5S1VIb2JJVFdPWFpkb2I3WTBYMFEKLS0tIGhXbjZhTjJJZFRqWm01TVE5K3c0
-            U3BsWjZTTVhYZnBZWXJiWDhVdkFHbzgKrskjWZV+N9PXHganJvwMkr8NBAmRPj75
-            xJzV94CuJMCrO90nzommv0WWObZpDEi/qMS+wjSAYK2LGQwriL+BMw==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBIbHFPQndwUS9uN0U1UWUr
+            UlExdC9UdWUxS3NTY1NFL3E0cHZoaGFCUzMwCkQ5T1dRYStLcHZkdi9rSFdENTh1
+            NzdWaldSWm1KUGVsWjcwWWg4VGdDZlkKLS0tIG9taWJYZW9aWWZJWmpJMzdSNWxp
+            aU8rSmE0dHB4clR0TDF2NlNpNUlPN2MKGNqAFxn4aWooZfn9LOr0jPSVT3f+pJN3
+            +PNj+AJkEn6vgpddJsVTxOiFWqU8L6P2xJAPpallHRSnk2FFi6++eA==
             -----END AGE ENCRYPTED FILE-----
           recipient: age10vdnx33zyesr04jeeepdungzmzhj3572pz9ccev3zsj6dxhvz49slagxdv
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-15T03:02:50Z"
-    mac: ENC[AES256_GCM,data:14kNlD+Y2rNHIe50+N/ANV1rs+0kaTaC3n/b33MmHiMzRl/E2iEyoyT1x/V6Ap5z9bF/3/sGJkdW2B4m74EZTdsz6OERtnrDCdC6+MP9DLc/3glwaJ7sDA8tMXqGRL/iheun0+AsVVcjXqz/zkt1Hgm0llKbYFMvUp66sNfFsjY=,iv:WHe2Mxg9m4TGvw27xuU6x7mc0PgfKkhAAFKozxJUBGo=,tag:dbsN3JZgbmUWOnBkTsYCYg==,type:str]
+    lastmodified: "2026-12-16T16:08:22Z"
+    mac: ENC[AES256_GCM,data:TcFz4AsLQnlpBqs3zhK9+F4/hEMYXxkPIpjFHChjML70shXesQRvDsNgxFA7z+EaZ9LW2YLXxBMhKeUqeCRQgJINUmhrTxqZzpuvKGfto8rjTw6Sb13r1i38knbfBSr+BG9zevTrGnW4oCeNKJGiixtOnZX4w2XebosQUB2mmJY=,iv:atysC/pKPT4lQQkefXnLnoJO72iRXE5ifDvWzFImF/M=,tag:6QHATqr0WVlZeDV8dB0LRw==,type:str]
     version: 3.13.3
