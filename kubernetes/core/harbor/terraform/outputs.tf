@@ -9,6 +9,6 @@ output "ghcr_project_id" {
 }
 
 output "ghcr_pull_robot_full_name" {
-  description = "Full Harbor name of the pull-only robot account (robot$ghcr+pull)."
+  description = "Full Harbor name of the pull-only robot account (robot$ghcr-pull)."
   value       = harbor_robot_account.pull.full_name
 }
