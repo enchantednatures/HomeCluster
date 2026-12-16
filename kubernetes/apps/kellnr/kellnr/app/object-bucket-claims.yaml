@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/part-of: kellnr
 spec:
   bucketName: kellnr-crates
-  storageClassName: ceph-bucket-nvme-retain
+  storageClassName: ceph-bucket-ssd-retain
   additionalConfig:
     bucketOwner: kellnr
 ---
@@ -24,7 +24,7 @@ metadata:
     app.kubernetes.io/part-of: kellnr
 spec:
   bucketName: kellnr-cratesio
-  storageClassName: ceph-bucket-nvme-retain
+  storageClassName: ceph-bucket-ssd-retain
   additionalConfig:
     bucketOwner: kellnr
 ---
@@ -38,6 +38,6 @@ metadata:
     app.kubernetes.io/part-of: kellnr
 spec:
   bucketName: kellnr-toolchain
-  storageClassName: ceph-bucket-nvme-retain
+  storageClassName: ceph-bucket-ssd-retain
   additionalConfig:
     bucketOwner: kellnr
