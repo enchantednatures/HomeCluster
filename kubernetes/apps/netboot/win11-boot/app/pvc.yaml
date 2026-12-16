@@ -12,7 +12,7 @@ spec:
   accessModes:
     - ReadWriteOnce
   volumeMode: Block
-  storageClassName: ceph-nvme-retain
+  storageClassName: ceph-block-ssd
   resources:
     requests:
       storage: 200Gi
