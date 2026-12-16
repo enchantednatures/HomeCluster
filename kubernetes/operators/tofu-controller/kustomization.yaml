@@ -6,4 +6,5 @@ resources:
   - ./namespace.yaml
   - ./controller/ks.yaml
   - ./infrastructure/ks.yaml
+  - ./harbor/ks.yaml
   - ./approver
