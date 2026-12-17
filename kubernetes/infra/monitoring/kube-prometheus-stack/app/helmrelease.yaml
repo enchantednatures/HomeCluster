@@ -217,17 +217,6 @@ spec:
           limits:
             memory: 8Gi
         podAntiAffinity: hard
-        affinity:
-          nodeAffinity:
-            # Keep Prometheus off the control-plane node (ctrl-01) and melusine.
-            requiredDuringSchedulingIgnoredDuringExecution:
-              nodeSelectorTerms:
-                - matchExpressions:
-                    - key: kubernetes.io/hostname
-                      operator: NotIn
-                      values:
-                        - melusine
-                        - ctrl-01
         storageSpec:
           volumeClaimTemplate:
             spec:

@@ -44,13 +44,3 @@ spec:
       requests:
         cpu: 100m
         memory: 128Mi
-    affinity:
-      nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-          nodeSelectorTerms:
-          - matchExpressions:
-            - key: kubernetes.io/hostname
-              operator: NotIn
-              values:
-              - work-00
-              - work-03
