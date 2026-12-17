@@ -24,7 +24,6 @@ resources:
   - ./ceph-filesystem.yaml
   - ./ceph-object-store.yaml
   - ./ceph-objectstore-ssd.yaml
-  - ./ceph-objectstore-nvme.yaml
   - ./ceph-objectstore-archive.yaml
   # - ./virtual-service.yaml  # Superseded by ../exposure/virtual-service.yaml (envsubst disabled in this Kustomization)
   # - ./istio-config-enhanced.yaml  # Superseded by ../exposure/virtual-service.yaml (schema errors + stray fault injection)
