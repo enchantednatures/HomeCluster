@@ -52,10 +52,15 @@ data:
     #!ipxe
     echo Booting Talos v1.13.9 via Sidero Image Factory (unraid-worker)...
     chain --autofree https://pxe.factory.talos.dev/pxe/1e37ccf27ce1b716176726acda9130216bd2d4a311381da7011fdca1bbe941a7/v1.13.9/metal-amd64 || shell
+  # pve host -> titan (enp6s0, 70:85:c2:cb:99:fd); metal schematic (no qemu-guest-agent)
+  MAC-7085c2cb99fd.ipxe: |
+    #!ipxe
+    echo Booting Talos v1.13.9 via Sidero Image Factory (titan)...
+    chain --autofree https://pxe.factory.talos.dev/pxe/249f8d96629558cf39bc3e444e5594533dfc0e41bfff0203665b6eaf95c53454/v1.13.9/metal-amd64 || shell
   # gateway-1 (e8:9c:25:2a:40:5e)
   MAC-e89c252a405e.ipxe: |
     #!ipxe
-    set iscsi-ip 192.168.1.211
+    set iscsi-ip 192.168.1.148
     set win-target iqn.2026-12.k8s.homelab:gateway1-win11
     set initiator-iqn iqn.2026-12.k8s.client:gateway-1
 

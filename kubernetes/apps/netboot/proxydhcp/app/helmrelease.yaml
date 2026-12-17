@@ -35,7 +35,7 @@ spec:
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
       nodeSelector:
-        kubernetes.io/hostname: work-00
+        kubernetes.io/hostname: melusine
 
     controllers:
       proxydhcp:

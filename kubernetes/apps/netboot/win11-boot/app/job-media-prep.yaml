@@ -20,7 +20,7 @@ spec:
     spec:
       restartPolicy: Never
       nodeSelector:
-        kubernetes.io/hostname: work-00
+        kubernetes.io/hostname: melusine
       containers:
         - name: prep
           image: ubuntu:26.04
