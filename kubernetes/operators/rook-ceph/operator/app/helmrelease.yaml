@@ -126,9 +126,9 @@ spec:
             - key: kubernetes.io/hostname
               operator: In
               values:
-                - work-00
-                - work-01
-                - work-02
+                - melusine
+                - noxx
+                - unraid-worker
 
     # Admission controller settings
     admissionController:
