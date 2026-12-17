@@ -92,7 +92,7 @@ spec:
                 spec:
                   accessModes:
                     - ReadWriteOnce
-                  storageClassName: ceph-nvme-block
+                  storageClassName: ceph-block-ssd
                   resources:
                     requests:
                       storage: 20Gi

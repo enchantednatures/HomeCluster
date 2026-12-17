@@ -70,38 +70,3 @@ spec:
           add:
             x-forwarded-proto: https
             x-forwarded-port: "443"
----
-# Public S3 endpoint for the NVMe object store (ceph-objectstore-nvme)
-apiVersion: networking.istio.io/v1beta1
-kind: VirtualService
-metadata:
-  name: rook-rgw-nvme
-  namespace: rook-ceph
-  labels:
-    app.kubernetes.io/name: rook-rgw-nvme
-    app.kubernetes.io/component: object-storage
-    app.kubernetes.io/part-of: rook-ceph
-spec:
-  hosts:
-    - s3-nvme.${SECRET_DOMAIN}
-  gateways:
-    - istio-ingress/external-gateway
-  http:
-    - match:
-        - uri:
-            prefix: /
-      route:
-        - destination:
-            host: rook-ceph-rgw-ceph-objectstore-nvme.rook-ceph.svc.cluster.local
-            port:
-              number: 80
-      timeout: 300s  # 5 minutes for large object transfers
-      retries:
-        attempts: 3
-        perTryTimeout: 60s
-        retryOn: 5xx,reset,connect-failure,refused-stream
-      headers:
-        request:
-          add:
-            x-forwarded-proto: https
-            x-forwarded-port: "443"
