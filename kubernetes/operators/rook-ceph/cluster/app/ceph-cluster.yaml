@@ -122,14 +122,17 @@ spec:
                 - key: kubernetes.io/hostname
                   operator: In
                   values:
-                    - work-00
-                    - work-01
-                    - work-02
+                    - melusine
+                    - noxx
+                    - unraid-worker
       tolerations:
         - effect: NoSchedule
           operator: Exists
         - effect: NoExecute
           operator: Exists
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
       # Ensure each monitor is on a different node
       topologySpreadConstraints:
         - maxSkew: 1
@@ -146,14 +149,16 @@ spec:
                 - key: kubernetes.io/hostname
                   operator: In
                   values:
-                    - work-00
-                    - work-01
-                    - work-02
+                    - melusine
+                    - noxx
       tolerations:
         - effect: NoSchedule
           operator: Exists
         - effect: NoExecute
           operator: Exists
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
     osd:
       nodeAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:
