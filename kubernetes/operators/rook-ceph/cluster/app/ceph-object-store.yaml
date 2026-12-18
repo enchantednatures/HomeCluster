@@ -26,8 +26,11 @@ spec:
   # Keep EC 2+1 (the pool cannot be converted in place), but place chunks at
   # OSD granularity: only melusine and noxx carry OSDs after unraid-worker's
   # drive is removed, so failureDomain: host cannot satisfy 3 chunks.
+  # Pin to the SSD class so the pool's small EC objects are not stuck behind
+  # melusine's slow HDDs during recovery (SSD has ample raw headroom).
   dataPool:
     failureDomain: osd
+    deviceClass: ssd
     erasureCoded:
       dataChunks: 2
       codingChunks: 1
