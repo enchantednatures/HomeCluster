@@ -101,6 +101,7 @@ spec:
                     - unraid-worker
                     - melusine
                     - noxx
+                    - titan
       tolerations:
         - effect: NoSchedule
           operator: Exists
@@ -165,6 +166,7 @@ spec:
                   values:
                     - melusine
                     - noxx
+                    - titan
       tolerations:
         - effect: NoSchedule
           operator: Exists
@@ -301,6 +303,20 @@ spec:
           storeType: bluestore
           metadataDevice: ""
           deviceClass: ssd
+      # titan: 4x 250GB WD Blue SN570 NVMe (the former work-00..03 disks),
+      # pinned to the nvme class so they form default~nvme under one host.
+      # The 1TB Samsung 970 EVO (nvme-eui.002538520150ee14) is the Talos
+      # system disk and is deliberately NOT in Ceph.
+      - name: "titan"
+        devices:
+          - name: "/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b457d2ed8"
+          - name: "/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b457d27b5"
+          - name: "/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b457d73d4"
+          - name: "/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b457d73b1"
+        config:
+          storeType: bluestore
+          metadataDevice: ""
+          deviceClass: nvme
 
   security:
     cephx:
