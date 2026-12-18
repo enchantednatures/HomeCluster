@@ -30,6 +30,20 @@ spec:
         pgp_num: "32"
         pg_autoscale_mode: "off"
         compression_mode: "none"
+    # SSD-backed data pool for latency-sensitive RWX workloads (ceph-filesystem-ssd).
+    # Kept separate from data0 so existing volumes stay on their current placement.
+    - name: data1
+      deviceClass: ssd
+      failureDomain: host
+      replicated:
+        size: 2
+        requireSafeReplicaSize: true
+      parameters:
+        min_size: "1"
+        pg_num: "32"
+        pgp_num: "32"
+        pg_autoscale_mode: "off"
+        compression_mode: "none"
   preserveFilesystemOnDelete: true
   preservePoolsOnDelete: true
   metadataServer:
@@ -56,6 +70,33 @@ parameters:
   clusterID: rook-ceph
   fsName: ceph-filesystem
   pool: ceph-filesystem-data0
+  csi.storage.k8s.io/provisioner-secret-name: rook-csi-cephfs-provisioner
+  csi.storage.k8s.io/provisioner-secret-namespace: rook-ceph
+  csi.storage.k8s.io/controller-expand-secret-name: rook-csi-cephfs-provisioner
+  csi.storage.k8s.io/controller-expand-secret-namespace: rook-ceph
+  csi.storage.k8s.io/node-stage-secret-name: rook-csi-cephfs-node
+  csi.storage.k8s.io/node-stage-secret-namespace: rook-ceph
+  csi.storage.k8s.io/fstype: ext4
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+volumeBindingMode: Immediate
+---
+# yaml-language-server: $schema=https://kubernetesjsonschema.dev/master-standalone-strict/_definitions.json
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: ceph-filesystem-ssd
+  labels:
+    app.kubernetes.io/part-of: rook-ceph
+    performance-tier: high
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "false"
+    description: "SSD-backed shared filesystem storage for latency-sensitive RWX workloads"
+provisioner: rook-ceph.cephfs.csi.ceph.com
+parameters:
+  clusterID: rook-ceph
+  fsName: ceph-filesystem
+  pool: ceph-filesystem-data1
   csi.storage.k8s.io/provisioner-secret-name: rook-csi-cephfs-provisioner
   csi.storage.k8s.io/provisioner-secret-namespace: rook-ceph
   csi.storage.k8s.io/controller-expand-secret-name: rook-csi-cephfs-provisioner
