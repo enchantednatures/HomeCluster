@@ -129,6 +129,7 @@ spec:
                 - melusine
                 - noxx
                 - unraid-worker
+                - titan
 
     # Admission controller settings
     admissionController:

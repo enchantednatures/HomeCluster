@@ -1,0 +1,160 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/v1/job.json
+# One-shot cleanup of retired NVMe CRUSH rules from the old PVE NVMe tier.
+#
+# Rook names a pool's CRUSH rule after the pool. The retired default~hdd rule
+# `ceph-blockpool-nvme` still exists in the cluster (kept for rollback when the
+# work-00..03 NVMe tier was retired) and would make Rook's rule creation for
+# the new titan NVMe pool fail with EEXIST. Delete the stale rules once, only
+# when they are unreferenced and still point at the old classes. If the new
+# `ceph-blockpool-nvme` rule (default~nvme) already exists it is never touched.
+#
+# No finished-Job TTL: a completed Job must persist so Flux does not re-create
+# and re-run this one-shot cleanup.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rook-ceph-prune-stale-nvme-rule-v1
+  namespace: rook-ceph
+  labels:
+    app.kubernetes.io/name: rook-ceph-prune-stale-nvme-rule
+    app.kubernetes.io/part-of: rook-ceph
+    app.kubernetes.io/component: maintenance
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: rook-ceph-prune-stale-nvme-rule
+        app.kubernetes.io/component: maintenance
+    spec:
+      restartPolicy: Never
+      serviceAccountName: rook-ceph-default
+      containers:
+        - name: ceph-prune-stale-nvme-rule
+          image: rook/ceph:v1.21.4 # pinned: one-shot Job; image bumps fail immutable spec.template
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -o errexit -o pipefail
+
+              # Render keyring + ceph.conf (upstream rook toolbox pattern)
+              ENDPOINT_MOUNT="/etc/rook/mon-endpoints"
+              KEYRING_MOUNT="/var/lib/rook-ceph-mon/secret.keyring"
+              CEPH_CONFIG="/etc/ceph/ceph.conf"
+              KEYRING_FILE="/etc/ceph/keyring"
+
+              ceph_secret=$(cat "${KEYRING_MOUNT}")
+              cat <<EOF > "${KEYRING_FILE}"
+              [${ROOK_CEPH_USERNAME}]
+              key = ${ceph_secret}
+              EOF
+
+              # shellcheck disable=SC2001
+              mon_endpoints=$(cat "${ENDPOINT_MOUNT}" | sed 's/[a-z0-9_-]\+=//g')
+              cat <<EOF > "${CEPH_CONFIG}"
+              [global]
+              mon_host = ${mon_endpoints}
+
+              [client.admin]
+              keyring = ${KEYRING_FILE}
+              EOF
+
+              RULE="ceph-blockpool-nvme"
+              LEGACY_SSD_RULE="ceph-blockpool-nvme-ssd"
+
+              prune_if_unused() {
+                local rule="$1" id pools
+                if ! ceph osd crush rule dump "${rule}" --format=json > /tmp/rule.json 2>/dev/null; then
+                  echo "rule ${rule} already absent; nothing to do"
+                  return 0
+                fi
+                id=$(jq -r '.rule_id' /tmp/rule.json)
+                pools=$(ceph osd pool ls detail --format=json \
+                  | jq -r --argjson id "${id}" '[.[] | select(.crush_rule == $id) | .pool_name] | join(",")')
+                if [ -n "${pools}" ]; then
+                  echo "refusing to delete rule ${rule} (id ${id}): still used by pool(s): ${pools}"
+                  return 1
+                fi
+                echo "deleting unused stale rule ${rule} (id ${id})"
+                ceph osd crush rule rm "${rule}"
+              }
+
+              # The canonical name is now reused by the new titan NVMe pool, so
+              # only remove it when it still points at the retired HDD class.
+              if ceph osd crush rule dump "${RULE}" --format=json > /dev/null 2>&1; then
+                items=$(ceph osd crush rule dump "${RULE}" --format=json \
+                  | jq -r '[.steps[]?.item_name // empty] | join(",")')
+                if printf '%s\n' "${items}" | grep -q 'default~nvme'; then
+                  echo "rule ${RULE} already targets default~nvme (new pool rule); keeping it"
+                elif printf '%s\n' "${items}" | grep -q 'default~hdd'; then
+                  prune_if_unused "${RULE}"
+                else
+                  echo "rule ${RULE} has unexpected targets (${items}); refusing to delete"
+                  exit 1
+                fi
+              else
+                echo "rule ${RULE} already absent; nothing to do"
+              fi
+
+              # Old SSD-pinned retry rule from the retired tier; no new pool
+              # uses this name, so prune it whenever present and unreferenced.
+              prune_if_unused "${LEGACY_SSD_RULE}"
+
+              echo "=== remaining nvme rules ==="
+              ceph osd crush rule ls | grep -E 'nvme' || true
+              echo "stale NVMe CRUSH rule cleanup complete"
+          env:
+            - name: ROOK_CEPH_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: rook-ceph-mon
+                  key: ceph-username
+          volumeMounts:
+            - name: ceph-config
+              mountPath: /etc/ceph
+            - name: mon-endpoint-volume
+              mountPath: /etc/rook
+              readOnly: true
+            - name: ceph-admin-secret
+              mountPath: /var/lib/rook-ceph-mon
+              readOnly: true
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: true
+            runAsUser: 2016
+            runAsGroup: 2016
+      volumes:
+        - name: ceph-admin-secret
+          secret:
+            secretName: rook-ceph-mon
+            optional: false
+            items:
+              - key: ceph-secret
+                path: secret.keyring
+        - name: mon-endpoint-volume
+          configMap:
+            name: rook-ceph-mon-endpoints
+            items:
+              - key: data
+                path: mon-endpoints
+        - name: ceph-config
+          emptyDir: {}
+      tolerations:
+        - key: "node.kubernetes.io/unreachable"
+          operator: "Exists"
+          effect: "NoExecute"
+          tolerationSeconds: 5
