@@ -8,6 +8,7 @@ metadata:
   labels:
     substitution.flux.home.arpa/disabled: "false"
 spec:
+  suspend: true
   targetNamespace: medik8s-system
   commonMetadata:
     labels:
