@@ -9,10 +9,12 @@ metadata:
     app.kubernetes.io/part-of: rook-ceph
 spec:
   metadataPool:
+    failureDomain: host
     replicated:
-      size: 3
+      size: 2
       requireSafeReplicaSize: true
     parameters:
+      min_size: "1"
       pg_num: "16"
       pgp_num: "16"
       pg_autoscale_mode: "off"
@@ -20,10 +22,10 @@ spec:
     - name: data0
       failureDomain: host
       replicated:
-        size: 3
+        size: 2
         requireSafeReplicaSize: true
       parameters:
-        min_size: "2"
+        min_size: "1"
         pg_num: "32"
         pgp_num: "32"
         pg_autoscale_mode: "off"

@@ -14,16 +14,20 @@ spec:
   metadataPool:
     failureDomain: host
     replicated:
-      size: 3
+      size: 2
       requireSafeReplicaSize: true
     parameters:
+      min_size: "1"
       compression_mode: aggressive
       compression_algorithm: snappy
       pg_autoscale_mode: "on"
     application: rgw
-  # Data pool settings - using erasure coding for better space efficiency
+  # Data pool settings - using erasure coding for better space efficiency.
+  # Keep EC 2+1 (the pool cannot be converted in place), but place chunks at
+  # OSD granularity: only melusine and noxx carry OSDs after unraid-worker's
+  # drive is removed, so failureDomain: host cannot satisfy 3 chunks.
   dataPool:
-    failureDomain: host
+    failureDomain: osd
     erasureCoded:
       dataChunks: 2
       codingChunks: 1
