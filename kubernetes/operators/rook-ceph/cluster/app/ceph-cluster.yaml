@@ -163,7 +163,6 @@ spec:
                 - key: kubernetes.io/hostname
                   operator: In
                   values:
-                    - unraid-worker
                     - melusine
                     - noxx
       tolerations:
@@ -257,15 +256,10 @@ spec:
       bluestoreCompressionMode: "none"  # Disable compression for max performance
       bluestoreCacheSizeHdd: "1073741824"  # 1GB cache for HDD
       bluestoreCacheSizeSsd: "2147483648"  # 2GB cache for SSD
-    # Define specific nodes and devices for clean deployment
+    # Define specific nodes and devices for clean deployment.
+    # unraid-worker's SanDisk SSD (/dev/sda, osd.8) was removed on 2026-12-18;
+    # the node remains in placement for its mon (and general workloads).
     nodes:
-      - name: "unraid-worker"
-        devices:
-          - name: "/dev/sda"
-        config:
-          storeType: bluestore
-          metadataDevice: ""
-          deviceClass: ssd
       # melusine: 3x HDD (osd.0-2) + 1x 480GB Kingston SSD (osd.3,
       # auto-detected ssd). The 2026-12-11 Samsung SM871 SATA SSDs are pinned
       # per-device to the ssd class so they join default~ssd
