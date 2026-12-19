@@ -19,6 +19,7 @@ resources:
   - ./ceph-ssd-single-copy-job.yaml
   - ./ceph-reclass-nvme-job.yaml
   - ./ceph-prune-stale-nvme-rule-job.yaml
+  - ./ceph-titan-nvme-reset-job.yaml
   - ./ceph-endstate-verify.yaml
   - ./storage-classes.yaml
   - ./storage-classes-enhanced.yaml

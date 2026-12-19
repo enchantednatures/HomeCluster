@@ -1,0 +1,143 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/v1/job.json
+# One-shot reset of stale raw BlueStore metadata on the four NVMe drives now
+# installed in titan.
+#
+# Those drives are the physical disks previously passed through to work-00..03
+# as OSDs 4-7. The old OSDs and pool were retired before the pve decommission,
+# but the disks still carry the old raw ceph-volume OSD headers. Rook sees the
+# stale osd_ids in `ceph-volume raw list` and refuses to provision new OSDs,
+# leaving the new titan NVMe pool with no OSDs. Zap the stale headers once so
+# Rook can prepare fresh OSDs on them.
+#
+# Guarded for safety: only target the four pinned by-id devices, only zap a
+# device whose raw metadata belongs to the retired OSD IDs 4-7 and this cluster
+# fsid, and exit 0 when the devices are already clean. Re-running after the new
+# OSDs are created would see new OSD IDs and refuse to touch them.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rook-ceph-titan-nvme-reset-v1
+  namespace: rook-ceph
+  labels:
+    app.kubernetes.io/name: rook-ceph-titan-nvme-reset
+    app.kubernetes.io/part-of: rook-ceph
+    app.kubernetes.io/component: maintenance
+spec:
+  backoffLimit: 0
+  # No finished-Job TTL: the completed Job must persist so Flux does not
+  # re-create and re-run this one-shot disk cleanup.
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: rook-ceph-titan-nvme-reset
+        app.kubernetes.io/component: maintenance
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: titan
+      containers:
+        - name: ceph-titan-nvme-reset
+          image: rook/ceph:v1.21.4 # pinned: one-shot Job; image bumps fail immutable spec.template
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -o errexit -o pipefail
+
+              EXPECTED_FSID="bed8af4d-e5b2-4092-a1fb-5fd9b92b8378"
+              DEVICES=(
+                "/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b457d2ed8"
+                "/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b457d27b5"
+                "/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b457d73d4"
+                "/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b457d73b1"
+              )
+
+              echo "=== raw OSD metadata before reset ==="
+              before=$(ceph-volume raw list --format json)
+              printf '%s\n' "${before}" | jq .
+
+              cleaned=false
+              for symlink in "${DEVICES[@]}"; do
+                if [ ! -b "${symlink}" ]; then
+                  echo "FAIL: expected block device ${symlink} is missing"
+                  exit 1
+                fi
+                dev=$(readlink -f "${symlink}")
+                entry=$(printf '%s\n' "${before}" | jq -c --arg dev "${dev}" '[.[] | select(.device == $dev)]')
+                count=$(printf '%s\n' "${entry}" | jq 'length')
+                if [ "${count}" -eq 0 ]; then
+                  echo "${dev} (${symlink}): no raw OSD metadata; already clean"
+                  continue
+                fi
+                if [ "${count}" -ne 1 ]; then
+                  echo "FAIL: ${dev} has ${count} raw OSD entries; refusing to zap"
+                  printf '%s\n' "${entry}"
+                  exit 1
+                fi
+                osd_id=$(printf '%s\n' "${entry}" | jq -r '.[0].osd_id')
+                fsid=$(printf '%s\n' "${entry}" | jq -r '.[0].ceph_fsid')
+                case "${osd_id}" in
+                  4|5|6|7)
+                    ;;
+                  *)
+                    echo "FAIL: ${dev} has unexpected osd.${osd_id}; refusing to zap (only retired OSDs 4-7 are eligible)"
+                    exit 1
+                    ;;
+                esac
+                if [ "${fsid}" != "${EXPECTED_FSID}" ]; then
+                  echo "FAIL: ${dev} has unexpected ceph fsid ${fsid}; refusing to zap"
+                  exit 1
+                fi
+                echo "zapping stale raw OSD metadata on ${dev} (${symlink}) from retired osd.${osd_id}"
+                ceph-volume lvm zap --destroy --no-systemd "${dev}"
+                wipefs --all --force "${dev}"
+                cleaned=true
+              done
+
+              if [ "${cleaned}" = "false" ]; then
+                echo "all target NVMe devices are already clean; nothing to do"
+              fi
+
+              echo "=== raw OSD metadata after reset ==="
+              after=$(ceph-volume raw list --format json)
+              printf '%s\n' "${after}" | jq .
+              remaining=$(printf '%s\n' "${after}" | jq -r --argjson devs '["/dev/nvme0n1","/dev/nvme1n1","/dev/nvme2n1","/dev/nvme3n1"]' '.[] | select(.device as $d | $devs | index($d)) | .device')
+              if [ -n "${remaining}" ]; then
+                echo "FAIL: raw OSD metadata still present on: ${remaining}"
+                exit 1
+              fi
+              echo "titan NVMe reset complete: all four target devices are clean"
+          securityContext:
+            allowPrivilegeEscalation: true
+            capabilities:
+              drop:
+                - NET_RAW
+            privileged: true
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+            runAsUser: 0
+          volumeMounts:
+            - name: devices
+              mountPath: /dev
+            - name: udev
+              mountPath: /run/udev
+      volumes:
+        - name: devices
+          hostPath:
+            path: /dev
+            type: ""
+        - name: udev
+          hostPath:
+            path: /run/udev
+            type: ""
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 5
