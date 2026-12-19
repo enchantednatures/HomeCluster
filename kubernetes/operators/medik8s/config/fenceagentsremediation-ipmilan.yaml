@@ -18,3 +18,4 @@ spec:
       nodeSecretNames:
         melusine: melusine-ipmi-credentials
         noxx: noxx-ipmi-credentials
+        tower: tower-ipmi-credentials
