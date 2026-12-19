@@ -103,7 +103,7 @@ spec:
                 - key: kubernetes.io/hostname
                   operator: In
                   values:
-                    - unraid-worker
+                    - gateway-1
                     - melusine
                     - noxx
                     - titan
@@ -124,9 +124,9 @@ spec:
                 - key: kubernetes.io/hostname
                   operator: In
                   values:
+                    - gateway-1
                     - melusine
                     - noxx
-                    - unraid-worker
       tolerations:
         - effect: NoSchedule
           operator: Exists
