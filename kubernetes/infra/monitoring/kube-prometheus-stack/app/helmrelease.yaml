@@ -82,6 +82,142 @@ spec:
         - deployments=[*]
         - persistentvolumeclaims=[*]
         - pods=[*]
+      rbac:
+        extraRules:
+          - apiGroups:
+              - infra.contrib.fluxcd.io
+            resources:
+              - terraforms
+            verbs:
+              - get
+              - list
+              - watch
+      customResourceState:
+        enabled: true
+        config:
+          kind: CustomResourceStateMetrics
+          spec:
+            resources:
+              - groupVersionKind:
+                  group: infra.contrib.fluxcd.io
+                  version: v1alpha2
+                  kind: Terraform
+                resourcePlural: terraforms
+                metricNamePrefix: kube_customresource
+                labelsFromPath:
+                  name:
+                    - metadata
+                    - name
+                  namespace:
+                    - metadata
+                    - namespace
+                metrics:
+                  - name: terraform_info
+                    help: Terraform resource metadata and plan state
+                    each:
+                      type: Info
+                      info:
+                        labelsFromPath:
+                          approve_plan:
+                            - spec
+                            - approvePlan
+                          last_applied_revision:
+                            - status
+                            - lastAppliedRevision
+                          last_attempted_revision:
+                            - status
+                            - lastAttemptedRevision
+                          last_planned_revision:
+                            - status
+                            - lastPlannedRevision
+                          plan_pending:
+                            - status
+                            - plan
+                            - pending
+                          plan_last_applied:
+                            - status
+                            - plan
+                            - lastApplied
+                          last_plan_at:
+                            - status
+                            - lastPlanAt
+                          last_successful_reconcile_at:
+                            - status
+                            - lastSuccessfulReconcileAt
+                  - name: terraform_condition
+                    help: Terraform status condition (1 when True, 0 otherwise)
+                    each:
+                      type: Gauge
+                      gauge:
+                        path:
+                          - status
+                          - conditions
+                        labelsFromPath:
+                          type:
+                            - type
+                          status:
+                            - status
+                          reason:
+                            - reason
+                          message:
+                            - message
+                        valueFrom:
+                          - status
+                  - name: terraform_condition_last_transition_timestamp_seconds
+                    help: Unix timestamp of the last transition of each Terraform condition
+                    each:
+                      type: Gauge
+                      gauge:
+                        path:
+                          - status
+                          - conditions
+                        labelsFromPath:
+                          type:
+                            - type
+                        valueFrom:
+                          - lastTransitionTime
+                  - name: terraform_last_plan_timestamp_seconds
+                    help: Unix timestamp of the last Terraform plan
+                    each:
+                      type: Gauge
+                      gauge:
+                        path:
+                          - status
+                          - lastPlanAt
+                  - name: terraform_last_successful_reconcile_timestamp_seconds
+                    help: Unix timestamp of the last successful Terraform reconcile
+                    each:
+                      type: Gauge
+                      gauge:
+                        path:
+                          - status
+                          - lastSuccessfulReconcileAt
+                  - name: terraform_last_drift_detected_timestamp_seconds
+                    help: Unix timestamp of the last Terraform drift detection
+                    each:
+                      type: Gauge
+                      gauge:
+                        path:
+                          - status
+                          - lastDriftDetectedAt
+                  - name: terraform_reconciliation_failures
+                    help: Number of consecutive reconciliation failures for a Terraform resource
+                    each:
+                      type: Gauge
+                      gauge:
+                        path:
+                          - status
+                          - reconciliationFailures
+                        nilIsZero: true
+                  - name: terraform_spec_suspend
+                    help: Whether the Terraform resource is suspended (1) or not (0)
+                    each:
+                      type: Gauge
+                      gauge:
+                        path:
+                          - spec
+                          - suspend
+                        nilIsZero: true
       prometheus:
         monitor:
           enabled: true
