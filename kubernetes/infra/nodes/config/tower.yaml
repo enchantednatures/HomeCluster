@@ -1,0 +1,18 @@
+---
+# Node configuration for tower bare-metal control plane (converted from the
+# Unraid host). Ceph HDDs from the former Unraid array join the hdd-economy
+# class; the 1 TB cache SSD is later added to the ssd class.
+apiVersion: v1
+kind: Node
+metadata:
+  name: tower
+  labels:
+    # Medik8s baremetal label for IPMI fencing
+    medik8s.io/baremetal: "true"
+    topology.kubernetes.io/zone: external
+    node.kubernetes.io/instance-type: external
+    kubevirt.io/schedulable: "false"
+  annotations:
+    medik8s.io/ipmi-secret: tower-ipmi-credentials
+    medik8s.io/ipmi-address: "192.168.1.231"
+    node-description: "Bare-metal control plane converted from the Unraid host with Ceph hdd-economy storage"

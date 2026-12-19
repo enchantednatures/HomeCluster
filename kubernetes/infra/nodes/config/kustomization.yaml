@@ -5,3 +5,4 @@ resources:
   - melusine.yaml
   - noxx.yaml
   - gateway-1.yaml
+  - tower.yaml
