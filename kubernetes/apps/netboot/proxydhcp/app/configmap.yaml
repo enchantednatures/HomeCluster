@@ -24,9 +24,9 @@ data:
     dhcp-host=0c:c4:7a:64:63:e3
     # unraid-worker
     dhcp-host=52:54:00:89:79:7f
-    # tower (eno1/eno2)
-    dhcp-host=0c:c4:7a:64:4d:26
-    dhcp-host=0c:c4:7a:64:4d:27
+    # tower (eno1/eno2) -> custom iPXE image with Talos embedded script
+    dhcp-host=0c:c4:7a:64:4d:26,set:tower
+    dhcp-host=0c:c4:7a:64:4d:27,set:tower
     dhcp-ignore=tag:!known
     dhcp-vendorclass=BIOS,PXEClient:Arch:00000
     dhcp-vendorclass=UEFI,PXEClient:Arch:00007
@@ -34,6 +34,7 @@ data:
     dhcp-boot=tag:BIOS,netboot.xyz.kpxe,192.168.1.148,192.168.1.148
     dhcp-boot=tag:UEFI,netboot.xyz.efi,192.168.1.148,192.168.1.148
     dhcp-boot=tag:UEFI64,netboot.xyz.efi,192.168.1.148,192.168.1.148
+    dhcp-boot=tag:tower,ipxe-tower.kpxe,192.168.1.148,192.168.1.148
     pxe-service=0,"netboot.xyz BIOS",netboot.xyz.kpxe,192.168.1.148
     pxe-service=7,"netboot.xyz UEFI x64",netboot.xyz.efi,192.168.1.148
     pxe-service=9,"netboot.xyz UEFI BC",netboot.xyz.efi,192.168.1.148
