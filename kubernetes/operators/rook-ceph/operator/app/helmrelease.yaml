@@ -128,8 +128,8 @@ spec:
               values:
                 - melusine
                 - noxx
-                - unraid-worker
                 - titan
+                - tower
 
     # Admission controller settings
     admissionController:
