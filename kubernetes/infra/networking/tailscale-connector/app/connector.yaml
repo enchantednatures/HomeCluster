@@ -4,7 +4,6 @@ apiVersion: tailscale.com/v1alpha1
 kind: Connector
 metadata:
   name: ts-cluster-cidrs
-  namespace: networking
 spec:
   hostname: ts-cluster-cidrs
   exitNode: true
@@ -12,16 +11,7 @@ spec:
     - tag:k8s
   subnetRouter:
     advertiseRoutes:
-      - 10.96.0.0/12
-      - 10.244.0.0/16
-      - 10.0.42.0/24
-# ---
-# apiVersion: tailscale.com/v1alpha1
-# kind: Connector
-# metadata:
-#   name: ts-lab-cidrs
-# spec:
-#   hostname: ts-lab-cidrs
-#   subnetRouter:
-#     advertiseRoutes:
-#       - 10.1.237.0/24
+      # LAN hosts reachable from the cluster nodes (192.168.1.0/24).
+      # Exit node traffic also egresses to this network via the nodes.
+      - 192.168.1.231/32
+      - 192.168.1.241/32
