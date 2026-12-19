@@ -26,6 +26,7 @@ spec:
   postBuild:
     substitute:
       TOFU_APPROVE_PLAN: ""
+      quote: '"'
     substituteFrom:
       - kind: ConfigMap
         name: cluster-settings
