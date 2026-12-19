@@ -7,8 +7,369 @@ metadata:
   namespace: tofu-system
 spec:
   groups:
+    - name: tofu.recording
+      rules:
+        - record: tofu:controller_reconcile:rate5m
+          expr: |-
+            sum by (result) (
+              rate(controller_runtime_reconcile_total{namespace="tofu-system",controller="terraform"}[5m])
+            )
+        - record: tofu:controller_reconcile_errors:rate5m
+          expr: |-
+            sum(
+              rate(controller_runtime_reconcile_errors_total{namespace="tofu-system",controller="terraform"}[5m])
+            )
+        - record: tofu:controller_reconcile_error_ratio:rate5m
+          expr: |-
+            sum(rate(controller_runtime_reconcile_errors_total{namespace="tofu-system",controller="terraform"}[5m]))
+            /
+            clamp_min(
+              sum(rate(controller_runtime_reconcile_total{namespace="tofu-system",controller="terraform"}[5m])),
+              1e-9
+            )
+        - record: tofu:controller_reconcile_duration_seconds:p50
+          expr: |-
+            histogram_quantile(
+              0.50,
+              sum by (le) (
+                rate(controller_runtime_reconcile_time_seconds_bucket{namespace="tofu-system",controller="terraform"}[5m])
+              )
+            )
+        - record: tofu:controller_reconcile_duration_seconds:p95
+          expr: |-
+            histogram_quantile(
+              0.95,
+              sum by (le) (
+                rate(controller_runtime_reconcile_time_seconds_bucket{namespace="tofu-system",controller="terraform"}[5m])
+              )
+            )
+        - record: tofu:controller_reconcile_duration_seconds:p99
+          expr: |-
+            histogram_quantile(
+              0.99,
+              sum by (le) (
+                rate(controller_runtime_reconcile_time_seconds_bucket{namespace="tofu-system",controller="terraform"}[5m])
+              )
+            )
+        - record: tofu:workqueue_depth
+          expr: |-
+            sum(
+              workqueue_depth{namespace="tofu-system",controller="terraform",name="terraform"}
+            )
+        - record: tofu:workqueue_adds:rate5m
+          expr: |-
+            sum(
+              rate(workqueue_adds_total{namespace="tofu-system",controller="terraform",name="terraform"}[5m])
+            )
+        - record: tofu:workqueue_retries:rate5m
+          expr: |-
+            sum(
+              rate(workqueue_retries_total{namespace="tofu-system",controller="terraform",name="terraform"}[5m])
+            )
+        - record: tofu:workqueue_longest_running_seconds
+          expr: |-
+            max(
+              workqueue_longest_running_processor_seconds{namespace="tofu-system",controller="terraform",name="terraform"}
+            )
+        - record: tofu:terraform_resources:count_by_namespace
+          expr: |-
+            count by (namespace) (
+              kube_customresource_terraform_info{service="kube-prometheus-stack-kube-state-metrics"}
+            )
+        - record: tofu:terraform_awaiting_approval:count
+          expr: |-
+            count(
+              kube_customresource_terraform_info{
+                service="kube-prometheus-stack-kube-state-metrics",
+                plan_pending=~".+"
+              }
+            )
+        - record: tofu:approver_http_request_error_ratio:rate5m
+          expr: |-
+            sum(rate(http_requests_total{service="tofu_approver",status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total{service="tofu_approver"}[5m])), 1e-9)
     - name: tofu.rules
       rules:
+        - alert: TofuReconcileErrorRateHigh
+          annotations:
+            summary: >-
+              OpenTofu controller reconcile error rate is
+              {{ $value | humanizePercentage }} over the last 5 minutes.
+            description: >-
+              The tofu-controller terraform reconciler is returning more than 10%
+              reconcile errors. Inspect: kubectl -n tofu-system logs deploy/tofu-controller
+          expr: |-
+            (
+              sum(rate(controller_runtime_reconcile_errors_total{namespace="tofu-system",controller="terraform"}[5m]))
+              /
+              clamp_min(
+                sum(rate(controller_runtime_reconcile_total{namespace="tofu-system",controller="terraform"}[5m])),
+                1e-9
+              )
+            ) > 0.1
+            and on ()
+            (
+              sum(rate(controller_runtime_reconcile_errors_total{namespace="tofu-system",controller="terraform"}[5m])) > 0
+            )
+          for: 10m
+          labels:
+            severity: warning
+        - alert: TofuWorkqueueDepthHigh
+          annotations:
+            summary: >-
+              OpenTofu controller workqueue depth is {{ $value }} (sustained above 10).
+            description: >-
+              The terraform controller workqueue has been backed up for more than
+              10 minutes. Check tofu-controller logs and runner pod capacity.
+          expr: |-
+            sum(workqueue_depth{namespace="tofu-system",controller="terraform",name="terraform"}) > 10
+          for: 10m
+          labels:
+            severity: warning
+        - alert: TofuReconcileLatencyHigh
+          annotations:
+            summary: >-
+              OpenTofu controller reconcile p95 latency is
+              {{ $value | humanizeDuration }} over the last 5 minutes.
+            description: >-
+              Terraform reconciles are taking longer than the 5 minute p95 target.
+              This often indicates a slow or stuck Terraform runner pod.
+          expr: |-
+            histogram_quantile(
+              0.95,
+              sum by (le) (
+                rate(controller_runtime_reconcile_time_seconds_bucket{namespace="tofu-system",controller="terraform"}[5m])
+              )
+            ) > 300
+          for: 15m
+          labels:
+            severity: warning
+        - alert: TofuControllerUnavailable
+          annotations:
+            summary: OpenTofu controller is unavailable.
+            description: >-
+              The tofu-controller deployment has no available replicas or its
+              metrics endpoint is not being scraped successfully.
+          expr: |-
+            (
+              kube_deployment_status_replicas_available{
+                namespace="tofu-system",
+                deployment="tofu-controller",
+                service="kube-prometheus-stack-kube-state-metrics"
+              } < 1
+              and on (namespace, deployment)
+              kube_deployment_spec_replicas{
+                namespace="tofu-system",
+                deployment="tofu-controller",
+                service="kube-prometheus-stack-kube-state-metrics"
+              } > 0
+            )
+            or
+            (up{job="tofu-controller-metrics-service"} == 0)
+          for: 5m
+          labels:
+            severity: critical
+        - alert: TofuControllerCrashLooping
+          annotations:
+            summary: >-
+              OpenTofu controller pod {{ $labels.pod }} restarted
+              {{ $value | printf "%.0f" }} times in the last 15 minutes.
+            description: >-
+              Inspect: kubectl -n tofu-system describe pod {{ $labels.pod }} and
+              kubectl -n tofu-system logs {{ $labels.pod }} --previous
+          expr: |-
+            max by (pod) (
+              increase(
+                kube_pod_container_status_restarts_total{
+                  namespace="tofu-system",
+                  container="tofu-controller",
+                  service="kube-prometheus-stack-kube-state-metrics"
+                }[15m]
+              )
+            ) > 3
+          for: 5m
+          labels:
+            severity: warning
+        - alert: TofuApproverUnavailable
+          annotations:
+            summary: Tofu approver deployment has unavailable replicas.
+            description: >-
+              A Knative revision deployment for tofu-approver has desired replicas
+              but no available replicas. This is not triggered by normal
+              scale-to-zero (desired replicas == 0).
+          expr: |-
+            (
+              kube_deployment_status_replicas_available{
+                namespace="tofu-system",
+                deployment=~"tofu-approver-.*-deployment",
+                service="kube-prometheus-stack-kube-state-metrics"
+              }
+              < on (namespace, deployment)
+              kube_deployment_spec_replicas{
+                namespace="tofu-system",
+                deployment=~"tofu-approver-.*-deployment",
+                service="kube-prometheus-stack-kube-state-metrics"
+              }
+            )
+            and on (namespace, deployment)
+            (
+              kube_deployment_spec_replicas{
+                namespace="tofu-system",
+                deployment=~"tofu-approver-.*-deployment",
+                service="kube-prometheus-stack-kube-state-metrics"
+              } > 0
+            )
+          for: 5m
+          labels:
+            severity: critical
+        - alert: TofuApproverCrashLooping
+          annotations:
+            summary: >-
+              Tofu approver pod {{ $labels.pod }} restarted
+              {{ $value | printf "%.0f" }} times in the last 15 minutes.
+            description: >-
+              Inspect: kubectl -n tofu-system logs {{ $labels.pod }} --previous
+          expr: |-
+            max by (pod) (
+              increase(
+                kube_pod_container_status_restarts_total{
+                  namespace="tofu-system",
+                  pod=~"tofu-approver-.*",
+                  container="service",
+                  service="kube-prometheus-stack-kube-state-metrics"
+                }[15m]
+              )
+            ) > 3
+          for: 5m
+          labels:
+            severity: warning
+        - alert: TofuDiscordBotUnavailable
+          annotations:
+            summary: Tofu approver Discord bot is unavailable.
+            description: >-
+              The discord-bot deployment has no available replicas; approval
+              notifications and approval events will not be processed.
+          expr: |-
+            (
+              kube_deployment_status_replicas_available{
+                namespace="tofu-system",
+                deployment="discord-bot",
+                service="kube-prometheus-stack-kube-state-metrics"
+              } < 1
+              and on (namespace, deployment)
+              kube_deployment_spec_replicas{
+                namespace="tofu-system",
+                deployment="discord-bot",
+                service="kube-prometheus-stack-kube-state-metrics"
+              } > 0
+            )
+          for: 5m
+          labels:
+            severity: warning
+        - alert: TofuApproverHttpErrors
+          annotations:
+            summary: Tofu approver is returning HTTP 5xx responses.
+            description: >-
+              The tofu-approver CloudEvents/HTTP handler is failing. Inspect:
+              kubectl -n tofu-system logs -l serving.knative.dev/service=tofu-approver
+          expr: |-
+            sum(rate(http_requests_total{service="tofu_approver",status=~"5.."}[5m])) > 0
+          for: 5m
+          labels:
+            severity: warning
+        - alert: TofuApprovalEventPublishFailed
+          annotations:
+            summary: Discord bot failed to publish approval events to Kafka.
+            description: >-
+              Failed Kafka publish attempts were recorded for the tofu-approvals
+              topic. Check discord-bot logs and Kafka broker health.
+          expr: |-
+            sum(rate(kafka_events_failed_total{service="discord_bot",topic="tofu-approvals"}[5m])) > 0
+          for: 5m
+          labels:
+            severity: warning
+        - alert: TofuPlanFailed
+          annotations:
+            summary: Terraform plan failed for {{ $labels.namespace }}/{{ $labels.name }}.
+            description: >-
+              Terraform {{ $labels.namespace }}/{{ $labels.name }} reported plan
+              failure: {{ $labels.message }}
+          expr: |-
+            kube_customresource_terraform_condition{
+              type="Plan",
+              status="False",
+              reason=~"TFExecPlanFailed|PostPlanningWebhookFailed",
+              service="kube-prometheus-stack-kube-state-metrics"
+            } * 0 + 1
+          for: 5m
+          labels:
+            severity: warning
+        - alert: TofuApplyFailed
+          annotations:
+            summary: Terraform apply failed for {{ $labels.namespace }}/{{ $labels.name }}.
+            description: >-
+              Terraform {{ $labels.namespace }}/{{ $labels.name }} reported apply
+              failure: {{ $labels.message }}
+          expr: |-
+            kube_customresource_terraform_condition{
+              type="Apply",
+              status="False",
+              reason="TerraformAppliedFail",
+              service="kube-prometheus-stack-kube-state-metrics"
+            } * 0 + 1
+          for: 5m
+          labels:
+            severity: warning
+        - alert: TofuApprovalPendingTooLong
+          annotations:
+            summary: >-
+              Terraform plan for {{ $labels.namespace }}/{{ $labels.name }} has
+              been awaiting approval for {{ $value | humanizeDuration }}.
+            description: >-
+              A pending plan has not been approved or dismissed. Check the Discord
+              approval card or inspect the Terraform resource status.
+          expr: |-
+            (
+              time()
+              -
+              max by (namespace, name) (
+                kube_customresource_terraform_last_plan_timestamp_seconds{
+                  service="kube-prometheus-stack-kube-state-metrics"
+                }
+                and on (namespace, name)
+                (
+                  kube_customresource_terraform_info{
+                    service="kube-prometheus-stack-kube-state-metrics",
+                    plan_pending=~".+"
+                  } * 0 + 1
+                )
+              )
+            ) > 1800
+          for: 5m
+          labels:
+            severity: warning
+        - alert: TofuTerraformStale
+          annotations:
+            summary: >-
+              Terraform {{ $labels.namespace }}/{{ $labels.name }} has not
+              reconciled successfully for {{ $value | humanizeDuration }}.
+            description: >-
+              No successful reconcile has been recorded for more than 8 hours.
+              Check controller and runner pod logs/events.
+          expr: |-
+            (
+              time()
+              -
+              max by (namespace, name) (
+                kube_customresource_terraform_last_successful_reconcile_timestamp_seconds{
+                  service="kube-prometheus-stack-kube-state-metrics"
+                }
+              )
+            ) > 28800
+          for: 15m
+          labels:
+            severity: warning
         - alert: TofuDriftDetected
           annotations:
             summary: OpenTofu drift detected or plan pending approval for {{ $labels.namespace }}/{{ $labels.name }}
@@ -17,7 +378,13 @@ spec:
               indicating configuration drift or a plan pending approval. Inspect
               with: kubectl -n {{ $labels.namespace }} describe terraform {{ $labels.name }}
           expr: |-
-            max(gotk_reconcile_condition{kind="Terraform",type="Ready",status=~"False|Unknown"}) by (namespace, name) == 1
+            max by (namespace, name) (
+              kube_customresource_terraform_condition{
+                type="Ready",
+                status=~"False|Unknown",
+                service="kube-prometheus-stack-kube-state-metrics"
+              } * 0 + 1
+            ) == 1
           for: 30m
           labels:
             severity: warning

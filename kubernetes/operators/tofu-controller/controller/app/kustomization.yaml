@@ -5,3 +5,8 @@ kind: Kustomization
 resources:
   - ./helmrelease.yaml
   - ./prometheus-rule.yaml
+  - ./podmonitors.yaml
+  - ./dashboard-tofu-controller-overview.yaml
+  - ./dashboard-terraform-runs-approvals.yaml
+  - ./dashboard-tofu-approver.yaml
+  - ./dashboard-tofu-slo.yaml
