@@ -70,8 +70,6 @@ spec:
                   operator: In
                   values:
                     - amd64
-                - key: node-role.kubernetes.io/worker
-                  operator: Exists
       # Pod anti-affinity for HA
       podAntiAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:
