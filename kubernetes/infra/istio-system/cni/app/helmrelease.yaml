@@ -12,11 +12,11 @@ spec:
   timeout: 15m
   chart:
     spec:
-      chart: cni
-      version: 1.30.9 # datasource=helm depName=cni repository=https://istio-release.storage.googleapis.com/charts
+      # Vendored Istio 1.30.9 release chart; the GCS Helm repository is 403.
+      chart: ./kubernetes/infra/istio-system/charts/cni
       sourceRef:
-        kind: HelmRepository
-        name: istio
+        kind: GitRepository
+        name: flux-system
         namespace: flux-system
   maxHistory: 2
   install:

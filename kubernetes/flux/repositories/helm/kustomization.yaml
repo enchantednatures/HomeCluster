@@ -34,7 +34,6 @@ resources:
   - ./immich.yaml
   - ./influx-data.yaml
   - ./infracloudio.yaml
-  - ./istio.yaml
   - ./jaeger.yaml
   - ./jetstack.yaml
   - ./k8s-at-home.yaml
