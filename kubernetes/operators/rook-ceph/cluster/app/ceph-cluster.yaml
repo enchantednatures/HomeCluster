@@ -127,6 +127,7 @@ spec:
                     - gateway-1
                     - melusine
                     - noxx
+                    - titan
       tolerations:
         - effect: NoSchedule
           operator: Exists
