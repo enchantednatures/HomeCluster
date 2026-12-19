@@ -6935,3 +6935,7 @@ spec:
                     operator: In
                     values:
                       - external
+                  - key: cpu-feature.node.kubevirt.io/avx2
+                    operator: In
+                    values:
+                      - "true"
