@@ -1,0 +1,84 @@
+---
+# yaml-language-server: $schema=https://kubernetesjsonschema.dev/master-standalone-strict/_definitions.json
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: rusalka
+  namespace: vms
+  labels:
+    app.kubernetes.io/name: rusalka
+    app.kubernetes.io/instance: rusalka
+    kubevirt.io/domain: rusalka
+    kubevirt.io/vm: rusalka
+spec:
+  runStrategy: Always
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: rusalka
+        app.kubernetes.io/instance: rusalka
+        kubevirt.io/domain: rusalka
+        kubevirt.io/vm: rusalka
+    spec:
+      terminationGracePeriodSeconds: 60
+      evictionStrategy: LiveMigrate
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - titan
+      domain:
+        cpu:
+          cores: 8
+          sockets: 1
+          threads: 1
+        memory:
+          guest: 16Gi
+        machine:
+          type: pc-q35-rhel9.2.0
+        firmware:
+          bootloader:
+            efi:
+              secureBoot: false
+        features:
+          acpi: {}
+        devices:
+          autoattachGraphicsDevice: true
+          disks:
+            - name: rusalka-root
+              disk:
+                bus: virtio
+              bootOrder: 1
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
+          interfaces:
+            # Keep the guest's cloud-init network config stable across VMI
+            # recreations and live migrations.
+            - name: default
+              masquerade: {}
+              macAddress: "f2:5a:1c:9e:00:01"
+          networkInterfaceMultiqueue: true
+          rng: {}
+        resources:
+          # Match the guest size so a live-migration target is guaranteed to
+          # fit. Leave CPU limits unset for multi-threaded migration.
+          requests:
+            cpu: 8
+            memory: 16Gi
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: rusalka-root
+          dataVolume:
+            name: rusalka-root
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            secretRef:
+              name: rusalka-cloud-init

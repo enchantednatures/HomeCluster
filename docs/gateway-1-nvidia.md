@@ -141,13 +141,14 @@ The text-only import prompt is less explicit; Gemma 3 12B may return
 ingredients. Prefer the image/PDF import path for text recipes, or use a model
 that emits ingredient strings for the text import.
 
-## Removed: rusalka
+## Former rusalka passthrough
 
-The `rusalka` VM, its DataVolumes, PVCs, Tailscale service, cloud-init secret,
-and VFIO dock binder have been removed. `gateway-1` no longer exposes the
-Samsung 970 or USB controllers as KubeVirt host devices. Reintroducing the VM
-would require re-adding the host-device entries, the VFIO binder, and the VM
-manifests; there is no Git history for the VM's guest data.
+The original GPU/USB-passthrough `rusalka` workstation, its DataVolumes,
+Tailscale service, cloud-init secret, and VFIO dock binder were removed.
+`gateway-1` no longer exposes the Samsung 970 or USB controllers as KubeVirt
+host devices. A new HA `rusalka` Arch VM (no GPU passthrough) now lives in the
+`vms` namespace and prefers the `titan` node; see
+`kubernetes/apps/vms/README.md`.
 
 ## Known issue
 

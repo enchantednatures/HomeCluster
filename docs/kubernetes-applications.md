@@ -329,11 +329,13 @@ Internet Relay Chat server for real-time communication.
 ### Virtual Machines
 **Location**: `kubernetes/apps/vms/`
 
-KubeVirt is installed, but there are no VMs currently. The `rusalka` Arch
-workstation was removed; its DataVolumes, PVCs, Tailscale service, cloud-init
-secret, and VFIO dock binder are gone, and `gateway-1` no longer exposes the
-Samsung 970 or USB controllers as KubeVirt host devices. The `vms` namespace
-remains for future KubeVirt workloads.
+The `rusalka` Arch Linux VM runs in the `vms` namespace with 8 vCPU, 16 GiB
+RAM, and a 240 GiB disk on the `ceph-nvme-block` pool. It is highly available:
+it prefers the `titan` node but can live-migrate elsewhere on node drain and
+restart on another schedulable node if its node fails. Tailscale runs inside
+the guest and joins the tailnet as `rusalka` during cloud-init. The previous
+GPU/USB-passthrough workstation configuration remains removed from
+`gateway-1`.
 
 ## Application Management
 
