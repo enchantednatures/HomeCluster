@@ -19,21 +19,14 @@ data:
     dhcp-host=70:85:c2:cb:99:fd
     # gateway-1
     dhcp-host=e8:9c:25:2a:40:5e
-    # ctrl-01
-    dhcp-host=bc:24:11:2e:c8:01
-    # work-00
-    dhcp-host=bc:24:11:2e:08:00
-    # work-01
-    dhcp-host=bc:24:11:2e:08:01
-    # work-02
-    dhcp-host=bc:24:11:2e:08:02
-    # work-03
-    dhcp-host=bc:24:11:2e:08:03
     # melusine
     dhcp-host=0c:c4:7a:64:63:e2
     dhcp-host=0c:c4:7a:64:63:e3
     # unraid-worker
     dhcp-host=52:54:00:89:79:7f
+    # tower (eno1/eno2)
+    dhcp-host=0c:c4:7a:64:4d:26
+    dhcp-host=0c:c4:7a:64:4d:27
     dhcp-ignore=tag:!known
     dhcp-vendorclass=BIOS,PXEClient:Arch:00000
     dhcp-vendorclass=UEFI,PXEClient:Arch:00007
