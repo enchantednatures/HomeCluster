@@ -9,6 +9,7 @@ spec:
   interval: 6h
   retryInterval: 5m
   approvePlan: ${quote}${TOFU_APPROVE_PLAN}${quote}
+  storeReadablePlan: human
   varsFrom:
     - kind: Secret
       name: tofu-infrastructure-vars
