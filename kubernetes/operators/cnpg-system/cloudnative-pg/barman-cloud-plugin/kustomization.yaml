@@ -12,6 +12,7 @@ patches:
         name: barman-cloud
         namespace: cnpg-system
       spec:
+        replicas: 2
         template:
           spec:
             containers:
