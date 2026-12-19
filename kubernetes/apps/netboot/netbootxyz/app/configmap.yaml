@@ -32,15 +32,21 @@ data:
     #!ipxe
     echo Booting Talos v1.13.9 via Sidero Image Factory (titan)...
     chain --autofree https://pxe.factory.talos.dev/pxe/249f8d96629558cf39bc3e444e5594533dfc0e41bfff0203665b6eaf95c53454/v1.13.9/metal-amd64 || shell
-  # tower (eno1 0c:c4:7a:64:4d:26, eno2 0c:c4:7a:64:4d:27); metal schematic
+  # tower (eno1 0c:c4:7a:64:4d:26, eno2 0c:c4:7a:64:4d:27); metal schematic.
+  # Kernel/initrd are cached in the netbootxyz assets PVC (served over LAN
+  # HTTP) because the iPXE fetch from the factory timed out on the slow WAN.
   MAC-0cc47a644d26.ipxe: |
     #!ipxe
-    echo Booting Talos v1.13.9 via Sidero Image Factory (tower eno1)...
-    chain --autofree https://pxe.factory.talos.dev/pxe/249f8d96629558cf39bc3e444e5594533dfc0e41bfff0203665b6eaf95c53454/v1.13.9/metal-amd64 || shell
+    echo Booting Talos v1.13.9 via local netboot cache (tower eno1)...
+    kernel http://192.168.1.148/talos-tower/kernel-amd64 talos.platform=metal console=tty0 init_on_alloc=1 slab_nomerge pti=on consoleblank=0 nvme_core.io_timeout=4294967295 printk.devkmsg=on selinux=1 module.sig_enforce=1 proc_mem.force_override=never || shell
+    initrd http://192.168.1.148/talos-tower/initramfs-amd64.xz || shell
+    boot
   MAC-0cc47a644d27.ipxe: |
     #!ipxe
-    echo Booting Talos v1.13.9 via Sidero Image Factory (tower eno2)...
-    chain --autofree https://pxe.factory.talos.dev/pxe/249f8d96629558cf39bc3e444e5594533dfc0e41bfff0203665b6eaf95c53454/v1.13.9/metal-amd64 || shell
+    echo Booting Talos v1.13.9 via local netboot cache (tower eno2)...
+    kernel http://192.168.1.148/talos-tower/kernel-amd64 talos.platform=metal console=tty0 init_on_alloc=1 slab_nomerge pti=on consoleblank=0 nvme_core.io_timeout=4294967295 printk.devkmsg=on selinux=1 module.sig_enforce=1 proc_mem.force_override=never || shell
+    initrd http://192.168.1.148/talos-tower/initramfs-amd64.xz || shell
+    boot
   # gateway-1 (e8:9c:25:2a:40:5e)
   MAC-e89c252a405e.ipxe: |
     #!ipxe
