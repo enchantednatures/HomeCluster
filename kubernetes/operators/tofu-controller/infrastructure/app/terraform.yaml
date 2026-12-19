@@ -9,6 +9,21 @@ spec:
   interval: 6h
   retryInterval: 5m
   approvePlan: ${quote}${TOFU_APPROVE_PLAN}${quote}
+  varsFrom:
+    - kind: Secret
+      name: tofu-infrastructure-vars
+      varsKeys:
+        - TF_VAR_aws_access_key:aws_access_key
+        - TF_VAR_aws_secret_key:aws_secret_key
+        - TF_VAR_aws_state_bucket:aws_state_bucket
+        - TF_VAR_aws_state_key:aws_state_key
+        - TF_VAR_aws_region:aws_region
+        - TF_VAR_aws_s3_endpoint:aws_s3_endpoint
+        - TF_VAR_github_owner:github_owner
+        - TF_VAR_github_repository:github_repository
+        - TF_VAR_github_token:github_token
+        - TF_VAR_tailscale_tailnet:tailscale_tailnet
+        - TF_VAR_tailscale_auth_key:tailscale_auth_key
   workspace: default
   destroyResourcesOnDeletion: false
   path: ./
@@ -47,9 +62,6 @@ spec:
           value: "url.https://github.com/.insteadOf"
         - name: GIT_CONFIG_VALUE_0
           value: "git@github.com:"
-      envFrom:
-        - secretRef:
-            name: tofu-infrastructure-vars
       resources:
         requests:
           cpu: 250m
