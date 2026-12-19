@@ -12,31 +12,6 @@ data:
     #!ipxe
     echo Booting Talos v1.13.9 via Sidero Image Factory...
     chain --autofree https://pxe.factory.talos.dev/pxe/1e37ccf27ce1b716176726acda9130216bd2d4a311381da7011fdca1bbe941a7/v1.13.9/metal-amd64 || shell
-  # ctrl-01 (bc:24:11:2e:c8:01)
-  MAC-bc24112ec801.ipxe: |
-    #!ipxe
-    echo Booting Talos v1.13.9 via Sidero Image Factory (ctrl-01)...
-    chain --autofree https://pxe.factory.talos.dev/pxe/1e37ccf27ce1b716176726acda9130216bd2d4a311381da7011fdca1bbe941a7/v1.13.9/metal-amd64 || shell
-  # work-00 (bc:24:11:2e:08:00)
-  MAC-bc24112e0800.ipxe: |
-    #!ipxe
-    echo Booting Talos v1.13.9 via Sidero Image Factory (work-00)...
-    chain --autofree https://pxe.factory.talos.dev/pxe/1e37ccf27ce1b716176726acda9130216bd2d4a311381da7011fdca1bbe941a7/v1.13.9/metal-amd64 || shell
-  # work-01 (bc:24:11:2e:08:01)
-  MAC-bc24112e0801.ipxe: |
-    #!ipxe
-    echo Booting Talos v1.13.9 via Sidero Image Factory (work-01)...
-    chain --autofree https://pxe.factory.talos.dev/pxe/1e37ccf27ce1b716176726acda9130216bd2d4a311381da7011fdca1bbe941a7/v1.13.9/metal-amd64 || shell
-  # work-02 (bc:24:11:2e:08:02)
-  MAC-bc24112e0802.ipxe: |
-    #!ipxe
-    echo Booting Talos v1.13.9 via Sidero Image Factory (work-02)...
-    chain --autofree https://pxe.factory.talos.dev/pxe/1e37ccf27ce1b716176726acda9130216bd2d4a311381da7011fdca1bbe941a7/v1.13.9/metal-amd64 || shell
-  # work-03 (bc:24:11:2e:08:03)
-  MAC-bc24112e0803.ipxe: |
-    #!ipxe
-    echo Booting Talos v1.13.9 via Sidero Image Factory (work-03)...
-    chain --autofree https://pxe.factory.talos.dev/pxe/1e37ccf27ce1b716176726acda9130216bd2d4a311381da7011fdca1bbe941a7/v1.13.9/metal-amd64 || shell
   # melusine eno1 (0c:c4:7a:64:63:e2)
   MAC-0cc47a6463e2.ipxe: |
     #!ipxe
@@ -56,6 +31,15 @@ data:
   MAC-7085c2cb99fd.ipxe: |
     #!ipxe
     echo Booting Talos v1.13.9 via Sidero Image Factory (titan)...
+    chain --autofree https://pxe.factory.talos.dev/pxe/249f8d96629558cf39bc3e444e5594533dfc0e41bfff0203665b6eaf95c53454/v1.13.9/metal-amd64 || shell
+  # tower (eno1 0c:c4:7a:64:4d:26, eno2 0c:c4:7a:64:4d:27); metal schematic
+  MAC-0cc47a644d26.ipxe: |
+    #!ipxe
+    echo Booting Talos v1.13.9 via Sidero Image Factory (tower eno1)...
+    chain --autofree https://pxe.factory.talos.dev/pxe/249f8d96629558cf39bc3e444e5594533dfc0e41bfff0203665b6eaf95c53454/v1.13.9/metal-amd64 || shell
+  MAC-0cc47a644d27.ipxe: |
+    #!ipxe
+    echo Booting Talos v1.13.9 via Sidero Image Factory (tower eno2)...
     chain --autofree https://pxe.factory.talos.dev/pxe/249f8d96629558cf39bc3e444e5594533dfc0e41bfff0203665b6eaf95c53454/v1.13.9/metal-amd64 || shell
   # gateway-1 (e8:9c:25:2a:40:5e)
   MAC-e89c252a405e.ipxe: |
