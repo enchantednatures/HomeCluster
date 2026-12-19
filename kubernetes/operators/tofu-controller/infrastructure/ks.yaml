@@ -15,9 +15,6 @@ spec:
   dependsOn:
     - name: tofu-controller
   path: ./kubernetes/operators/tofu-controller/infrastructure/app
-  # Suspended until a valid GitHub token is stored in
-  # tofu-infrastructure-vars (the current token returns 401).
-  suspend: true
   prune: true
   sourceRef:
     kind: GitRepository
