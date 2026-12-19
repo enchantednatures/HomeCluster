@@ -12,7 +12,7 @@ spec:
   chart:
     spec:
       chart: openfga
-      version: 0.4.3 # datasource=helm depName=openfga repository=https://openfga.github.io/helm-charts
+      version: 0.4.4 # datasource=helm depName=openfga repository=https://openfga.github.io/helm-charts
       sourceRef:
         kind: HelmRepository
         name: openfga
