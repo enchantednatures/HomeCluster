@@ -31,7 +31,7 @@ data:
     dhcp-vendorclass=BIOS,PXEClient:Arch:00000
     dhcp-vendorclass=UEFI,PXEClient:Arch:00007
     dhcp-vendorclass=UEFI64,PXEClient:Arch:00009
-    dhcp-boot=tag:BIOS,netboot.xyz.kpxe,192.168.1.148,192.168.1.148
+    dhcp-boot=tag:BIOS,tag:!tower,netboot.xyz.kpxe,192.168.1.148,192.168.1.148
     dhcp-boot=tag:UEFI,netboot.xyz.efi,192.168.1.148,192.168.1.148
     dhcp-boot=tag:UEFI64,netboot.xyz.efi,192.168.1.148,192.168.1.148
     dhcp-boot=tag:tower,ipxe-tower.kpxe,192.168.1.148,192.168.1.148

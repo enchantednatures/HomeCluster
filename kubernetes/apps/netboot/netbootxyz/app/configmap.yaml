@@ -37,12 +37,14 @@ data:
   # HTTP) because the iPXE fetch from the factory timed out on the slow WAN.
   MAC-0cc47a644d26.ipxe: |
     #!ipxe
+    dhcp || shell
     echo Booting Talos v1.13.9 via local netboot cache (tower eno1)...
     kernel http://192.168.1.148/talos-tower/kernel-amd64 talos.platform=metal console=tty0 init_on_alloc=1 slab_nomerge pti=on consoleblank=0 nvme_core.io_timeout=4294967295 printk.devkmsg=on selinux=1 module.sig_enforce=1 proc_mem.force_override=never || shell
     initrd http://192.168.1.148/talos-tower/initramfs-amd64.xz || shell
     boot
   MAC-0cc47a644d27.ipxe: |
     #!ipxe
+    dhcp || shell
     echo Booting Talos v1.13.9 via local netboot cache (tower eno2)...
     kernel http://192.168.1.148/talos-tower/kernel-amd64 talos.platform=metal console=tty0 init_on_alloc=1 slab_nomerge pti=on consoleblank=0 nvme_core.io_timeout=4294967295 printk.devkmsg=on selinux=1 module.sig_enforce=1 proc_mem.force_override=never || shell
     initrd http://192.168.1.148/talos-tower/initramfs-amd64.xz || shell
