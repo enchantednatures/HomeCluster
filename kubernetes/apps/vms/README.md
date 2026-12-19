@@ -1,6 +1,19 @@
 # Virtual Machines
 
-This namespace is retained for future KubeVirt workloads. The `rusalka` Arch
-workstation was removed; its DataVolumes, PVCs, Tailscale service, cloud-init
-secret, and VFIO dock binder are gone. `gateway-1` no longer exposes the
-Samsung 970 or USB controllers as KubeVirt host devices.
+KubeVirt workloads in the `vms` namespace.
+
+## rusalka
+
+HA Arch Linux VM managed in `kubernetes/apps/vms/rusalka/`:
+
+- 8 vCPU, 16 GiB RAM, 240 GiB root disk
+- Disk on `ceph-nvme-block` using `ReadWriteMany` + `volumeMode: Block` so
+  KubeVirt can live-migrate it
+- Prefers `titan`; falls back to other schedulable nodes if needed
+- Joins the tailnet as `rusalka` via cloud-init (Tailscale runs inside the guest)
+- `runStrategy: Always` and `evictionStrategy: LiveMigrate`; KubeVirt creates a
+  PDB and live-migrates on node drain, and restarts on another node after
+  unplanned node failure
+
+The cloud-init secret is SOPS-encrypted and contains the guest SSH keys and
+the single-use Tailscale auth key used for first-boot enrollment.

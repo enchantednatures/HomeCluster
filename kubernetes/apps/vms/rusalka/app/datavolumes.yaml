@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://kubernetesjsonschema.dev/master-standalone-strict/_definitions.json
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: rusalka-root
+  namespace: vms
+  labels:
+    app.kubernetes.io/name: rusalka
+    app.kubernetes.io/instance: rusalka
+spec:
+  contentType: kubevirt
+  source:
+    http:
+      url: "https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg-20261215.640028.qcow2"
+  storage:
+    accessModes:
+      - ReadWriteMany
+    volumeMode: Block
+    resources:
+      requests:
+        storage: 240Gi
+    storageClassName: ceph-nvme-block
