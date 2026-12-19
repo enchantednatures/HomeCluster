@@ -106,6 +106,7 @@ spec:
                     - melusine
                     - noxx
                     - titan
+                    - tower
       tolerations:
         - effect: NoSchedule
           operator: Exists
@@ -126,6 +127,7 @@ spec:
                     - melusine
                     - noxx
                     - titan
+                    - tower
       tolerations:
         - effect: NoSchedule
           operator: Exists
@@ -152,6 +154,8 @@ spec:
                   values:
                     - melusine
                     - noxx
+                    - titan
+                    - tower
       tolerations:
         - effect: NoSchedule
           operator: Exists
@@ -171,6 +175,7 @@ spec:
                     - melusine
                     - noxx
                     - titan
+                    - tower
       tolerations:
         - effect: NoSchedule
           operator: Exists
