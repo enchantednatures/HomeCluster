@@ -103,7 +103,6 @@ spec:
                 - key: kubernetes.io/hostname
                   operator: In
                   values:
-                    - gateway-1
                     - melusine
                     - noxx
                     - titan
@@ -124,7 +123,6 @@ spec:
                 - key: kubernetes.io/hostname
                   operator: In
                   values:
-                    - gateway-1
                     - melusine
                     - noxx
                     - titan
