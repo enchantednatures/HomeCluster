@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: &app gravitino-schema-v2
+  name: &app gravitino-schema-v3
   namespace: lakehouse
 spec:
   backoffLimit: 6
@@ -53,6 +53,11 @@ spec:
                 fi
                 sleep 5
               done
+
+              if psql -v ON_ERROR_STOP=1 -tAc "SELECT to_regclass('gravitino.table_meta')" | grep -q .; then
+                echo "Gravitino schema already initialized; skipping"
+                exit 0
+              fi
 
               psql -v ON_ERROR_STOP=1 -c "CREATE SCHEMA IF NOT EXISTS gravitino;"
               psql -v ON_ERROR_STOP=1 -c "CREATE SCHEMA IF NOT EXISTS lakehouse;"
