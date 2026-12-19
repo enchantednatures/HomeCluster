@@ -15,11 +15,11 @@ spec:
     - name: istiod
   chart:
     spec:
-      chart: ztunnel
-      version: 1.30.9 # datasource=helm depName=ztunnel repository=https://istio-release.storage.googleapis.com/charts
+      # Vendored Istio 1.30.9 release chart; the GCS Helm repository is 403.
+      chart: ./kubernetes/infra/istio-system/charts/ztunnel
       sourceRef:
-        kind: HelmRepository
-        name: istio
+        kind: GitRepository
+        name: flux-system
         namespace: flux-system
   maxHistory: 2
   install:

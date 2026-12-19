@@ -17,11 +17,12 @@ spec:
   interval: 30m
   chart:
     spec:
-      chart: base
-      version: 1.30.9 # datasource=helm depName=base repository=https://istio-release.storage.googleapis.com/charts
+      # Vendored from the istio-1.30.9 release archive because
+      # istio-release.storage.googleapis.com returns 403 Forbidden.
+      chart: ./kubernetes/infra/istio-system/charts/base
       sourceRef:
-        kind: HelmRepository
-        name: istio
+        kind: GitRepository
+        name: flux-system
         namespace: flux-system
   maxHistory: 2
   install:
