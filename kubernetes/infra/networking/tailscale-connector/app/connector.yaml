@@ -11,7 +11,5 @@ spec:
     - tag:k8s
   subnetRouter:
     advertiseRoutes:
-      # LAN hosts reachable from the cluster nodes (192.168.1.0/24).
-      # Exit node traffic also egresses to this network via the nodes.
-      - 192.168.1.231/32
-      - 192.168.1.241/32
+      # Home LAN: covers IPMI (.231-.234), cluster node IPs, and Home Assistant devices.
+      - 192.168.1.0/24
