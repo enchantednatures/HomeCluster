@@ -6,30 +6,29 @@ metadata:
     namespace: tofu-system
 type: Opaque
 stringData:
-    TF_VAR_proxmox: ENC[AES256_GCM,data:etxq833ASR9Mf5hxC7RrYg1qOu7YagU0DFN+puaEBhX965OMJjJV1CdFBfPFPOIihpZykCt/VgAXWlY1M0wmYmnBIv/rPKjnDExNWJDEpy5Qy5EFKfhAMmw59AgWKIpFqiGIJLmnhF2YZ15FdNwb5jwcvdgKdHebgY7GBZg9dx+M98FlkIA1KcBYTO40hM9BVjUdUmRNF2QFrXTZdfQrOjcRP6g=,iv:8lWpUB0e0JREnxtR3kgeX27Y/mAF5T/3+oVzfgjiGxc=,tag:XlVrP/e/24A4YssEteBbpQ==,type:str]
-    TF_VAR_aws_access_key: ENC[AES256_GCM,data:5U8Vn4Q5LL6puIK0BwTAbtA38gqMe5lRGdykt3KEPo4=,iv:IkMgVOzfjeHZCjIFd7buWVWoVSQU7wuTuxy8B0p8A34=,tag:uyZZ1AmNk0T+rQemORSWJg==,type:str]
-    TF_VAR_aws_secret_key: ENC[AES256_GCM,data:tAwU54IE75KNVX4JSWvutP6OHHNUjlLkCi/q2AIrx/OEJtSjnSdQlM5T8Nggg3THEbToIeC2ZoCnZDk0NXpZ0Q==,iv:nV0d7gKlRt1IztlpGTN0sdJg3lmyApDeQdVp6iXp/tQ=,tag:4vHMXna8LhLW4pmDA85atA==,type:str]
-    TF_VAR_aws_state_bucket: ENC[AES256_GCM,data:L2mR6100DU15zxx83Cwm+jQ=,iv:B5VdEDCAiNbwm4usIG6b1m1dk7XfJx8sZ4ReVTosaI8=,tag:9ZX/jM0OYkB+AI6MyCgfTQ==,type:str]
-    TF_VAR_aws_state_key: ENC[AES256_GCM,data:3ZdoX+I=,iv:Slg/fzKedYoMR7qFbI+gN/LMlNY0011KMXNMXlfMmzY=,tag:HGDrPaRwhs+NHxse+u4CIw==,type:str]
-    TF_VAR_aws_region: ENC[AES256_GCM,data:xRQqrw==,iv:NMVFlkFXn9AE+QFvzWnX8yvsJBOxnJ5diBooF1pdwOg=,tag:iz3r8uq+MtdXqFijUa48rA==,type:str]
-    TF_VAR_aws_s3_endpoint: ENC[AES256_GCM,data:ZUx5zWPbPsoK5OJcnqjble21i9AuEkM4DPkJ5QCm4LB1zq6XFIwB4ot+/Ri8kvGT1KBuT6UtP4W2Eidi+JIJKJM=,iv:aWTqmakeUdoF7te8sWffeBrFQhFm6nGodiMbYJ4XChg=,tag:RYBxKDUlMPLPTKE7h8a8wA==,type:str]
-    TF_VAR_github_owner: ENC[AES256_GCM,data:9jPBLbrEhumECsCviDRH9A==,iv:WNkzMRYRQKnMbNhw3POG7WlgBy5azkUHL5l/51sg1hQ=,tag:JT3SosgHfBkC1nhlj0cRFQ==,type:str]
-    TF_VAR_github_repository: ENC[AES256_GCM,data:x1ktSyS0L5grkz4=,iv:Df+N5f89ah4GueQoJ6J7Zg3JLxZQrLwaliTm1209N/k=,tag:Bto0rrTMw5fnusLCU2NVNQ==,type:str]
-    TF_VAR_github_token: ENC[AES256_GCM,data:bwd564uF7MpAB+pJC3lSEPIcZfjW7dQoiGThL5Ro6+j9G31nYRPoU2xhPKAYspca9KLK2Fk7ig7svehOTKGiGI0aX/vsyhbiaVQrg6ToS4+sQKwiqhpGhrUyaQx1,iv:x3RMEf7/yr1q6Ofo1knl4MaGFAJq3IesDgqFwFf4CIo=,tag:zDFqucwe87XZhRXyGiEVFQ==,type:str]
-    TF_VAR_tailscale_tailnet: ENC[AES256_GCM,data:t/mlJQw=,iv:RKBahhcMuZ8WOhbOOrFqi1qClzyL7Iuq4gYK3DGeTkI=,tag:Yg96chW4owhvBchDhLksuA==,type:str]
-    TF_VAR_tailscale_auth_key: ENC[AES256_GCM,data:betToUw=,iv:tFfj6Zpn9nGjkcw59O3tP7Fs65/toLLShK6t1uNoZrA=,tag:QnGK/QPC2zdZAw214u0WKg==,type:str]
+    TF_VAR_aws_access_key: ENC[AES256_GCM,data:p4J+ck/JRjrm24w8jSnV3AjIpt2A+vOqbg0CyzDUYr4=,iv:v1bXQBAGsU1A/Y3Zd+6C+IJu8s45DRhCaRNdLlXD/BI=,tag:n2ik/WjiFD9+FjE9fNoU5A==,type:str]
+    TF_VAR_aws_secret_key: ENC[AES256_GCM,data:Nx476ukKBCC5O6E4m1uFAI42v5ta2f9urCyXAPmTl4cx8OFK9+2R+CBaysCx0q1ollUPNVghcbLuP4LuXPw7iw==,iv:TDyzO79B1sgskPNAOF1yvHx7sBKwwcVRyLQGiX0opN0=,tag:g/utHN+OKYMuhxV6r+5LiA==,type:str]
+    TF_VAR_aws_state_bucket: ENC[AES256_GCM,data:fHaTju+aqUOJpXfwYRuxuWk=,iv:0aRrI2gv7bzvgPAlko4SrAhMh9DKES205xYm1CHq714=,tag:n79zxtxVlDHKXnkSdv1Zpw==,type:str]
+    TF_VAR_aws_state_key: ENC[AES256_GCM,data:n6Kl9Ss=,iv:uJE5/vSRfukrvuY7iRF6KTNHznBGQdNF9/IM5KAopmk=,tag:eRdwSGhioAdN4V803Pq62A==,type:str]
+    TF_VAR_aws_region: ENC[AES256_GCM,data:MWythw==,iv:21NMC1ReWb68tJsOO29cLcmh9BXIMLb+g/LBVOiI2wc=,tag:jyjreoEE3e++qobnz9nZ7A==,type:str]
+    TF_VAR_aws_s3_endpoint: ENC[AES256_GCM,data:ohp5HYRgG/XQvGtk59qoCqI7fsaoIzi01UVCP8dRT79gjdcv1m1rSJrpoTgHe73oCH1D79Z0OqruNeLY9BrK8l0=,iv:q2Y+oAVGnSjpJ8OJznyZOQK2HCeViqo87+sXcHUbUec=,tag:UhQ5PEwWNgl/pI/NCTJwOg==,type:str]
+    TF_VAR_github_owner: ENC[AES256_GCM,data:0GjafL3GMn/xueLYIU3hCg==,iv:u/WaPSUVSVQxYAN1gGm0/yRCbU/1trTSzlOfqucmqBU=,tag:E7AyIVuDNclmOb5ZRG7JDg==,type:str]
+    TF_VAR_github_repository: ENC[AES256_GCM,data:wMC+JR5b7K6lZts=,iv:hn+/RwBFF631DJlDLPcG7dzjeEUJkoACeLJuEwhXYF8=,tag:FlDq07UgCoJhm67XqKrKdA==,type:str]
+    TF_VAR_github_token: ENC[AES256_GCM,data:rAIEiwV/9nrYJz+COoz8kKsb24eyHtd6aGxPdQKHw+VzQVlOcwFGEaXa0K0aNhsWF1WteTvrUa3zYV/eC2aqNTVIbm4akyXIsPn0MaBOD+4ntZxEHuStWrcAQxBq,iv:cooupBG7weio0g4TRSwIesYVnK47Tq0B8cvvjMKlg3M=,tag:O1HxGwZz6a2v3QDlqEK9+A==,type:str]
+    TF_VAR_tailscale_tailnet: ENC[AES256_GCM,data:J4CiarE=,iv:NKml8c4FU7oErxCyu02v6lpG+b2OhIzciUSf8Ov+9TQ=,tag:LOOp2ZNhSDM2CVm1lbiHBQ==,type:str]
+    TF_VAR_tailscale_auth_key: ENC[AES256_GCM,data:0pky8Gwiv7rYdsqID46vgi+Swrt+5t4bZEgMziydAfs8GxnDOUXSn1xw3w4C6IfhsvoYSQNPnjcL9m6Dej0=,iv:002/P3oCPsqD3svBxZLnSV4d7pSVaKOg9xa/moObNYY=,tag:N97UXefa5uorAAx6FYEJJQ==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBrZDRiRDByOXdrZkZaeHo3
-            dTZmRjdXNlg0VnRsWnFkV3JaSWdhUzdFaFNNCmkzMFhIOTltRVhNVk96UGd1N0pk
-            SDZSVGRrOER3MnVDMG95MGdyVmVsQ2MKLS0tIGZ2c3JqMHBCWTlZeU5rOGViS2hp
-            U0pIemZLYVNhdDM0dWRtNGpZSTlicUEKSZB1IQTe1hXIlc5MPysiLiZhN5+7Q0Uu
-            l4C+Y+Ct1Pdum2QWnZYj9kptemIuEK2E7EaSnW7d1uZJ+az0ngS70A==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBoTDlpTHVzYjl5OHVPOVZ0
+            UGtjaVk5MFVTNzJHaU0rK1NDVElMNFBtWHc4CmplRjdDY3BQQXRhRnk3cjYxUkh0
+            ZStHM25qVlN5NHlKclhRUUlXQy9seVkKLS0tIFN4Ynp2RXRJOXJmc3VDb3A1cTlv
+            OEw4L3o0YU9NL3ZYUXJLV1NHRUNFcXMKwRRaiNZxNWUcVJhJBkNCjbWqKa5t+vLg
+            +S8V2E4Yu1oo1NJ2wpgO+OzZOfqFQiZOK9uNFSV5frAxy5AhDmZQ/w==
             -----END AGE ENCRYPTED FILE-----
           recipient: age10vdnx33zyesr04jeeepdungzmzhj3572pz9ccev3zsj6dxhvz49slagxdv
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-15T01:54:42Z"
-    mac: ENC[AES256_GCM,data:uF065xE0Ar6Mlot2gzuPSIx150IMU+A/Bb9H7xUYnKzmnL6NumlbSaZcQ/f6Y2VcWCq2EXTR7BOnfsflImOmmXXgxCnJeZu2vGgZ9tyoWp/QtiOttbS250ZojxjPrdGZ6YL2DJIRs5K3d2J+5cXCU2wu4lR9PWYfkm5csIK+dwc=,iv:/CqshDp5GCLai3jJ6o4j37B0GTWhALEpDbODB4BOM5g=,tag:ZS3R1V3Ia3DBrByQlrJKjg==,type:str]
+    lastmodified: "2026-12-19T00:14:39Z"
+    mac: ENC[AES256_GCM,data:uZ3cxsXcQHvKzBjLYm19LpXkmw2PZMzkZ1RvXg/YXrTMKMiiZ0MfcJhMRTtXm0InFD6lEpogI1vGWv/hF5E6m/a9mQrn5lML3V1dVOIbWW4z9UD+47CZpYQ5SKlrq3beq14V5ZzEcSmRDRMaOZBoSo4UV8OvEUOcTKsNYw7hbSA=,iv:XkNVepZ1MwvOBPZ96KIvfe+82M5Ar+KOUmrNdUtYcbA=,tag:dSnRNeDef8nDHbr+sx3rMA==,type:str]
     version: 3.13.3

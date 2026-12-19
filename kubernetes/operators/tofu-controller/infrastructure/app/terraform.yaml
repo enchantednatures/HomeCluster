@@ -19,10 +19,7 @@ spec:
   targets:
     - module.talos
     - module.talos_images
-    - module.proxmox_vms
     - module.github_ssh_keys
-    - proxmox_virtual_environment_network_linux_bridge.vmbr8
-    - proxmox_virtual_environment_dns.pve_dns
   backendConfig:
     customConfiguration: |
       backend "s3" {
@@ -53,13 +50,6 @@ spec:
       envFrom:
         - secretRef:
             name: tofu-infrastructure-vars
-      hostAliases:
-        - ip: 192.168.1.240
-          hostnames:
-            - pve
-        - ip: 192.168.1.241
-          hostnames:
-            - tower
       resources:
         requests:
           cpu: 250m
