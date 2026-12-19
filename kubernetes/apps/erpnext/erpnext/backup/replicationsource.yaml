@@ -14,6 +14,9 @@ spec:
   restic:
     # The secret containing S3/restic credentials
     repository: erpnext-backup-secret
+    # One-shot: run `restic unlock` before the next sync to clear stale locks
+    # left by an interrupted prune (2026-12-19).
+    unlock: "2026-12-19"
     # Direct copy: mover co-locates on the PV node, crash-consistent, no PVC clone
     copyMethod: Direct
     # Retain policy - keep last 7 daily, 4 weekly, 12 monthly snapshots
