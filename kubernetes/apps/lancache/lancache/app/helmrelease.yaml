@@ -34,7 +34,6 @@ spec:
     defaultPodOptions:
       nodeSelector:
         kubernetes.io/arch: amd64
-        kubernetes.io/hostname: unraid-worker
 
     controllers:
       monolithic:
