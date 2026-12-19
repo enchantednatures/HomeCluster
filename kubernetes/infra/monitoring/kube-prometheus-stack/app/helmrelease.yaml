@@ -351,7 +351,9 @@ spec:
             cpu: 200m
             memory: 3Gi
           limits:
-            memory: 8Gi
+            # Raised from 8Gi: replaying the WAL after node churn OOMKilled the
+            # prometheus container before it could become ready.
+            memory: 16Gi
         podAntiAffinity: hard
         storageSpec:
           volumeClaimTemplate:
