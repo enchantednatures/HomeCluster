@@ -11,7 +11,12 @@ spec:
     allowUnsupported: false
   dataDirHostPath: /var/lib/rook
   skipUpgradeChecks: false
-  continueUpgradeAfterChecksEvenIfNotHealthy: false
+  # The single-copy ceph-blockpool-nvme pool is intentionally size 1, so
+  # `ceph osd ok-to-stop` can never approve stopping one of titan's NVMe OSDs
+  # (its PGs would go inactive). Without this Rook retries the OSD update
+  # forever and CephCluster stays Progressing. Allow the rolling OSD update to
+  # proceed; an NVMe OSD restart briefly interrupts the non-redundant pool.
+  continueUpgradeAfterChecksEvenIfNotHealthy: true
   waitTimeoutForHealthyOSDInMinutes: 15
   mon:
     count: 3  # Optimal for 3-node cluster (quorum)
