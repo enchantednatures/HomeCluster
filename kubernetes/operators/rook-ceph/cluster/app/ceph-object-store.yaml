@@ -71,6 +71,10 @@ spec:
                   operator: In
                   values:
                     - amd64
+                - key: kubernetes.io/hostname
+                  operator: NotIn
+                  values:
+                    - gateway-1
       # Pod anti-affinity for HA
       podAntiAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:
