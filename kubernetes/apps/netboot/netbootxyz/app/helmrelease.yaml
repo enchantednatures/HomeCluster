@@ -61,6 +61,8 @@ spec:
                 wget -q -O /config/menus/netboot.xyz.efi https://boot.netboot.xyz/ipxe/netboot.xyz.efi
                 cp -f /mac-scripts/*.ipxe /config/menus/
                 chown 1000:1000 /config/menus/*.ipxe
+                cp -f /mac-scripts/talos-tower.ipxe /assets/talos-tower.ipxe
+                chown 1000:1000 /assets/talos-tower.ipxe
             resources:
               requests:
                 cpu: 10m

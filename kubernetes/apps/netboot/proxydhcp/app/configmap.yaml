@@ -37,7 +37,7 @@ data:
     dhcp-boot=tag:UEFI,netboot.xyz.efi,192.168.1.148,192.168.1.148
     dhcp-boot=tag:UEFI64,netboot.xyz.efi,192.168.1.148,192.168.1.148
     dhcp-boot=tag:tower,tag:!ipxe,ipxe-tower.kpxe,192.168.1.148,192.168.1.148
-    dhcp-boot=tag:tower,tag:ipxe,talos-tower.ipxe,192.168.1.148,192.168.1.148
+    dhcp-boot=tag:tower,tag:ipxe,http://192.168.1.148/talos-tower.ipxe
     pxe-service=0,"netboot.xyz BIOS",netboot.xyz.kpxe,192.168.1.148
     pxe-service=7,"netboot.xyz UEFI x64",netboot.xyz.efi,192.168.1.148
     pxe-service=9,"netboot.xyz UEFI BC",netboot.xyz.efi,192.168.1.148
