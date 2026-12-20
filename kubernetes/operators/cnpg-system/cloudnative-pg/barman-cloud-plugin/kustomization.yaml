@@ -12,7 +12,10 @@ patches:
         name: barman-cloud
         namespace: cnpg-system
       spec:
-        replicas: 2
+        # Keep a single replica: two replicas each run hook reconciliation and
+        # cause occasional CNPG plugin-discovery gRPC timeouts through the
+        # shared Service.
+        replicas: 1
         template:
           spec:
             containers:
