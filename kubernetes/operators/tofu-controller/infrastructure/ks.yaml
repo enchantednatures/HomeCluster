@@ -25,7 +25,6 @@ spec:
       name: sops-age
   postBuild:
     substitute:
-      TOFU_APPROVE_PLAN: ""
       quote: '"'
     substituteFrom:
       - kind: ConfigMap

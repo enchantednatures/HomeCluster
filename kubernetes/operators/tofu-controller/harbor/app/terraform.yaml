@@ -9,6 +9,7 @@ spec:
   interval: 6h
   retryInterval: 5m
   approvePlan: auto
+  storeReadablePlan: human
   workspace: default
   destroyResourcesOnDeletion: false
   path: ./kubernetes/core/harbor/terraform
