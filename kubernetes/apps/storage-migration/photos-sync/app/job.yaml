@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: photos-archive-sync-v3
+  name: photos-archive-sync-v4
   namespace: storage-migration
   labels:
     app.kubernetes.io/name: storage-migration
