@@ -15,7 +15,7 @@ spec:
   policyTypes:
     - Egress
   egress:
-    # Ceph RGW object store (rook-ceph namespace, HTTP port 80)
+    # Ceph RGW object store (rook-ceph namespace; Service port 80 -> RGW pod 8080)
     - to:
         - namespaceSelector:
             matchLabels:
@@ -23,6 +23,8 @@ spec:
       ports:
         - protocol: TCP
           port: 80
+        - protocol: TCP
+          port: 8080
     # istiod xDS + workload certificates (namespace uses istio sidecar injection)
     - to:
         - namespaceSelector:
