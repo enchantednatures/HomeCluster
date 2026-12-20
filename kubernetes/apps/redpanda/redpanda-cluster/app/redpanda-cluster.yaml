@@ -65,7 +65,7 @@ spec:
       cluster:
         auto_create_topics_enabled: true
         core_balancing_continuous: false
-        partition_auto_balancing_continuous: false
+        partition_autobalancing_mode: off
 
     monitoring:
       enabled: false
