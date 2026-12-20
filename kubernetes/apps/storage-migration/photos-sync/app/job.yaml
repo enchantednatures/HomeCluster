@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: photos-archive-sync-v1
+  name: photos-archive-sync-v2
   namespace: storage-migration
   labels:
     app.kubernetes.io/name: storage-migration
@@ -98,13 +98,13 @@ spec:
             - name: ACCESS_KEY
               valueFrom:
                 secretKeyRef:
-                  name: rook-ceph-object-user-ceph-objectstore-archive-photos
-                  key: AccessKey
+                  name: photos-archive-rgw
+                  key: access-key-id
             - name: SECRET_KEY
               valueFrom:
                 secretKeyRef:
-                  name: rook-ceph-object-user-ceph-objectstore-archive-photos
-                  key: SecretKey
+                  name: photos-archive-rgw
+                  key: secret-access-key
           securityContext:
             privileged: true
             runAsUser: 0
