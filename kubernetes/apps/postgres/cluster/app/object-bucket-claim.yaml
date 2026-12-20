@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/objectbucket.io/v1alpha1/objectbucketclaim.json
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: pg-rustfs-backup-secret
+  namespace: postgres
+  labels:
+    app.kubernetes.io/name: cloudnative-pg
+spec:
+  # Name is legacy; the secret name matches the Kyverno replication policy
+  # and ObjectStore references. The bucket itself is on Ceph RGW, not RustFS.
+  bucketName: cloudnative-pg
+  storageClassName: ceph-bucket-retain

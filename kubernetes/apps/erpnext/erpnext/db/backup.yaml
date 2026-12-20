@@ -24,12 +24,12 @@ spec:
     s3:
       bucket: cloudnative-pg
       prefix: erpnext
-      # RustFS (plain HTTP, same target as the VolSync and CNPG backups)
-      endpoint: rustfs-service.networking.svc.cluster.local:9000
+      # Ceph RGW (plain HTTP, same target as the CNPG backups)
+      endpoint: rook-ceph-rgw-ceph-objectstore.rook-ceph.svc.cluster.local:80
       region: us-east-1
       accessKeyIdSecretKeyRef:
         name: pg-rustfs-backup-secret
-        key: aws-access-key-id
+        key: AWS_ACCESS_KEY_ID
       secretAccessKeySecretKeyRef:
         name: pg-rustfs-backup-secret
-        key: aws-secret-access-key
+        key: AWS_SECRET_ACCESS_KEY

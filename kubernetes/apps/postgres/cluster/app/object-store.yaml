@@ -13,11 +13,11 @@ spec:
       compression: bzip2
       maxParallel: 8
     destinationPath: s3://cloudnative-pg/
-    endpointURL: http://rustfs-service.networking.svc.cluster.local:9000
+    endpointURL: http://rook-ceph-rgw-ceph-objectstore.rook-ceph.svc.cluster.local:80
     s3Credentials:
       accessKeyId:
         name: pg-rustfs-backup-secret
-        key: aws-access-key-id
+        key: AWS_ACCESS_KEY_ID
       secretAccessKey:
         name: pg-rustfs-backup-secret
-        key: aws-secret-access-key
+        key: AWS_SECRET_ACCESS_KEY

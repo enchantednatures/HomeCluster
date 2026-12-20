@@ -60,10 +60,10 @@ Two independent schedules protect the two data locations. They are staggered so 
 
 | Target | Mechanism | Schedule (UTC) | Destination |
 |---|---|---|---|
-| MariaDB rows | mariadb-operator `Backup` CR `erpnext-db-backup` | `15 1 * * *` | `s3://cloudnative-pg/erpnext/` on RustFS, secret `pg-rustfs-backup-secret` |
-| Site files (`erpnext-sites`) | VolSync `ReplicationSource` `erpnext-backup` | `40 2 * * *` | `s3:http://rustfs-service.networking.svc.cluster.local:9000/volsync-backups/erpnext-sites`, secret `erpnext-backup-secret` |
+| MariaDB rows | mariadb-operator `Backup` CR `erpnext-db-backup` | `15 1 * * *` | `s3://cloudnative-pg/erpnext/` on Ceph RGW, secret `pg-rustfs-backup-secret` |
+| Site files (`erpnext-sites`) | VolSync `ReplicationSource` `erpnext-backup` | `40 2 * * *` | restic repository, secret `erpnext-backup-secret` |
 
-The MariaDB `Backup` CR is a logical dump. It keeps `maxRetention: 720h` (30 days), writes objects under the `erpnext` prefix of the shared `cloudnative-pg` bucket, and authenticates with the Kyverno-replicated `pg-rustfs-backup-secret` (`aws-access-key-id` / `aws-secret-access-key`).
+The MariaDB `Backup` CR is a logical dump. It keeps `maxRetention: 720h` (30 days), writes objects under the `erpnext` prefix of the shared `cloudnative-pg` bucket, and authenticates with the Kyverno-replicated `pg-rustfs-backup-secret` (`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`). The bucket is provisioned on the Rook Ceph RGW `ceph-objectstore` by the ObjectBucketClaim in `apps/postgres/cluster/app`.
 
 The VolSync `ReplicationSource` backs up `erpnext-sites` with `copyMethod: Direct` (crash-consistent, reads the live volume, no snapshot clone). Retention is 7 daily / 4 weekly / 12 monthly, `pruneIntervalDays: 7`. The mover scratch and cache volumes both use `ceph-block` (10Gi cache). A paused `ReplicationDestination` `erpnext-restore` is committed alongside it for the restore drill.
 
@@ -89,7 +89,7 @@ To confirm the RustFS object the logical dump produced, run an AWS CLI pod with 
 ```sh
 kubectl -n erpnext run erpnext-backup-objcheck --rm -i --restart=Never \
   --image=amazon/aws-cli:2.32.7 \
-  --overrides='{"spec":{"containers":[{"name":"erpnext-backup-objcheck","image":"amazon/aws-cli:2.32.7","args":["--endpoint-url","http://rustfs-service.networking.svc.cluster.local:9000","s3","ls","--recursive","s3://cloudnative-pg/erpnext/"],"env":[{"name":"AWS_ACCESS_KEY_ID","valueFrom":{"secretKeyRef":{"name":"pg-rustfs-backup-secret","key":"aws-access-key-id"}}},{"name":"AWS_SECRET_ACCESS_KEY","valueFrom":{"secretKeyRef":{"name":"pg-rustfs-backup-secret","key":"aws-secret-access-key"}}}],"resources":{"requests":{"cpu":"100m","memory":"128Mi"},"limits":{"cpu":"500m","memory":"256Mi"}}}]}}'
+  --overrides='{"spec":{"containers":[{"name":"erpnext-backup-objcheck","image":"amazon/aws-cli:2.32.7","args":["--endpoint-url","http://rook-ceph-rgw-ceph-objectstore.rook-ceph.svc.cluster.local:80","s3","ls","--recursive","s3://cloudnative-pg/erpnext/"],"env":[{"name":"AWS_ACCESS_KEY_ID","valueFrom":{"secretKeyRef":{"name":"pg-rustfs-backup-secret","key":"AWS_ACCESS_KEY_ID"}}},{"name":"AWS_SECRET_ACCESS_KEY","valueFrom":{"secretKeyRef":{"name":"pg-rustfs-backup-secret","key":"AWS_SECRET_ACCESS_KEY"}}}],"resources":{"requests":{"cpu":"100m","memory":"128Mi"},"limits":{"cpu":"500m","memory":"256Mi"}}}]}}'
 ```
 
 To list the restic snapshots for the files repository, run a restic pod with the backup secret (this is the repository VolSync writes to). Verified 2026-10-14, it prints the two snapshots and exits 0:
