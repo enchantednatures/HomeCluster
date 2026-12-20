@@ -329,6 +329,18 @@ spec:
           storeType: bluestore
           metadataDevice: ""
           deviceClass: nvme
+      # tower: former Unraid array HDDs form the replica-1 hdd-economy media
+      # tier. Only devices whose data has been copied and verified are listed
+      # here; adding one lets Rook wipe and claim it. The 1TB WDC cache SSD is
+      # held back until its configs are preserved, then joins the ssd class.
+      - name: "tower"
+        devices:
+          # disk5: empty 4TB WD40EZAZ, converted first to seed the economy tier
+          - name: "/dev/disk/by-id/wwn-0x50014ee2bf060941"
+        config:
+          storeType: bluestore
+          metadataDevice: ""
+          deviceClass: hdd-economy
 
   security:
     cephx:
