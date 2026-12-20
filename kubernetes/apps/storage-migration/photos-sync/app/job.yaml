@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: photos-archive-sync-v2
+  name: photos-archive-sync-v3
   namespace: storage-migration
   labels:
     app.kubernetes.io/name: storage-migration
@@ -36,13 +36,12 @@ spec:
           args:
             - |
               set -e
-              mkdir -p /mnt/disk1 /mnt/disk2 /mnt/disk3 /mnt/disk4 /mnt/disk5 /mnt/disk6
+              mkdir -p /mnt/disk1 /mnt/disk2 /mnt/disk3 /mnt/disk4 /mnt/disk6
 
               mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x5000c500dc46c41d-part1 /mnt/disk1
               mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x5000c500dc432185-part1 /mnt/disk2
               mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x5000c500b129495e-part1 /mnt/disk3
               mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x50014ee214d3bf64-part1 /mnt/disk4
-              mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x50014ee2bf060941-part1 /mnt/disk5
               mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x50014ee004008e21-part1 /mnt/disk6
 
               echo "mounted array disks:"
@@ -63,7 +62,7 @@ spec:
 
               rclone --config /tmp/rclone.conf lsd archive:
 
-              for disk in 1 2 3 4 5 6; do
+              for disk in 1 2 3 4 6; do
                 src="/mnt/disk$disk/lightroom"
                 if [ ! -d "$src" ]; then
                   echo "skip disk$disk: no lightroom directory"
@@ -85,7 +84,7 @@ spec:
                 echo "DONE disk$disk $(date -u +%FT%TZ)"
               done
 
-              special=$(find /mnt/disk1/lightroom /mnt/disk2/lightroom /mnt/disk3/lightroom /mnt/disk4/lightroom /mnt/disk5/lightroom /mnt/disk6/lightroom -path "*/duplicate-photos/newer/20130704-HDC_2478.JPG" -type f 2>/dev/null | head -n 1)
+              special=$(find /mnt/disk1/lightroom /mnt/disk2/lightroom /mnt/disk3/lightroom /mnt/disk4/lightroom /mnt/disk6/lightroom -path "*/duplicate-photos/newer/20130704-HDC_2478.JPG" -type f 2>/dev/null | head -n 1)
               if [ -n "$special" ]; then
                 echo "copying unique duplicate-photos file from $special"
                 rclone --config /tmp/rclone.conf copyto "$special" archive:photos/_unique/duplicate-photos/newer/20130704-HDC_2478.JPG
