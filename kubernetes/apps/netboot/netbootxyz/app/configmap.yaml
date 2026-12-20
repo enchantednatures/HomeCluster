@@ -49,6 +49,16 @@ data:
     kernel http://192.168.1.148/talos-tower/kernel-amd64 talos.platform=metal console=tty0 init_on_alloc=1 slab_nomerge pti=on consoleblank=0 nvme_core.io_timeout=4294967295 printk.devkmsg=on selinux=1 module.sig_enforce=1 proc_mem.force_override=never || shell
     initrd http://192.168.1.148/talos-tower/initramfs-amd64.xz || shell
     boot
+  # Second-stage iPXE script for tower after booting the custom iPXE binary.
+  # proxydhcp serves this to iPXE DHCP requests so tower boots directly into
+  # Talos maintenance without a menu (both bonded NICs use the same script).
+  talos-tower.ipxe: |
+    #!ipxe
+    dhcp || shell
+    echo Booting Talos v1.13.9 via local netboot cache (tower)...
+    kernel http://192.168.1.148/talos-tower/kernel-amd64 talos.platform=metal console=tty0 init_on_alloc=1 slab_nomerge pti=on consoleblank=0 nvme_core.io_timeout=4294967295 printk.devkmsg=on selinux=1 module.sig_enforce=1 proc_mem.force_override=never || shell
+    initrd http://192.168.1.148/talos-tower/initramfs-amd64.xz || shell
+    boot
   # gateway-1 (e8:9c:25:2a:40:5e)
   MAC-e89c252a405e.ipxe: |
     #!ipxe
