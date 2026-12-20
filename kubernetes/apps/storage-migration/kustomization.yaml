@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./namespace.yaml
   - ./photos-sync/ks.yaml
+  - ./media-sync/ks.yaml
