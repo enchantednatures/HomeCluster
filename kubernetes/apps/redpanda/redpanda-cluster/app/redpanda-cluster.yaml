@@ -15,7 +15,7 @@ spec:
       # the persisted continuous balancing features are enabled. Once those
       # features are disabled below on a healthy broker, upgrade can be retried.
       # datasource=docker depName=docker.redpanda.com/redpandadata/redpanda
-      tag: v26.2.6
+      tag: v26.3.2
 
     auth:
       sasl:
