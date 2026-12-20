@@ -11,8 +11,11 @@ spec:
   clusterSpec:
     image:
       repository: docker.redpanda.com/redpandadata/redpanda
+      # reverted from v26.3.2: it requires a Redpanda Enterprise license while
+      # continuous balancing is enabled on this single-broker cluster.
+      # Disable those features below before trying another upgrade.
       # datasource=docker depName=docker.redpanda.com/redpandadata/redpanda
-      tag: v26.3.2
+      tag: v26.3.1
 
     auth:
       sasl:
@@ -61,6 +64,8 @@ spec:
     config:
       cluster:
         auto_create_topics_enabled: true
+        core_balancing_continuous: false
+        partition_auto_balancing_continuous: false
 
     monitoring:
       enabled: false
