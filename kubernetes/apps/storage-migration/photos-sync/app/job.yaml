@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/v1/job.json
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: photos-archive-sync-v1
+  namespace: storage-migration
+  labels:
+    app.kubernetes.io/name: storage-migration
+    app.kubernetes.io/component: photos-archive-sync
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 2592000
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: storage-migration
+        app.kubernetes.io/component: photos-archive-sync
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: tower
+      tolerations:
+        - effect: NoSchedule
+          operator: Exists
+        - effect: NoExecute
+          operator: Exists
+      containers:
+        - name: sync
+          # datasource=docker depName=rclone/rclone
+          image: rclone/rclone:1.76.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              set -e
+              mkdir -p /mnt/disk1 /mnt/disk2 /mnt/disk3 /mnt/disk4 /mnt/disk5 /mnt/disk6
+
+              mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x5000c500dc46c41d-part1 /mnt/disk1
+              mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x5000c500dc432185-part1 /mnt/disk2
+              mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x5000c500b129495e-part1 /mnt/disk3
+              mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x50014ee214d3bf64-part1 /mnt/disk4
+              mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x50014ee2bf060941-part1 /mnt/disk5
+              mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x50014ee004008e21-part1 /mnt/disk6
+
+              echo "mounted array disks:"
+              grep /mnt/disk /proc/mounts
+
+              cat > /tmp/rclone.conf <<EOF
+              [archive]
+              type = s3
+              provider = Ceph
+              endpoint = http://rook-ceph-rgw-ceph-objectstore-archive.rook-ceph.svc.cluster.local
+              region = default
+              acl = private
+              force_path_style = true
+              access_key_id = $ACCESS_KEY
+              secret_access_key = $SECRET_KEY
+              EOF
+              chmod 600 /tmp/rclone.conf
+
+              rclone --config /tmp/rclone.conf lsd archive:
+
+              for disk in 1 2 3 4 5 6; do
+                src="/mnt/disk$disk/lightroom"
+                if [ ! -d "$src" ]; then
+                  echo "skip disk$disk: no lightroom directory"
+                  continue
+                fi
+                echo "START disk$disk $(date -u +%FT%TZ)"
+                rclone --config /tmp/rclone.conf copy "$src" archive:photos \
+                  --exclude "duplicate-photos/**" \
+                  --transfers 4 \
+                  --checkers 4 \
+                  --s3-upload-concurrency 2 \
+                  --s3-chunk-size 64M \
+                  --s3-upload-cutoff 4G \
+                  --retries 10 \
+                  --low-level-retries 20 \
+                  --stats 1m \
+                  --stats-one-line \
+                  --log-level INFO
+                echo "DONE disk$disk $(date -u +%FT%TZ)"
+              done
+
+              special=$(find /mnt/disk1/lightroom /mnt/disk2/lightroom /mnt/disk3/lightroom /mnt/disk4/lightroom /mnt/disk5/lightroom /mnt/disk6/lightroom -path "*/duplicate-photos/newer/20130704-HDC_2478.JPG" -type f 2>/dev/null | head -n 1)
+              if [ -n "$special" ]; then
+                echo "copying unique duplicate-photos file from $special"
+                rclone --config /tmp/rclone.conf copyto "$special" archive:photos/_unique/duplicate-photos/newer/20130704-HDC_2478.JPG
+              else
+                echo "unique duplicate-photos file not present on source disks"
+              fi
+
+              echo "photos archive sync pass complete $(date -u +%FT%TZ)"
+          env:
+            - name: ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rook-ceph-object-user-ceph-objectstore-archive-photos
+                  key: AccessKey
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rook-ceph-object-user-ceph-objectstore-archive-photos
+                  key: SecretKey
+          securityContext:
+            privileged: true
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          volumeMounts:
+            - name: dev
+              mountPath: /dev
+            - name: mnt
+              mountPath: /mnt
+      volumes:
+        - name: dev
+          hostPath:
+            path: /dev
+            type: Directory
+        - name: mnt
+          emptyDir: {}
