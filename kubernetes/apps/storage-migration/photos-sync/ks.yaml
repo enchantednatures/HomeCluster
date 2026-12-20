@@ -12,8 +12,6 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  dependsOn:
-    - name: rook-ceph-cluster
   path: ./kubernetes/apps/storage-migration/photos-sync/app
   prune: true
   sourceRef:
