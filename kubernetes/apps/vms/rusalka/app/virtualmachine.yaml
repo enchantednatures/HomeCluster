@@ -11,7 +11,11 @@ metadata:
     kubevirt.io/domain: rusalka
     kubevirt.io/vm: rusalka
 spec:
-  runStrategy: Always
+  # The VM root disk lives on ceph-blockpool-nvme, which is single-host on
+  # titan. While titan is offline the volume cannot attach and the failed
+  # attach retry loop causes RBD CSI controller restarts. Revert to Always
+  # after titan is repowered and the nvme pool is healthy.
+  runStrategy: Halted
   template:
     metadata:
       labels:
