@@ -91,6 +91,8 @@ spec:
   annotations: {}
   labels: {}
   placement:
+    # tower is intentionally excluded until its Talos control-plane node is
+    # Ready; including it makes Rook's detect-version jobs land there and hang.
     all:
       nodeAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:
@@ -106,7 +108,6 @@ spec:
                     - melusine
                     - noxx
                     - titan
-                    - tower
       tolerations:
         - effect: NoSchedule
           operator: Exists
@@ -127,7 +128,6 @@ spec:
                     - melusine
                     - noxx
                     - titan
-                    - tower
       tolerations:
         - effect: NoSchedule
           operator: Exists
@@ -155,7 +155,6 @@ spec:
                     - melusine
                     - noxx
                     - titan
-                    - tower
       tolerations:
         - effect: NoSchedule
           operator: Exists
@@ -175,7 +174,6 @@ spec:
                     - melusine
                     - noxx
                     - titan
-                    - tower
       tolerations:
         - effect: NoSchedule
           operator: Exists
