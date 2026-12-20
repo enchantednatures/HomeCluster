@@ -17,6 +17,8 @@ data:
     dhcp-host=0c:c4:7a:64:67:3e
     # pve host (titan), enp6s0
     dhcp-host=70:85:c2:cb:99:fd
+    # pve host (titan), eno2 (BIOS PXE boot NIC)
+    dhcp-host=70:85:c2:cb:99:fb
     # gateway-1
     dhcp-host=e8:9c:25:2a:40:5e
     # melusine
