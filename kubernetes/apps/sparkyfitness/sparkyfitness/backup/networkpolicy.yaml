@@ -15,21 +15,14 @@ spec:
   policyTypes:
     - Egress
   egress:
-    # RustFS via in-cluster selectorless ClusterIP Service (networking ns)
+    # Ceph RGW object store (rook-ceph namespace, HTTP port 80)
     - to:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: networking
+              kubernetes.io/metadata.name: rook-ceph
       ports:
         - protocol: TCP
-          port: 9000
-    # RustFS direct backend path (ambient/ztunnel may bypass the ClusterIP)
-    - to:
-        - ipBlock:
-            cidr: 192.168.1.241/32
-      ports:
-        - protocol: TCP
-          port: 9000
+          port: 80
     # istiod xDS + workload certificates (namespace uses istio sidecar injection)
     - to:
         - namespaceSelector:
