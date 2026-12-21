@@ -337,6 +337,9 @@ spec:
         devices:
           # disk5: empty 4TB WD40EZAZ, converted first to seed the economy tier
           - name: "/dev/disk/by-id/wwn-0x50014ee2bf060941"
+          # disk6: 4TB HDD, media/photos verified 2026-12-21 (skipped 4 bad media
+          # files + _DSC5027.ARW; old s4 backups intentionally discarded)
+          - name: "/dev/disk/by-id/wwn-0x50014ee004008e21"
         config:
           storeType: bluestore
           metadataDevice: ""
