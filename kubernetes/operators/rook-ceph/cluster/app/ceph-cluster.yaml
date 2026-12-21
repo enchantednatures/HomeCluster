@@ -342,6 +342,8 @@ spec:
           # disk6: 4TB HDD, media/photos verified 2026-12-21 (skipped 4 bad media
           # files + _DSC5027.ARW; old s4 backups intentionally discarded)
           - name: "/dev/disk/by-id/wwn-0x50014ee004008e21"
+            config:
+              deviceClass: hdd-economy
         config:
           storeType: bluestore
           metadataDevice: ""
