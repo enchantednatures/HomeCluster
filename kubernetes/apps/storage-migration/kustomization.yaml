@@ -6,3 +6,4 @@ resources:
   - ./namespace.yaml
   - ./photos-sync/ks.yaml
   - ./media-sync/ks.yaml
+  - ./cnpg-backups/ks.yaml

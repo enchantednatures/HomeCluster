@@ -1,0 +1,307 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/postgresql.cnpg.io/backup_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-atuin-db-20261221t0216
+  namespace: atuin
+  labels:
+    cnpg.io/cluster: atuin-db
+spec:
+  cluster:
+    name: atuin-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-authentik-db-20261221t0216
+  namespace: authentik
+  labels:
+    cnpg.io/cluster: authentik-db
+spec:
+  cluster:
+    name: authentik-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-tandoor-db-20261221t0216
+  namespace: default
+  labels:
+    cnpg.io/cluster: tandoor-db
+spec:
+  cluster:
+    name: tandoor-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-harbor-db-20261221t0216
+  namespace: harbor
+  labels:
+    cnpg.io/cluster: harbor-db
+spec:
+  cluster:
+    name: harbor-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-home-assistant-db-20261221t0216
+  namespace: home-automation
+  labels:
+    cnpg.io/cluster: home-assistant-db
+spec:
+  cluster:
+    name: home-assistant-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-immich-db-20261221t0216
+  namespace: immich
+  labels:
+    cnpg.io/cluster: immich-db
+spec:
+  cluster:
+    name: immich-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-kellnr-db-20261221t0216
+  namespace: kellnr
+  labels:
+    cnpg.io/cluster: kellnr-db
+spec:
+  cluster:
+    name: kellnr-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-gravitino-db-20261221t0216
+  namespace: lakehouse
+  labels:
+    cnpg.io/cluster: gravitino-db
+spec:
+  cluster:
+    name: gravitino-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-marrakesh-postgres-20261221t0216
+  namespace: marrakesh
+  labels:
+    cnpg.io/cluster: marrakesh-postgres
+spec:
+  cluster:
+    name: marrakesh-postgres
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: marrakesh-postgres-backup-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-bazarr-db-20261221t0216
+  namespace: media
+  labels:
+    cnpg.io/cluster: bazarr-db
+spec:
+  cluster:
+    name: bazarr-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-lidarr-db-20261221t0216
+  namespace: media
+  labels:
+    cnpg.io/cluster: lidarr-db
+spec:
+  cluster:
+    name: lidarr-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-prowlarr-db-20261221t0216
+  namespace: media
+  labels:
+    cnpg.io/cluster: prowlarr-db
+spec:
+  cluster:
+    name: prowlarr-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-radarr-db-20261221t0216
+  namespace: media
+  labels:
+    cnpg.io/cluster: radarr-db
+spec:
+  cluster:
+    name: radarr-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-readarr-db-20261221t0216
+  namespace: media
+  labels:
+    cnpg.io/cluster: readarr-db
+spec:
+  cluster:
+    name: readarr-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-sonarr-db-20261221t0216
+  namespace: media
+  labels:
+    cnpg.io/cluster: sonarr-db
+spec:
+  cluster:
+    name: sonarr-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-openfga-db-20261221t0216
+  namespace: openfga
+  labels:
+    cnpg.io/cluster: openfga-db
+spec:
+  cluster:
+    name: openfga-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-photo-archive-postgres-20261221t0216
+  namespace: photos
+  labels:
+    cnpg.io/cluster: photo-archive-postgres
+spec:
+  cluster:
+    name: photo-archive-postgres
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: photo-archive-postgres-backup-store
+  target: primary
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: manual-ceph-backup-sparkyfitness-db-20261221t0216
+  namespace: sparkyfitness
+  labels:
+    cnpg.io/cluster: sparkyfitness-db
+spec:
+  cluster:
+    name: sparkyfitness-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+    parameters:
+      barmanObjectName: rustfs-store
+  target: primary
