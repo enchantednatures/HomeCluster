@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./secret.sops.yaml
   - ./job.yaml
+  - ./disk3-job.yaml
