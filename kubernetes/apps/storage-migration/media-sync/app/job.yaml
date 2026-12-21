@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: media-archive-sync-disk6-v1
+  name: media-archive-sync-disk6-v2
   namespace: storage-migration
   labels:
     app.kubernetes.io/name: storage-migration
@@ -58,8 +58,17 @@ spec:
 
               rclone --config /tmp/rclone.conf lsd economy:
 
+              # Source files unreadable on disk6 (EIO); approved to skip 2026-12-21.
+              cat > /tmp/media-excludes.txt <<'EOF'
+              TV/Bluey (2018)/Season 3/Bluey (2018) - S03E40 - Relax.mkv
+              movies/Beverly Hills Chihuahua (2008)/Beverly Hills Chihuahua (2008).mp4
+              movies/Everything Everywhere All at Once (2022)/Everything Everywhere All at Once (2022).iso
+              movies/Genius (1999)/Genius (1999).mp4
+              EOF
+
               echo "START disk6 media $(date -u +%FT%TZ)"
               rclone --config /tmp/rclone.conf copy /mnt/disk6/media economy:media \
+                --exclude-from /tmp/media-excludes.txt \
                 --transfers 4 \
                 --checkers 4 \
                 --s3-upload-concurrency 2 \
@@ -71,6 +80,32 @@ spec:
                 --stats-one-line \
                 --log-level INFO
               echo "DONE disk6 media $(date -u +%FT%TZ)"
+
+              echo "VERIFY disk6 media $(date -u +%FT%TZ)"
+              verify_rc=0
+              rclone --config /tmp/rclone.conf check /mnt/disk6/media economy:media \
+                --exclude-from /tmp/media-excludes.txt \
+                --one-way \
+                --missing-on-dst /tmp/media-missing.txt \
+                --differ /tmp/media-differ.txt \
+                --error /tmp/media-error.txt \
+                --checkers 4 \
+                --retries 3 \
+                --low-level-retries 10 \
+                --stats 1m \
+                --stats-one-line \
+                --log-level INFO || verify_rc=$?
+              if [ "$verify_rc" -ne 0 ]; then
+                echo "VERIFY FAILED disk6 media rc=$verify_rc $(date -u +%FT%TZ)"
+                for f in /tmp/media-missing.txt /tmp/media-differ.txt /tmp/media-error.txt; do
+                  if [ -s "$f" ]; then
+                    echo "--- $f ---"
+                    head -50 "$f"
+                  fi
+                done
+                exit "$verify_rc"
+              fi
+              echo "VERIFY OK disk6 media $(date -u +%FT%TZ)"
           env:
             - name: ACCESS_KEY
               valueFrom:
