@@ -5,6 +5,8 @@ kind: CephCluster
 metadata:
   name: rook-ceph
   namespace: rook-ceph
+  annotations:
+    storage-migration/disk6-wiped: "2026-12-21T21:54Z"
 spec:
   cephVersion:
     image: quay.io/ceph/ceph:v20.2.5 # datasource=docker depName=quay.io/ceph/ceph
