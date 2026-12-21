@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: photos-archive-sync-v4
+  name: photos-archive-sync-v5
   namespace: storage-migration
   labels:
     app.kubernetes.io/name: storage-migration
@@ -62,6 +62,11 @@ spec:
 
               rclone --config /tmp/rclone.conf lsd archive:
 
+              # Source file unreadable on disk6 (EIO); approved to skip 2026-12-21.
+              cat > /tmp/photos-excludes.txt <<'EOF'
+              house_of_moonmoth/Lightroom CC/767c20e240b343148850a457756fe086/originals/2026/2026-06-19/_DSC5027.ARW
+              EOF
+
               for disk in 1 2 3 4 6; do
                 src="/mnt/disk$disk/lightroom"
                 if [ ! -d "$src" ]; then
@@ -71,6 +76,7 @@ spec:
                 echo "START disk$disk $(date -u +%FT%TZ)"
                 rclone --config /tmp/rclone.conf copy "$src" archive:photos \
                   --exclude "duplicate-photos/**" \
+                  --exclude-from /tmp/photos-excludes.txt \
                   --transfers 4 \
                   --checkers 4 \
                   --s3-upload-concurrency 2 \
