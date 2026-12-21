@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: media-archive-sync-disk3-v1
+  name: media-archive-sync-disk3-v2
   namespace: storage-migration
   labels:
     app.kubernetes.io/name: storage-migration
@@ -58,11 +58,8 @@ spec:
 
               rclone --config /tmp/rclone.conf lsd economy:
 
-              echo "START disk3 media partial 900GiB $(date -u +%FT%TZ)"
-              sync_rc=0
+              echo "START disk3 media full $(date -u +%FT%TZ)"
               rclone --config /tmp/rclone.conf copy /mnt/disk3/media economy:media \
-                --max-transfer 900G \
-                --cutoff-mode SOFT \
                 --transfers 4 \
                 --checkers 4 \
                 --s3-upload-concurrency 2 \
@@ -72,16 +69,8 @@ spec:
                 --low-level-retries 20 \
                 --stats 1m \
                 --stats-one-line \
-                --log-level INFO || sync_rc=$?
-              if [ "$sync_rc" -ne 0 ] && [ "$sync_rc" -ne 8 ]; then
-                echo "FAILED disk3 media rc=$sync_rc $(date -u +%FT%TZ)"
-                exit "$sync_rc"
-              fi
-              if [ "$sync_rc" -eq 8 ]; then
-                echo "PARTIAL disk3 media: transfer limit reached $(date -u +%FT%TZ)"
-              else
-                echo "DONE disk3 media $(date -u +%FT%TZ)"
-              fi
+                --log-level INFO
+              echo "DONE disk3 media $(date -u +%FT%TZ)"
           env:
             - name: ACCESS_KEY
               valueFrom:
