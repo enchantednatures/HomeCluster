@@ -43,7 +43,7 @@ spec:
     githubConfigUrl: https://github.com/enchantednatures/rust-knative-flux-template
     githubConfigSecret: github-auth-secret
     minRunners: 0
-    maxRunners: 5
+    maxRunners: 12
     listenerTemplate:
       spec:
         containers:
