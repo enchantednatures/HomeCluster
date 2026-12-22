@@ -54,7 +54,6 @@ spec:
             - vms
             - actions-runner-system
             - austin-ci
-            - porygon
             - knative-eventing
             - kafka
             - networking

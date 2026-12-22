@@ -40,10 +40,12 @@ spec:
                 - -c
                 - |
                   set -o errexit -o pipefail
+                  set -f
 
                   echo "Listing failed pods..."
                   failed_pods="$(kubectl get pods --all-namespaces \
                     --field-selector=status.phase=Failed \
+                    --chunk-size=200 \
                     -o custom-columns='NAMESPACE:.metadata.namespace,NAME:.metadata.name,OWNER:.metadata.ownerReferences[0].kind' \
                     --no-headers || true)"
 
@@ -52,13 +54,20 @@ spec:
                     exit 0
                   fi
 
-                  printf '%s\n' "${failed_pods}" | while read -r namespace name owner; do
-                    if [ "${owner}" = "Job" ]; then
-                      echo "Skipping ${namespace}/${name}: owned by a Job"
-                      continue
-                    fi
-                    echo "Deleting failed pod ${namespace}/${name} (owner: ${owner})"
-                    kubectl delete pod --namespace "${namespace}" "${name}" --ignore-not-found --wait=false || true
+                  # Group deletable pods by namespace and delete in batches so a
+                  # large eviction storm cannot exceed the pod's active deadline.
+                  printf '%s\n' "${failed_pods}" | awk '
+                    $3 == "Job" { next }
+                    { pods[$1] = pods[$1] " " $2 }
+                    END { for (ns in pods) print ns pods[ns] }
+                  ' | while read -r namespace names; do
+                    printf '%s\n' ${names} | xargs -r -n 100 sh -c '
+                      namespace="$1"
+                      shift
+                      echo "Deleting $# failed pod(s) in ${namespace}"
+                      kubectl delete pod --namespace "${namespace}" \
+                        --ignore-not-found --wait=false "$@"
+                    ' sh "${namespace}"
                   done
 
                   echo "Failed pod cleanup complete."
@@ -67,11 +76,11 @@ spec:
                   value: /tmp
               resources:
                 requests:
-                  cpu: 10m
-                  memory: 16Mi
+                  cpu: 50m
+                  memory: 64Mi
                 limits:
-                  cpu: 100m
-                  memory: 32Mi
+                  cpu: 500m
+                  memory: 512Mi
               securityContext:
                 allowPrivilegeEscalation: false
                 capabilities:

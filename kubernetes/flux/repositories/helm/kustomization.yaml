@@ -23,7 +23,6 @@ resources:
   - ./elastic.yaml
   - ./external-dns.yaml
   - ./fairwinds.yaml
-  - ./flink-charts.yaml
   - ./frappe.yaml
   - ./fluxcd-community.yaml
   - ./gitea-charts.yaml
