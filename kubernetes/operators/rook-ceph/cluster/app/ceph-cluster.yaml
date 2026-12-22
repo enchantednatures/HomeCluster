@@ -60,6 +60,11 @@ spec:
       rgw_zonegroup: ceph-objectstore
       rgw_zone: ceph-objectstore
       rgw_restore_max_objs: "1"
+    osd:
+      # TEMPORARY 2026-12-22: speed hdd-economy rebalance onto osd.18 so the
+      # next disk media copy has headroom. Revert to defaults once balanced.
+      osd_max_backfills: "4"
+      osd_recovery_max_active: "6"
     client.rgw:
       # TEMPORARY workaround for the Ceph 20.2.4 SigV4 regression (tracker
       # #79674, introduced by the CVE-2026-54330 hardening): RGW rejects
