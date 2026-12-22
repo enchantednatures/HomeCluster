@@ -1,0 +1,115 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/v1/job.json
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: media-archive-verify-disk3-v1
+  namespace: storage-migration
+  labels:
+    app.kubernetes.io/name: storage-migration
+    app.kubernetes.io/component: media-archive-verify-disk3
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 172800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: storage-migration
+        app.kubernetes.io/component: media-archive-verify-disk3
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: tower
+      tolerations:
+        - effect: NoSchedule
+          operator: Exists
+        - effect: NoExecute
+          operator: Exists
+      containers:
+        - name: verify
+          # datasource=docker depName=rclone/rclone
+          image: rclone/rclone:1.76.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              set -e
+              mkdir -p /mnt/disk3
+
+              mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x5000c500b129495e-part1 /mnt/disk3
+
+              echo "mounted disk3:"
+              grep /mnt/disk3 /proc/mounts
+
+              cat > /tmp/rclone.conf <<EOF
+              [economy]
+              type = s3
+              provider = Ceph
+              endpoint = http://rook-ceph-rgw-ceph-objectstore-economy.rook-ceph.svc.cluster.local
+              region = default
+              acl = private
+              force_path_style = true
+              access_key_id = $ACCESS_KEY
+              secret_access_key = $SECRET_KEY
+              EOF
+              chmod 600 /tmp/rclone.conf
+
+              echo "VERIFY disk3 media $(date -u +%FT%TZ)"
+              verify_rc=0
+              rclone --config /tmp/rclone.conf check /mnt/disk3/media economy:media \
+                --one-way \
+                --missing-on-dst /tmp/media-missing.txt \
+                --differ /tmp/media-differ.txt \
+                --error /tmp/media-error.txt \
+                --checkers 4 \
+                --retries 3 \
+                --low-level-retries 10 \
+                --stats 1m \
+                --stats-one-line \
+                --log-level INFO || verify_rc=$?
+              if [ "$verify_rc" -ne 0 ]; then
+                echo "VERIFY FAILED disk3 media rc=$verify_rc $(date -u +%FT%TZ)"
+                for f in /tmp/media-missing.txt /tmp/media-differ.txt /tmp/media-error.txt; do
+                  if [ -s "$f" ]; then
+                    echo "--- $f ---"
+                    head -50 "$f"
+                  fi
+                done
+                exit "$verify_rc"
+              fi
+              echo "VERIFY OK disk3 media $(date -u +%FT%TZ)"
+          env:
+            - name: ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: media-archive-rgw
+                  key: access-key-id
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: media-archive-rgw
+                  key: secret-access-key
+          securityContext:
+            privileged: true
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          volumeMounts:
+            - name: dev
+              mountPath: /dev
+            - name: mnt
+              mountPath: /mnt
+      volumes:
+        - name: dev
+          hostPath:
+            path: /dev
+            type: Directory
+        - name: mnt
+          emptyDir: {}
