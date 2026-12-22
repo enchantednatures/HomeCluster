@@ -40,6 +40,7 @@ resources:
   - ./ceph-objectstore-user-photos.yaml
   - ./grafana-dashboard-configmap.yaml
   - ./ceph-dashboard-grafana.yaml
+  - ./storage-migration-dashboard.yaml
   # - ./network-policies-enhanced.yaml  # Temporarily disabled due to port range validation
   - ./poddisruptionbudget.yaml
   - ./service-monitor.yaml
