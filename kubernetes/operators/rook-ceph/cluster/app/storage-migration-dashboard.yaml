@@ -117,8 +117,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "max(ceph_health_status)",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -169,8 +169,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "sum(max by (ceph_daemon)(ceph_osd_up))",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -221,8 +221,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "sum(max by (ceph_daemon)(ceph_osd_in))",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -285,8 +285,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "sum(max by (ceph_daemon)(ceph_mon_quorum_status))",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -362,8 +362,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "max(kube_node_status_condition{node=\"tower\",condition=\"Ready\",status=\"true\"})",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -414,8 +414,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "sum(max by (job_name)(kube_job_status_active{namespace=\"storage-migration\"}))",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -474,8 +474,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "count(max by (job_name)(kube_job_status_succeeded{namespace=\"storage-migration\"}) == 1)",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -538,8 +538,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "sum(max by (job_name)(kube_job_status_failed{namespace=\"storage-migration\"}))",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -623,8 +623,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "max(ceph_pool_percent_used{pool_id=\"57\"})",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -675,8 +675,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "max(ceph_pool_stored{pool_id=\"57\"})",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -743,8 +743,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "max(ceph_pool_max_avail{pool_id=\"57\"})",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -795,8 +795,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "max(ceph_pool_objects{pool_id=\"57\"})",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -847,8 +847,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "max(ceph_pool_recovering_bytes_per_sec{pool_id=\"57\"})",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -911,8 +911,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "sum(ceph_pg_backfilling{pool_id=\"57\"})",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -1153,8 +1153,8 @@ data:
               },
               "expr": "max by (ceph_daemon)(ceph_osd_stat_bytes_used{ceph_daemon=~\"osd\\\\.(17|18)\"}) / max by (ceph_daemon)(ceph_osd_stat_bytes{ceph_daemon=~\"osd\\\\.(17|18)\"})",
               "legendFormat": "{{ceph_daemon}}",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -1383,8 +1383,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "max(ceph_pool_percent_used{pool_id=\"48\"})",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -1435,8 +1435,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "max(ceph_pool_stored{pool_id=\"48\"})",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -1487,8 +1487,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "max(ceph_pool_max_avail{pool_id=\"48\"})",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
@@ -1539,8 +1539,8 @@ data:
                 "uid": "prometheus"
               },
               "expr": "max(ceph_pool_objects{pool_id=\"48\"})",
-              "instant": false,
-              "range": true,
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
           ]
