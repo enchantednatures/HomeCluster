@@ -12,7 +12,7 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  path: ./kubernetes/apps/testing/k6/app
+  path: ./kubernetes/apps/testing/k6
   prune: true
   sourceRef:
     kind: GitRepository

@@ -5,6 +5,8 @@ kind: Job
 metadata:
   name: playwright-local
   namespace: testing
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
   backoffLimit: 0
   activeDeadlineSeconds: 1800

@@ -1,8 +1,9 @@
 # Cluster testing
 
-Load and end-to-end smoke testing for the cluster. Everything here is on-demand:
-the run templates are plain manifests that live in Git but are deliberately not
-part of any Flux Kustomization, so a test only runs when an operator applies it.
+Load and end-to-end smoke testing for the cluster. Everything here is applied
+through Flux: the run objects live in Git as part of the `k6` and `playwright`
+Kustomizations. To run a test again, delete the run object and reconcile its
+Kustomization so Flux recreates it.
 
 ## What exists
 
@@ -49,7 +50,7 @@ work on it. Poll the `.status.stage` field instead. The terminal value is
 
 ```bash
 kubectl -n testing delete testrun k6-smoke --ignore-not-found
-kubectl -n testing apply -f kubernetes/apps/testing/k6/runs/smoke-testrun.yaml
+flux reconcile kustomization k6 -n flux-system --with-source
 
 # TestRun has no condition=complete; wait for the stage field instead (final value: finished)
 while [ "$(kubectl -n testing get testrun k6-smoke -o jsonpath='{.status.stage}')" != "finished" ]; do
@@ -89,7 +90,7 @@ weaken any policy:
 ```bash
 kubectl -n testing get job k6-smoke-1
 kubectl -n testing delete testrun k6-smoke
-kubectl -n testing apply -f kubernetes/apps/testing/k6/runs/smoke-testrun.yaml
+flux reconcile kustomization k6 -n flux-system --with-source
 ```
 
 The 30 s profile in this repo makes that race unlikely: the runner now outlives
@@ -157,7 +158,7 @@ This runs the `chromium-grid` project through the Grid hub at
 
 ```bash
 kubectl -n testing delete job playwright-grid --ignore-not-found
-kubectl -n testing apply -f kubernetes/apps/testing/playwright/runs/playwright-grid.yaml
+flux reconcile kustomization playwright -n flux-system --with-source
 kubectl -n testing wait --for=condition=complete job/playwright-grid --timeout=900s
 kubectl -n testing logs job/playwright-grid --tail=20
 ```
@@ -187,7 +188,7 @@ Playwright image with no Grid involved.
 
 ```bash
 kubectl -n testing delete job playwright-local --ignore-not-found
-kubectl -n testing apply -f kubernetes/apps/testing/playwright/runs/playwright-local.yaml
+flux reconcile kustomization playwright -n flux-system --with-source
 kubectl -n testing wait --for=condition=complete job/playwright-local --timeout=300s
 kubectl -n testing logs job/playwright-local --tail=20
 ```
@@ -397,8 +398,10 @@ under `/var/lib/grafana/dashboards/` is intentionally empty; do not look there.
 
 ## Scheduling (not implemented in this repo)
 
-The runs are on-demand today. There is no CronJob, ServiceAccount, or RBAC for
-automated runs, and adding one was out of scope for this work.
+The runs still run on demand: there is no CronJob, ServiceAccount, or RBAC for
+automated runs, and adding one was out of scope for this work. Flux reconciles
+the Job and TestRun manifests when they are added or deleted, so re-running a
+test means deleting the object and reconciling its Kustomization.
 
 The documented upstream pattern is a CronJob that runs `kubectl delete` followed
 by `kubectl apply` on a TestRun, using a namespaced ServiceAccount bound to a
