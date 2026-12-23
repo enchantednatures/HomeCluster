@@ -342,11 +342,6 @@ spec:
       # held back until its configs are preserved, then joins the ssd class.
       - name: "tower"
         devices:
-          # disk3: 4TB HDD, media/photos verified 2026-12-22; old s4 backups
-          # and auxiliary ISOs intentionally discarded 2026-12-23.
-          - name: "/dev/disk/by-id/wwn-0x5000c500b129495e"
-            config:
-              deviceClass: hdd-economy
           # disk5: empty 4TB WD40EZAZ, converted first to seed the economy tier
           - name: "/dev/disk/by-id/wwn-0x50014ee2bf060941"
           # disk6: 4TB HDD, media/photos verified 2026-12-21 (skipped 4 bad media
