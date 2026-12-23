@@ -9,3 +9,4 @@ resources:
   - ./disk3-verify-job.yaml
   - ./disk4-job.yaml
   - ./disk4-verify-job.yaml
+  - ./disk4-wipe-job.yaml
