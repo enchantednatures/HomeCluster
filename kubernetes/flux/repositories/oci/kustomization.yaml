@@ -11,5 +11,4 @@ resources:
   - ./prometheus-community.yaml
   - ./sparkyfitness.yaml
   - ./spegel.yaml
-  - ./telepresence.yaml
   - ./tofu-controller.yaml
