@@ -7,3 +7,4 @@ resources:
   - ./job.yaml
   - ./disk3-job.yaml
   - ./disk3-verify-job.yaml
+  - ./disk4-job.yaml

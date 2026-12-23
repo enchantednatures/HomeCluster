@@ -1,0 +1,106 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/v1/job.json
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: media-archive-sync-disk4-v1
+  namespace: storage-migration
+  labels:
+    app.kubernetes.io/name: storage-migration
+    app.kubernetes.io/component: media-archive-sync-disk4
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 2592000
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: storage-migration
+        app.kubernetes.io/component: media-archive-sync-disk4
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: tower
+      tolerations:
+        - effect: NoSchedule
+          operator: Exists
+        - effect: NoExecute
+          operator: Exists
+      containers:
+        - name: sync
+          # datasource=docker depName=rclone/rclone
+          image: rclone/rclone:1.76.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              set -e
+              mkdir -p /mnt/disk4
+
+              mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x50014ee214d3bf64-part1 /mnt/disk4
+
+              echo "mounted disk4:"
+              grep /mnt/disk4 /proc/mounts
+
+              cat > /tmp/rclone.conf <<EOF
+              [economy]
+              type = s3
+              provider = Ceph
+              endpoint = http://rook-ceph-rgw-ceph-objectstore-economy.rook-ceph.svc.cluster.local
+              region = default
+              acl = private
+              force_path_style = true
+              access_key_id = $ACCESS_KEY
+              secret_access_key = $SECRET_KEY
+              EOF
+              chmod 600 /tmp/rclone.conf
+
+              rclone --config /tmp/rclone.conf lsd economy:
+
+              echo "START disk4 media full $(date -u +%FT%TZ)"
+              rclone --config /tmp/rclone.conf copy /mnt/disk4/media economy:media \
+                --transfers 4 \
+                --checkers 4 \
+                --s3-upload-concurrency 2 \
+                --s3-chunk-size 64M \
+                --s3-upload-cutoff 4G \
+                --retries 10 \
+                --low-level-retries 20 \
+                --stats 1m \
+                --stats-one-line \
+                --log-level INFO
+              echo "DONE disk4 media $(date -u +%FT%TZ)"
+          env:
+            - name: ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: media-archive-rgw
+                  key: access-key-id
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: media-archive-rgw
+                  key: secret-access-key
+          securityContext:
+            privileged: true
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          volumeMounts:
+            - name: dev
+              mountPath: /dev
+            - name: mnt
+              mountPath: /mnt
+      volumes:
+        - name: dev
+          hostPath:
+            path: /dev
+            type: Directory
+        - name: mnt
+          emptyDir: {}
