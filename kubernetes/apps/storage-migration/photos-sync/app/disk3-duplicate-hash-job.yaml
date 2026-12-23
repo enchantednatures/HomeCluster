@@ -1,0 +1,239 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/v1/job.json
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: disk3-duplicate-hash-v1
+  namespace: storage-migration
+  labels:
+    app.kubernetes.io/name: storage-migration
+    app.kubernetes.io/component: disk3-duplicate-hash
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 172800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: storage-migration
+        app.kubernetes.io/component: disk3-duplicate-hash
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: tower
+      tolerations:
+        - effect: NoSchedule
+          operator: Exists
+        - effect: NoExecute
+          operator: Exists
+      containers:
+        - name: hash-compare
+          # datasource=docker depName=rclone/rclone
+          image: rclone/rclone:1.76.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              set -eu
+              mkdir -p /mnt/disk3 /tmp/hash-report
+
+              mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x5000c500b129495e-part1 /mnt/disk3
+
+              echo "mounted disk3:"
+              grep /mnt/disk3 /proc/mounts
+
+              cat > /tmp/rclone.conf <<EOF
+              [archive]
+              type = s3
+              provider = Ceph
+              endpoint = http://rook-ceph-rgw-ceph-objectstore-archive.rook-ceph.svc.cluster.local
+              region = default
+              acl = private
+              force_path_style = true
+              access_key_id = $ACCESS_KEY
+              secret_access_key = $SECRET_KEY
+              EOF
+              chmod 600 /tmp/rclone.conf
+
+              source_tree=/mnt/disk3/lightroom/duplicate-photos
+              report_dir=/tmp/hash-report
+              source_list="$report_dir/source-sha256.txt"
+              archive_list="$report_dir/archive-sha256.txt"
+              source_hashes="$report_dir/source-unique-sha256.txt"
+              archive_hashes="$report_dir/archive-unique-sha256.txt"
+              unmatched_hashes="$report_dir/unmatched-sha256.txt"
+              unmatched_files="$report_dir/unmatched-source-files.txt"
+              summary="$report_dir/summary.txt"
+
+              echo "SOURCE disk3 duplicate-photos files=$(find "$source_tree" -type f | wc -l) kib=$(du -sk "$source_tree" | awk '{print $1}')"
+
+              echo "START source SHA256 $(date -u +%FT%TZ)"
+              (
+                set +e
+                rclone --config /tmp/rclone.conf hashsum sha256 "$source_tree" \
+                  --checkers 4 \
+                  --retries 5 \
+                  --low-level-retries 10 \
+                  --stats 5m \
+                  --stats-one-line \
+                  --log-level INFO \
+                  --output-file "$source_list"
+                echo $? > /tmp/source-hash.rc
+              ) &
+              source_pid=$!
+
+              probe_out=/tmp/archive-sha256-probe.txt
+              probe_rc=0
+              rclone --config /tmp/rclone.conf hashsum sha256 \
+                "archive:photos/_unique/duplicate-photos/newer/20130704-HDC_2478.JPG" \
+                --output-file "$probe_out" > /tmp/probe.log 2>&1 || probe_rc=$?
+              probe_hash=$(awk 'NF >= 2 && length($1) == 64 {print $1; exit}' "$probe_out" 2>/dev/null || true)
+              if [ "$probe_rc" -eq 0 ] && [ -n "$probe_hash" ]; then
+                archive_mode=native
+                echo "ARCHIVE_SHA256_NATIVE YES $(date -u +%FT%TZ)"
+              else
+                archive_mode=download
+                echo "ARCHIVE_SHA256_NATIVE NO rc=$probe_rc; using --download $(date -u +%FT%TZ)"
+                cat /tmp/probe.log
+              fi
+
+              echo "START archive SHA256 mode=$archive_mode $(date -u +%FT%TZ)"
+              (
+                set +e
+                if [ "$archive_mode" = download ]; then
+                  rclone --config /tmp/rclone.conf hashsum sha256 archive:photos \
+                    --download \
+                    --checkers 4 \
+                    --retries 5 \
+                    --low-level-retries 10 \
+                    --stats 5m \
+                    --stats-one-line \
+                    --log-level INFO \
+                    --output-file "$archive_list"
+                else
+                  rclone --config /tmp/rclone.conf hashsum sha256 archive:photos \
+                    --checkers 4 \
+                    --retries 5 \
+                    --low-level-retries 10 \
+                    --stats 5m \
+                    --stats-one-line \
+                    --log-level INFO \
+                    --output-file "$archive_list"
+                fi
+                echo $? > /tmp/archive-hash.rc
+              ) &
+              archive_pid=$!
+
+              source_rc=0
+              wait "$source_pid" || source_rc=$?
+              archive_rc=0
+              wait "$archive_pid" || archive_rc=$?
+              [ -f /tmp/source-hash.rc ] && source_rc=$(cat /tmp/source-hash.rc)
+              [ -f /tmp/archive-hash.rc ] && archive_rc=$(cat /tmp/archive-hash.rc)
+              echo "HASH PASSES DONE source_rc=$source_rc archive_rc=$archive_rc archive_mode=$archive_mode $(date -u +%FT%TZ)"
+
+              if [ "$source_rc" -eq 0 ] && [ "$archive_rc" -eq 0 ] && [ "$archive_mode" = native ] && [ -f "$archive_list" ]; then
+                invalid_archive=$(awk 'NF < 2 || length($1) != 64 {bad++} END {print bad + 0}' "$archive_list")
+                if [ "$invalid_archive" -ne 0 ]; then
+                  echo "ARCHIVE_SHA256_NATIVE INCOMPLETE invalid_entries=$invalid_archive; retrying with --download $(date -u +%FT%TZ)"
+                  archive_mode=download
+                  rm -f "$archive_list"
+                  archive_rc=0
+                  rclone --config /tmp/rclone.conf hashsum sha256 archive:photos \
+                    --download \
+                    --checkers 4 \
+                    --retries 5 \
+                    --low-level-retries 10 \
+                    --stats 5m \
+                    --stats-one-line \
+                    --log-level INFO \
+                    --output-file "$archive_list" || archive_rc=$?
+                fi
+              fi
+
+              if [ "$source_rc" -ne 0 ] || [ "$archive_rc" -ne 0 ]; then
+                echo "HASH COMPARE FAILED source_rc=$source_rc archive_rc=$archive_rc $(date -u +%FT%TZ)"
+                exit 1
+              fi
+
+              awk 'NF >= 2 && length($1) == 64 {print $1}' "$source_list" | sort -u > "$source_hashes"
+              awk 'NF >= 2 && length($1) == 64 {print $1}' "$archive_list" | sort -u > "$archive_hashes"
+              comm -23 "$source_hashes" "$archive_hashes" > "$unmatched_hashes"
+              if [ -s "$unmatched_hashes" ]; then
+                awk 'FNR == NR {wanted[$1] = 1; next} ($1 in wanted) {line = $0; sub(/^[^[:space:]]+[[:space:]]+/, "", line); print line}' "$unmatched_hashes" "$source_list" > "$unmatched_files"
+              else
+                : > "$unmatched_files"
+              fi
+
+              source_entries=$(wc -l < "$source_list" | tr -d ' ')
+              source_unique=$(wc -l < "$source_hashes" | tr -d ' ')
+              archive_entries=$(wc -l < "$archive_list" | tr -d ' ')
+              archive_unique=$(wc -l < "$archive_hashes" | tr -d ' ')
+              unmatched_hash_count=$(wc -l < "$unmatched_hashes" | tr -d ' ')
+              unmatched_file_count=$(wc -l < "$unmatched_files" | tr -d ' ')
+              if [ "$unmatched_hash_count" -eq 0 ]; then
+                compare_result=ALL_SOURCE_HASHES_FOUND_IN_ARCHIVE
+              else
+                compare_result=UNMATCHED_FILES_FOUND
+              fi
+
+              {
+                echo "DISK3 DUPLICATE-PHOTOS SHA256 HASH COMPARE"
+                echo "completed_utc=$(date -u +%FT%TZ)"
+                echo "source_tree=$source_tree"
+                echo "source_sha256_entries=$source_entries"
+                echo "source_unique_sha256=$source_unique"
+                echo "archive_sha256_entries=$archive_entries"
+                echo "archive_unique_sha256=$archive_unique"
+                echo "archive_hash_mode=$archive_mode"
+                echo "unmatched_sha256=$unmatched_hash_count"
+                echo "unmatched_source_files=$unmatched_file_count"
+                echo "result=$compare_result"
+              } | tee "$summary"
+
+              report_dest=archive:photos/_manifests/disk3-duplicate-hash-compare
+              rclone --config /tmp/rclone.conf copyto "$summary" "$report_dest/summary.txt"
+              rclone --config /tmp/rclone.conf copyto "$source_list" "$report_dest/source-sha256.txt"
+              rclone --config /tmp/rclone.conf copyto "$archive_list" "$report_dest/archive-sha256.txt"
+              rclone --config /tmp/rclone.conf copyto "$unmatched_hashes" "$report_dest/unmatched-sha256.txt"
+              rclone --config /tmp/rclone.conf copyto "$unmatched_files" "$report_dest/unmatched-source-files.txt"
+
+              if [ "$unmatched_file_count" -gt 0 ]; then
+                echo "UNMATCHED SOURCE FILES (first 50):"
+                head -50 "$unmatched_files"
+              fi
+              echo "HASH COMPARE OK result=$compare_result reports=$report_dest $(date -u +%FT%TZ)"
+          env:
+            - name: ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: photos-archive-rgw
+                  key: access-key-id
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: photos-archive-rgw
+                  key: secret-access-key
+          securityContext:
+            privileged: true
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "4"
+              memory: 6Gi
+          volumeMounts:
+            - name: dev
+              mountPath: /dev
+            - name: mnt
+              mountPath: /mnt
+      volumes:
+        - name: dev
+          hostPath:
+            path: /dev
+            type: Directory
+        - name: mnt
+          emptyDir: {}

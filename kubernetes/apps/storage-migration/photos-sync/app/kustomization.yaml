@@ -10,3 +10,4 @@ resources:
   - ./verify-disk3-job.yaml
   - ./verify-disk4-job.yaml
   - ./verify-disk6-job.yaml
+  - ./disk3-duplicate-hash-job.yaml
