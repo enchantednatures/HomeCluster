@@ -6,6 +6,7 @@ metadata:
   name: rook-ceph
   namespace: rook-ceph
   annotations:
+    storage-migration/disk3-wiped: "2026-12-24T14:54Z"
     storage-migration/disk4-wiped: "2026-12-23T18:56Z"
     storage-migration/disk6-wiped: "2026-12-21T21:54Z"
 spec:
@@ -343,6 +344,12 @@ spec:
       # held back until its configs are preserved, then joins the ssd class.
       - name: "tower"
         devices:
+          # disk3: 4TB HDD, media/photos verified 2026-12-22; duplicate-photos
+          # hash-compared with all 137,541 files preserved 2026-12-24; old s4
+          # backups and auxiliary ISOs intentionally discarded.
+          - name: "/dev/disk/by-id/wwn-0x5000c500b129495e"
+            config:
+              deviceClass: hdd-economy
           # disk4: 4TB HDD, media/photos verified 2026-12-23; old s4 backups
           # and docker-backup image intentionally discarded 2026-12-23.
           - name: "/dev/disk/by-id/wwn-0x50014ee214d3bf64"
