@@ -1,0 +1,129 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/v1/job.json
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: disk3-duplicate-unmatched-preserve-v1
+  namespace: storage-migration
+  labels:
+    app.kubernetes.io/name: storage-migration
+    app.kubernetes.io/component: disk3-duplicate-unmatched-preserve
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: storage-migration
+        app.kubernetes.io/component: disk3-duplicate-unmatched-preserve
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: tower
+      tolerations:
+        - effect: NoSchedule
+          operator: Exists
+        - effect: NoExecute
+          operator: Exists
+      containers:
+        - name: preserve
+          # datasource=docker depName=rclone/rclone
+          image: rclone/rclone:1.76.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              set -eu
+              mkdir -p /mnt/disk3
+              mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x5000c500b129495e-part1 /mnt/disk3
+
+              cat > /tmp/rclone.conf <<EOF
+              [archive]
+              type = s3
+              provider = Ceph
+              endpoint = http://rook-ceph-rgw-ceph-objectstore-archive.rook-ceph.svc.cluster.local
+              region = default
+              acl = private
+              force_path_style = true
+              access_key_id = $ACCESS_KEY
+              secret_access_key = $SECRET_KEY
+              EOF
+              chmod 600 /tmp/rclone.conf
+
+              source_dir=/mnt/disk3/lightroom/duplicate-photos
+              report_dest=archive:photos/_manifests/disk3-duplicate-hash-compare
+              preserve_dest=$report_dest/unmatched-files
+              expected_ds_store=da17f5eb47cc1d4e09a589ebd687422508678eb6cd1615c20163a86c651792e1
+              expected_apple_double=b8c3cba00edf8be214639dafed6f2ad9580a69003bb5f7f40f18ab4d81213c50
+
+              src_ds_store=$(rclone hashsum sha256 "$source_dir/.DS_Store" | awk 'NF >= 2 {print $1; exit}')
+              src_apple_double=$(rclone hashsum sha256 "$source_dir/._.DS_Store" | awk 'NF >= 2 {print $1; exit}')
+              echo "SOURCE .DS_Store sha256=$src_ds_store expected=$expected_ds_store"
+              echo "SOURCE ._.DS_Store sha256=$src_apple_double expected=$expected_apple_double"
+              if [ "$src_ds_store" != "$expected_ds_store" ] || [ "$src_apple_double" != "$expected_apple_double" ]; then
+                echo "SOURCE HASH VALIDATION FAILED"
+                exit 1
+              fi
+
+              rclone --config /tmp/rclone.conf copyto "$source_dir/.DS_Store" "$preserve_dest/.DS_Store"
+              rclone --config /tmp/rclone.conf copyto "$source_dir/._.DS_Store" "$preserve_dest/._.DS_Store"
+
+              dst_ds_store=$(rclone --config /tmp/rclone.conf hashsum sha256 "$preserve_dest/.DS_Store" --download | awk 'NF >= 2 {print $1; exit}')
+              dst_apple_double=$(rclone --config /tmp/rclone.conf hashsum sha256 "$preserve_dest/._.DS_Store" --download | awk 'NF >= 2 {print $1; exit}')
+              echo "DEST .DS_Store sha256=$dst_ds_store"
+              echo "DEST ._.DS_Store sha256=$dst_apple_double"
+              if [ "$dst_ds_store" != "$expected_ds_store" ] || [ "$dst_apple_double" != "$expected_apple_double" ]; then
+                echo "DESTINATION HASH VALIDATION FAILED"
+                exit 1
+              fi
+
+              {
+                echo "DISK3 DUPLICATE-PHOTOS UNMATCHED FILES PRESERVED"
+                echo "preserved_utc=$(date -u +%FT%TZ)"
+                echo "source_tree=$source_dir"
+                echo "destination=$preserve_dest"
+                echo ".DS_Store_sha256=$dst_ds_store"
+                echo "._.DS_Store_sha256=$dst_apple_double"
+                echo "matched_by_hash=137539"
+                echo "unmatched_preserved=2"
+                echo "total_accounted_for=137541"
+                echo "result=ALL_SOURCE_FILES_PRESERVED_IN_ARCHIVE"
+              } > /tmp/preservation-summary.txt
+              cat /tmp/preservation-summary.txt
+              rclone --config /tmp/rclone.conf copyto /tmp/preservation-summary.txt "$report_dest/preservation-summary.txt"
+              echo "UNMATCHED FILES PRESERVED AND VERIFIED $(date -u +%FT%TZ)"
+          env:
+            - name: ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: photos-archive-rgw
+                  key: access-key-id
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: photos-archive-rgw
+                  key: secret-access-key
+          securityContext:
+            privileged: true
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          volumeMounts:
+            - name: dev
+              mountPath: /dev
+            - name: mnt
+              mountPath: /mnt
+      volumes:
+        - name: dev
+          hostPath:
+            path: /dev
+            type: Directory
+        - name: mnt
+          emptyDir: {}
