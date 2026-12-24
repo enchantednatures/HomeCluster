@@ -10,7 +10,7 @@ metadata:
     storage-migration/disk6-wiped: "2026-12-21T21:54Z"
 spec:
   cephVersion:
-    image: quay.io/ceph/ceph:v20.2.5 # datasource=docker depName=quay.io/ceph/ceph
+    image: quay.io/ceph/ceph:v20.2.6 # datasource=docker depName=quay.io/ceph/ceph
     allowUnsupported: false
   dataDirHostPath: /var/lib/rook
   skipUpgradeChecks: false
