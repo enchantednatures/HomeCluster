@@ -1,0 +1,89 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/v1/job.json
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: media-multipart-check-v1
+  namespace: storage-migration
+  labels:
+    app.kubernetes.io/name: storage-migration
+    app.kubernetes.io/component: media-multipart-check
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: storage-migration
+        app.kubernetes.io/component: media-multipart-check
+    spec:
+      restartPolicy: Never
+      tolerations:
+        - effect: NoSchedule
+          operator: Exists
+        - effect: NoExecute
+          operator: Exists
+      containers:
+        - name: check
+          # datasource=docker depName=rclone/rclone
+          image: rclone/rclone:1.76.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              set -eu
+              cat > /tmp/rclone.conf <<EOF
+              [economy]
+              type = s3
+              provider = Ceph
+              endpoint = http://rook-ceph-rgw-ceph-objectstore-economy.rook-ceph.svc.cluster.local
+              region = default
+              acl = private
+              force_path_style = true
+              access_key_id = $ACCESS_KEY
+              secret_access_key = $SECRET_KEY
+              EOF
+              chmod 600 /tmp/rclone.conf
+
+              check_key() {
+                echo "--- FINAL OBJECT STAT: $1 ---"
+                rclone --config /tmp/rclone.conf lsjson --stat "economy:media/$1" || echo "FINAL_OBJECT_NOT_FOUND"
+              }
+              check_key "TV/Bluey (2018)/Season 1/Bluey (2018) - S01E42 - Hide and Seek.mkv"
+              check_key "movies/Howl's Moving Castle (2004)/Howl's Moving Castle (2004) Remux-1080p.mkv"
+
+              echo "--- RCLONE BACKEND HELP ---"
+              rclone --config /tmp/rclone.conf backend help economy:media || true
+
+              echo "--- PENDING MULTIPART UPLOADS ---"
+              mp_rc=0
+              rclone --config /tmp/rclone.conf backend list-multipart-uploads economy:media > /tmp/multipart-uploads.json 2> /tmp/multipart-uploads.err || mp_rc=$?
+              echo "list_multipart_rc=$mp_rc bytes=$(wc -c < /tmp/multipart-uploads.json)"
+              if [ "$mp_rc" -ne 0 ]; then
+                cat /tmp/multipart-uploads.err
+              fi
+              echo "Bluey_upload_matches=$(grep -c 'dWs9Pi9dtKWMJ5FO9VGk' /tmp/multipart-uploads.json || true)"
+              echo "Howl_upload_matches=$(grep -c 'UiSR6TV0le5xpOcrC' /tmp/multipart-uploads.json || true)"
+              echo "--- MATCHING MULTIPART UPLOAD ENTRIES ---"
+              grep -E 'dWs9Pi9dtKWMJ5FO9VGk|UiSR6TV0le5xpOcrC' /tmp/multipart-uploads.json || true
+              echo "MULTIPART CHECK DONE $(date -u +%FT%TZ)"
+          env:
+            - name: ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: media-archive-rgw
+                  key: access-key-id
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: media-archive-rgw
+                  key: secret-access-key
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
