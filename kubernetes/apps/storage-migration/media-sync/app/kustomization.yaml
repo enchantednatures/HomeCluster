@@ -10,4 +10,5 @@ resources:
   - ./disk4-job.yaml
   - ./disk4-verify-job.yaml
   - ./disk4-wipe-job.yaml
+  - ./disk3-wipe-job.yaml
   - ./media-multipart-check-job.yaml

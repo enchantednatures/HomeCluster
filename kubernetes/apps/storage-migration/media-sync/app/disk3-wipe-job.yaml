@@ -1,0 +1,93 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/v1/job.json
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: disk3-wipe-v1
+  namespace: storage-migration
+  labels:
+    app.kubernetes.io/name: storage-migration
+    app.kubernetes.io/component: disk3-wipe
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: storage-migration
+        app.kubernetes.io/component: disk3-wipe
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: tower
+      tolerations:
+        - effect: NoSchedule
+          operator: Exists
+        - effect: NoExecute
+          operator: Exists
+      containers:
+        - name: wipe
+          # datasource=docker depName=quay.io/ceph/ceph
+          image: quay.io/ceph/ceph:v20.2.5
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - -c
+          args:
+            - |
+              set -euo pipefail
+              DEV=/dev/disk/by-id/wwn-0x5000c500b129495e
+              REAL=$(readlink -f "$DEV")
+              echo "WIPE disk3 source=$DEV real=$REAL start=$(date -u +%FT%TZ)"
+              lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,MODEL,SERIAL "$REAL"
+              if findmnt -rn -S "$REAL" >/dev/null 2>&1; then
+                echo "refusing to wipe: whole disk is mounted"
+                exit 1
+              fi
+              for part in $(lsblk -nrpo NAME "$REAL" | tail -n +2); do
+                if findmnt -rn -S "$part" >/dev/null 2>&1; then
+                  echo "refusing to wipe: mounted partition $part"
+                  exit 1
+                fi
+                wipefs --all --force "$part"
+              done
+              wipefs --all --force "$REAL"
+              sgdisk --zap-all --force "$REAL"
+              wipefs --all --force "$REAL"
+              partprobe "$REAL" || true
+              blockdev --rereadpt "$REAL" || true
+              sync
+              sleep 3
+              echo "WIPE disk3 post-wipe layout:"
+              lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT "$REAL"
+              children=$(lsblk -nrpo NAME "$REAL" | tail -n +2 | wc -l)
+              if [ "$children" -ne 0 ]; then
+                echo "wipe verification failed: $children child partition(s) remain"
+                lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT "$REAL"
+                exit 1
+              fi
+              signatures=$(wipefs --noheadings --output TYPE "$REAL" | wc -l)
+              if [ "$signatures" -ne 0 ]; then
+                echo "wipe verification failed: signatures remain"
+                wipefs --noheadings "$REAL"
+                exit 1
+              fi
+              echo "WIPE OK disk3 $REAL $(date -u +%FT%TZ)"
+          securityContext:
+            privileged: true
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          volumeMounts:
+            - name: dev
+              mountPath: /dev
+      volumes:
+        - name: dev
+          hostPath:
+            path: /dev
+            type: Directory
