@@ -1,0 +1,271 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/v1/job.json
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: disk3-duplicate-hash-v3
+  namespace: storage-migration
+  labels:
+    app.kubernetes.io/name: storage-migration
+    app.kubernetes.io/component: disk3-duplicate-hash
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 172800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: storage-migration
+        app.kubernetes.io/component: disk3-duplicate-hash
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: tower
+      tolerations:
+        - effect: NoSchedule
+          operator: Exists
+        - effect: NoExecute
+          operator: Exists
+      containers:
+        - name: hash-compare
+          # datasource=docker depName=rclone/rclone
+          image: rclone/rclone:1.76.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              set -eu
+              mkdir -p /mnt/disk3 /tmp/hash-report
+
+              mount -t xfs -o ro -o norecovery /dev/disk/by-id/wwn-0x5000c500b129495e-part1 /mnt/disk3
+
+              echo "mounted disk3:"
+              grep /mnt/disk3 /proc/mounts
+
+              cat > /tmp/rclone.conf <<EOF
+              [archive]
+              type = s3
+              provider = Ceph
+              endpoint = http://rook-ceph-rgw-ceph-objectstore-archive.rook-ceph.svc.cluster.local
+              region = default
+              acl = private
+              force_path_style = true
+              access_key_id = $ACCESS_KEY
+              secret_access_key = $SECRET_KEY
+              EOF
+              chmod 600 /tmp/rclone.conf
+
+              report_dest=archive:photos/_manifests/disk3-duplicate-hash-compare
+              report_dir=/tmp/hash-report
+              source_tree=/mnt/disk3/lightroom/duplicate-photos
+              source_list="$report_dir/source-sha256.txt"
+              source_md5_list="$report_dir/source-md5.txt"
+              archive_md5_list="$report_dir/archive-md5.txt"
+              archive_nonmd5_paths="$report_dir/archive-nonmd5-paths.txt"
+              archive_nonmd5_sha="$report_dir/archive-nonmd5-sha256.txt"
+              archive_md5_unique="$report_dir/archive-md5-unique.txt"
+              archive_sha_unique="$report_dir/archive-sha256-unique.txt"
+              unmatched_hashes="$report_dir/unmatched-sha256.txt"
+              unmatched_files="$report_dir/unmatched-source-files.txt"
+              summary="$report_dir/summary.txt"
+              : > "$unmatched_hashes"
+              : > "$unmatched_files"
+
+              echo "DOWNLOAD completed disk3 source SHA256 list $(date -u +%FT%TZ)"
+              rclone --config /tmp/rclone.conf copyto \
+                "$report_dest/source-sha256.txt" "$source_list"
+              source_entries=$(wc -l < "$source_list" | tr -d ' ')
+              invalid_source=$(awk 'NF < 2 || length($1) != 64 {bad++} END {print bad + 0}' "$source_list")
+              echo "SOURCE_SHA256_REPORT entries=$source_entries invalid=$invalid_source expected=137541"
+              if [ "$source_entries" -ne 137541 ] || [ "$invalid_source" -ne 0 ]; then
+                echo "SOURCE SHA256 REPORT VALIDATION FAILED"
+                exit 1
+              fi
+
+              echo "START source MD5 local SHA-based tree scan $(date -u +%FT%TZ)"
+              (
+                set +e
+                rclone --config /tmp/rclone.conf hashsum md5 "$source_tree" \
+                  --checkers 4 \
+                  --retries 5 \
+                  --low-level-retries 10 \
+                  --stats 5m \
+                  --stats-one-line \
+                  --log-level INFO \
+                  --output-file "$source_md5_list"
+                echo $? > /tmp/source-md5.rc
+              ) &
+              source_md5_pid=$!
+
+              echo "START archive MD5 metadata scan $(date -u +%FT%TZ)"
+              archive_md5_rc=0
+              rclone --config /tmp/rclone.conf hashsum md5 archive:photos \
+                --exclude "_manifests/**" \
+                --checkers 8 \
+                --retries 5 \
+                --low-level-retries 10 \
+                --log-level ERROR \
+                --output-file "$archive_md5_list" || archive_md5_rc=$?
+              echo "ARCHIVE MD5 METADATA DONE rc=$archive_md5_rc $(date -u +%FT%TZ)"
+              if [ "$archive_md5_rc" -ne 0 ]; then
+                exit "$archive_md5_rc"
+              fi
+
+              archive_total_entries=$(wc -l < "$archive_md5_list" | tr -d ' ')
+              archive_md5_entries=$(awk 'NF >= 2 && length($1) == 32 {ok++} END {print ok + 0}' "$archive_md5_list")
+              archive_nonmd5_entries=$(awk 'NF < 2 || length($1) != 32 {bad++} END {print bad + 0}' "$archive_md5_list")
+              awk 'NF < 2 || length($1) != 32 {line = $0; sub(/^[[:space:]]+/, "", line); if (length(line) > 0) print line}' "$archive_md5_list" > "$archive_nonmd5_paths"
+              nonmd5_path_count=$(wc -l < "$archive_nonmd5_paths" | tr -d ' ')
+              echo "ARCHIVE_METADATA total=$archive_total_entries native_md5=$archive_md5_entries nonmd5=$archive_nonmd5_entries path_count=$nonmd5_path_count"
+              if [ "$nonmd5_path_count" -ne "$archive_nonmd5_entries" ]; then
+                echo "NON-MD5 PATH EXTRACTION MISMATCH"
+                exit 1
+              fi
+
+              archive_nonmd5_rc=0
+              echo "START SHA256 read-back for $nonmd5_path_count non-MD5 archive objects $(date -u +%FT%TZ)"
+              if [ "$nonmd5_path_count" -gt 0 ]; then
+                rclone --config /tmp/rclone.conf hashsum sha256 archive:photos \
+                  --download \
+                  --files-from-raw "$archive_nonmd5_paths" \
+                  --checkers 1 \
+                  --retries 5 \
+                  --low-level-retries 10 \
+                  --stats 5m \
+                  --stats-one-line \
+                  --log-level INFO \
+                  --output-file "$archive_nonmd5_sha" || archive_nonmd5_rc=$?
+              else
+                : > "$archive_nonmd5_sha"
+              fi
+              echo "ARCHIVE NON-MD5 SHA256 DONE rc=$archive_nonmd5_rc $(date -u +%FT%TZ)"
+              if [ "$archive_nonmd5_rc" -ne 0 ]; then
+                exit "$archive_nonmd5_rc"
+              fi
+              archive_nonmd5_sha_entries=$(wc -l < "$archive_nonmd5_sha" | tr -d ' ')
+              invalid_nonmd5_sha=$(awk 'NF < 2 || length($1) != 64 {bad++} END {print bad + 0}' "$archive_nonmd5_sha")
+              echo "ARCHIVE_NONMD5_SHA256 entries=$archive_nonmd5_sha_entries invalid=$invalid_nonmd5_sha expected=$nonmd5_path_count"
+              if [ "$archive_nonmd5_sha_entries" -ne "$nonmd5_path_count" ] || [ "$invalid_nonmd5_sha" -ne 0 ]; then
+                echo "NON-MD5 SHA256 VALIDATION FAILED"
+                exit 1
+              fi
+
+              source_md5_rc=0
+              wait "$source_md5_pid" || source_md5_rc=$?
+              if [ -f /tmp/source-md5.rc ]; then
+                source_md5_rc=$(cat /tmp/source-md5.rc)
+              fi
+              echo "SOURCE MD5 SCAN DONE rc=$source_md5_rc $(date -u +%FT%TZ)"
+              source_md5_entries=$(wc -l < "$source_md5_list" | tr -d ' ')
+              invalid_source_md5=$(awk 'NF < 2 || length($1) != 32 {bad++} END {print bad + 0}' "$source_md5_list")
+              echo "SOURCE_MD5 entries=$source_md5_entries invalid=$invalid_source_md5 expected=137541"
+              if [ "$source_md5_rc" -ne 0 ] || [ "$source_md5_entries" -ne 137541 ] || [ "$invalid_source_md5" -ne 0 ]; then
+                echo "SOURCE MD5 VALIDATION FAILED"
+                exit 1
+              fi
+
+              awk 'NF >= 2 && length($1) == 32 {print tolower($1)}' "$archive_md5_list" | sort -u > "$archive_md5_unique"
+              awk 'NF >= 2 && length($1) == 64 {print tolower($1)}' "$archive_nonmd5_sha" | sort -u > "$archive_sha_unique"
+              awk \
+                -v unmatched_files="$unmatched_files" \
+                -v unmatched_sha="$unmatched_hashes" '
+                FILENAME == ARGV[1] { archive_md5[tolower($1)] = 1; next }
+                FILENAME == ARGV[2] { archive_sha[tolower($1)] = 1; next }
+                FILENAME == ARGV[3] {
+                  path = $0; sub(/^[^[:space:]]+[[:space:]]+/, "", path);
+                  source_sha[path] = tolower($1); next
+                }
+                {
+                  md5 = tolower($1); path = $0; sub(/^[[:space:]]+/, "", path);
+                  if (!(md5 in archive_md5)) {
+                    sha = source_sha[path];
+                    if (sha == "" || !(sha in archive_sha)) {
+                      unmatched_file_count++;
+                      print path > unmatched_files;
+                      if (sha != "" && !(sha in seen_unmatched_sha)) {
+                        seen_unmatched_sha[sha] = 1;
+                        unmatched_hash_count++;
+                        print sha > unmatched_sha;
+                      }
+                    }
+                  }
+                }
+                END { print unmatched_file_count + 0, unmatched_hash_count + 0 > "/tmp/hash-report/compare-counts.txt" }
+              ' "$archive_md5_unique" "$archive_sha_unique" "$source_list" "$source_md5_list"
+              read -r unmatched_file_count unmatched_hash_count < "$report_dir/compare-counts.txt"
+
+              source_unique=$(awk 'NF >= 2 && length($1) == 32 {print tolower($1)}' "$source_md5_list" | sort -u | wc -l | tr -d ' ')
+              archive_md5_unique_count=$(wc -l < "$archive_md5_unique" | tr -d ' ')
+              archive_sha_unique_count=$(wc -l < "$archive_sha_unique" | tr -d ' ')
+              if [ "$unmatched_hash_count" -eq 0 ]; then
+                compare_result=ALL_SOURCE_HASHES_FOUND_IN_ARCHIVE
+              else
+                compare_result=UNMATCHED_FILES_FOUND
+              fi
+
+              {
+                echo "DISK3 DUPLICATE-PHOTOS HASH COMPARE"
+                echo "completed_utc=$(date -u +%FT%TZ)"
+                echo "source_tree=$source_tree"
+                echo "algorithm=md5_native_with_sha256_multipart_readback"
+                echo "source_sha256_entries=$source_entries"
+                echo "source_md5_entries=$source_md5_entries"
+                echo "source_unique_md5=$source_unique"
+                echo "archive_objects_total=$archive_total_entries"
+                echo "archive_native_md5_objects=$archive_md5_entries"
+                echo "archive_nonmd5_objects=$archive_nonmd5_entries"
+                echo "archive_nonmd5_sha256_entries=$archive_nonmd5_sha_entries"
+                echo "archive_unique_md5=$archive_md5_unique_count"
+                echo "archive_unique_nonmd5_sha256=$archive_sha_unique_count"
+                echo "unmatched_sha256=$unmatched_hash_count"
+                echo "unmatched_source_files=$unmatched_file_count"
+                echo "result=$compare_result"
+              } | tee "$summary"
+
+              rclone --config /tmp/rclone.conf copyto "$summary" "$report_dest/summary.txt"
+              rclone --config /tmp/rclone.conf copyto "$source_md5_list" "$report_dest/source-md5.txt"
+              rclone --config /tmp/rclone.conf copyto "$archive_md5_list" "$report_dest/archive-md5.txt"
+              rclone --config /tmp/rclone.conf copyto "$archive_nonmd5_paths" "$report_dest/archive-nonmd5-paths.txt"
+              rclone --config /tmp/rclone.conf copyto "$archive_nonmd5_sha" "$report_dest/archive-nonmd5-sha256.txt"
+              rclone --config /tmp/rclone.conf copyto "$unmatched_hashes" "$report_dest/unmatched-sha256.txt"
+              rclone --config /tmp/rclone.conf copyto "$unmatched_files" "$report_dest/unmatched-source-files.txt"
+
+              if [ "$unmatched_file_count" -gt 0 ]; then
+                echo "UNMATCHED SOURCE FILES (first 50):"
+                head -50 "$unmatched_files"
+              fi
+              echo "HASH COMPARE OK result=$compare_result reports=$report_dest $(date -u +%FT%TZ)"
+          env:
+            - name: ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: photos-archive-rgw
+                  key: access-key-id
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: photos-archive-rgw
+                  key: secret-access-key
+          securityContext:
+            privileged: true
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "4"
+              memory: 4Gi
+          volumeMounts:
+            - name: dev
+              mountPath: /dev
+            - name: mnt
+              mountPath: /mnt
+      volumes:
+        - name: dev
+          hostPath:
+            path: /dev
+            type: Directory
+        - name: mnt
+          emptyDir: {}
