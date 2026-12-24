@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: media-multipart-check-v1
+  name: media-multipart-check-v2
   namespace: storage-migration
   labels:
     app.kubernetes.io/name: storage-migration
@@ -53,6 +53,8 @@ spec:
               }
               check_key "TV/Bluey (2018)/Season 1/Bluey (2018) - S01E42 - Hide and Seek.mkv"
               check_key "movies/Howl's Moving Castle (2004)/Howl's Moving Castle (2004) Remux-1080p.mkv"
+              check_key "movies/Pirates of the Caribbean Dead Man's Chest (2006)/Pirates of the Caribbean Dead Man's Chest (2006) Remux-1080p.mkv"
+              check_key "movies/Dune Part Two (2024)/Dune Part Two (2024).mkv"
 
               echo "--- RCLONE BACKEND HELP ---"
               rclone --config /tmp/rclone.conf backend help economy:media || true
@@ -66,8 +68,10 @@ spec:
               fi
               echo "Bluey_upload_matches=$(grep -c 'dWs9Pi9dtKWMJ5FO9VGk' /tmp/multipart-uploads.json || true)"
               echo "Howl_upload_matches=$(grep -c 'UiSR6TV0le5xpOcrC' /tmp/multipart-uploads.json || true)"
-              echo "--- MATCHING MULTIPART UPLOAD ENTRIES ---"
-              grep -E 'dWs9Pi9dtKWMJ5FO9VGk|UiSR6TV0le5xpOcrC' /tmp/multipart-uploads.json || true
+              echo "Pirates_upload_matches=$(grep -c 'dPj3shMs4Uj84e7Pxa4uSUYcxiDinfr' /tmp/multipart-uploads.json || true)"
+              echo "Dune_upload_matches=$(grep -c 'rNhEfTM-njYeUvHvA8qBI40PCu4dVXL' /tmp/multipart-uploads.json || true)"
+              echo "--- FULL PENDING MULTIPART UPLOAD LIST ---"
+              cat /tmp/multipart-uploads.json
               echo "MULTIPART CHECK DONE $(date -u +%FT%TZ)"
           env:
             - name: ACCESS_KEY
