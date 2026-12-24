@@ -13,3 +13,4 @@ resources:
   - ./disk3-duplicate-hash-v3-job.yaml
   - ./disk3-duplicate-hash-v4-job.yaml
   - ./disk3-duplicate-unmatched-preserve-job.yaml
+  - ./disk2-duplicate-hash-job.yaml
