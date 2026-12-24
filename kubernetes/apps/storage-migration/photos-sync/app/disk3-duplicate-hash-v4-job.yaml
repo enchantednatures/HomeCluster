@@ -64,15 +64,10 @@ spec:
               : > "$unmatched_files"
               : > "$unmatched_hashes"
 
-              for pair in \
-                "source-sha256.txt:$source_sha" \
-                "source-md5.txt:$source_md5" \
-                "archive-md5.txt:$archive_md5" \
-                "archive-nonmd5-sha256.txt:$archive_nonmd5_sha"; do
-                remote=${pair%%:*}
-                local_path=${pair#*:}
-                rclone --config /tmp/rclone.conf copyto "$report_dest/$remote" "$local_path"
-              done
+              rclone --config /tmp/rclone.conf copyto "$report_dest/source-sha256.txt" "$source_sha"
+              rclone --config /tmp/rclone.conf copyto "$report_dest/source-md5.txt" "$source_md5"
+              rclone --config /tmp/rclone.conf copyto "$report_dest/archive-md5.txt" "$archive_md5"
+              rclone --config /tmp/rclone.conf copyto "$report_dest/archive-nonmd5-sha256.txt" "$archive_nonmd5_sha"
 
               source_sha_entries=$(wc -l < "$source_sha" | tr -d ' ')
               invalid_source_sha=$(awk 'NF < 2 || length($1) != 64 {bad++} END {print bad + 0}' "$source_sha")
