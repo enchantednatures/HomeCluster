@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: media-multipart-check-v2
+  name: media-multipart-check-v3
   namespace: storage-migration
   labels:
     app.kubernetes.io/name: storage-migration
@@ -55,6 +55,7 @@ spec:
               check_key "movies/Howl's Moving Castle (2004)/Howl's Moving Castle (2004) Remux-1080p.mkv"
               check_key "movies/Pirates of the Caribbean Dead Man's Chest (2006)/Pirates of the Caribbean Dead Man's Chest (2006) Remux-1080p.mkv"
               check_key "movies/Dune Part Two (2024)/Dune Part Two (2024).mkv"
+              check_key "movies/Ocean's Eleven (2001)/Ocean's Eleven (2001) WEBDL-1080p.mkv"
 
               echo "--- RCLONE BACKEND HELP ---"
               rclone --config /tmp/rclone.conf backend help economy:media || true
@@ -70,6 +71,7 @@ spec:
               echo "Howl_upload_matches=$(grep -c 'UiSR6TV0le5xpOcrC' /tmp/multipart-uploads.json || true)"
               echo "Pirates_upload_matches=$(grep -c 'dPj3shMs4Uj84e7Pxa4uSUYcxiDinfr' /tmp/multipart-uploads.json || true)"
               echo "Dune_upload_matches=$(grep -c 'rNhEfTM-njYeUvHvA8qBI40PCu4dVXL' /tmp/multipart-uploads.json || true)"
+              echo "Oceans11_upload_matches=$(grep -c 'CmsuYkUKG2DlgibLW3rm92Y_AHIU6Yw' /tmp/multipart-uploads.json || true)"
               echo "--- FULL PENDING MULTIPART UPLOAD LIST ---"
               cat /tmp/multipart-uploads.json
               echo "MULTIPART CHECK DONE $(date -u +%FT%TZ)"
