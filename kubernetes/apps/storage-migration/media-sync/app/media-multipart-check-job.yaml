@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: media-multipart-check-v4
+  name: media-multipart-check-v5
   namespace: storage-migration
   labels:
     app.kubernetes.io/name: storage-migration
@@ -61,6 +61,7 @@ spec:
               check_key "movies/Ace Ventura Pet Detective (1994)/Ace Ventura Pet Detective (1994) Remux-1080p.mkv"
               check_key "movies/Ace Ventura When Nature Calls (1995)/Ace Ventura When Nature Calls (1995) Remux-1080p.mkv"
               check_key "movies/Everything Everywhere All at Once (2022)/Everything Everywhere All at Once (2022).iso"
+              check_key "movies/Around the World in 80 Days (2004)/Around the World in 80 Days (2004).mkv"
 
               echo "--- RCLONE BACKEND HELP ---"
               rclone --config /tmp/rclone.conf backend help economy:media || true
