@@ -1,0 +1,76 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/v1/job.json
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: media-multipart-cleanup-v1
+  namespace: storage-migration
+  labels:
+    app.kubernetes.io/name: storage-migration
+    app.kubernetes.io/component: media-multipart-cleanup
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: storage-migration
+        app.kubernetes.io/component: media-multipart-cleanup
+    spec:
+      restartPolicy: Never
+      tolerations:
+        - effect: NoSchedule
+          operator: Exists
+        - effect: NoExecute
+          operator: Exists
+      containers:
+        - name: cleanup
+          # datasource=docker depName=rclone/rclone
+          image: rclone/rclone:1.76.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              set -eu
+              cat > /tmp/rclone.conf <<EOF
+              [economy]
+              type = s3
+              provider = Ceph
+              endpoint = http://rook-ceph-rgw-ceph-objectstore-economy.rook-ceph.svc.cluster.local
+              region = default
+              acl = private
+              force_path_style = true
+              access_key_id = $ACCESS_KEY
+              secret_access_key = $SECRET_KEY
+              EOF
+              chmod 600 /tmp/rclone.conf
+
+              echo "--- PENDING MULTIPART UPLOADS BEFORE ---"
+              rclone --config /tmp/rclone.conf backend list-multipart-uploads economy:media
+
+              echo "--- ABORTING MULTIPART UPLOADS OLDER THAN 24H ---"
+              rclone --config /tmp/rclone.conf backend cleanup economy:media -o max-age=24h
+
+              echo "--- PENDING MULTIPART UPLOADS AFTER ---"
+              rclone --config /tmp/rclone.conf backend list-multipart-uploads economy:media
+              echo "MULTIPART CLEANUP DONE $(date -u +%FT%TZ)"
+          env:
+            - name: ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: media-archive-rgw
+                  key: access-key-id
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: media-archive-rgw
+                  key: secret-access-key
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
