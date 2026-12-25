@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: media-multipart-check-v3
+  name: media-multipart-check-v4
   namespace: storage-migration
   labels:
     app.kubernetes.io/name: storage-migration
@@ -56,6 +56,11 @@ spec:
               check_key "movies/Pirates of the Caribbean Dead Man's Chest (2006)/Pirates of the Caribbean Dead Man's Chest (2006) Remux-1080p.mkv"
               check_key "movies/Dune Part Two (2024)/Dune Part Two (2024).mkv"
               check_key "movies/Ocean's Eleven (2001)/Ocean's Eleven (2001) WEBDL-1080p.mkv"
+              check_key "movies/2001 A Space Odyssey (1968)/2001 A Space Odyssey (1968) Remux-2160p Proper.mkv"
+              check_key "movies/21 Jump Street (2012)/21 Jump Street (2012) Remux-1080p.mkv"
+              check_key "movies/Ace Ventura Pet Detective (1994)/Ace Ventura Pet Detective (1994) Remux-1080p.mkv"
+              check_key "movies/Ace Ventura When Nature Calls (1995)/Ace Ventura When Nature Calls (1995) Remux-1080p.mkv"
+              check_key "movies/Everything Everywhere All at Once (2022)/Everything Everywhere All at Once (2022).iso"
 
               echo "--- RCLONE BACKEND HELP ---"
               rclone --config /tmp/rclone.conf backend help economy:media || true
@@ -72,6 +77,7 @@ spec:
               echo "Pirates_upload_matches=$(grep -c 'dPj3shMs4Uj84e7Pxa4uSUYcxiDinfr' /tmp/multipart-uploads.json || true)"
               echo "Dune_upload_matches=$(grep -c 'rNhEfTM-njYeUvHvA8qBI40PCu4dVXL' /tmp/multipart-uploads.json || true)"
               echo "Oceans11_upload_matches=$(grep -c 'CmsuYkUKG2DlgibLW3rm92Y_AHIU6Yw' /tmp/multipart-uploads.json || true)"
+              echo "JumpStreet_upload_matches=$(grep -c 'qHf5kJdy2zzUjKei9YULdHV3fESWUMZ' /tmp/multipart-uploads.json || true)"
               echo "--- FULL PENDING MULTIPART UPLOAD LIST ---"
               cat /tmp/multipart-uploads.json
               echo "MULTIPART CHECK DONE $(date -u +%FT%TZ)"
