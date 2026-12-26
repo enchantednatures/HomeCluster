@@ -50,7 +50,7 @@ spec:
             image:
               repository: ghcr.io/0xerr0r/blocky
               # datasource=docker depName=0xERR0R/blocky registry=https://ghcr.io
-              tag: v0.38.0@sha256:1fe3abb1f1093a1c7269782bf658836a7ef31d8e5d468bb7aec8f0831d374af6
+              tag: v0.39.0@sha256:e1bcdfdbe524eb4a9287b710dbe86e5942b967f83e444ed2f80135fc2ffb4834
             args:
               - --config
               - /app/config.yml
