@@ -38,3 +38,19 @@ The pod uses `hostNetwork: true` with `dnsPolicy: ClusterFirstWithHostNet` so
 mDNS/SSDP discovery and LAN broadcasts work, and it is kept off
 `unraid-worker`. Istio terminates TLS for `hass.${SECRET_DOMAIN}` and forwards
 to the service on port 8123.
+
+## Integrations
+
+Integrations are configured at runtime through the HA UI/API and live on the
+`home-assistant-config` PVC (`.storage/core.config_entries` and
+`custom_components/`). They are not declared in Git; the PVC backup preserves
+them. API keys and tokens are stored in the config entries, not in this repo.
+
+| Integration | Source | URL | Notes |
+|-------------|--------|-----|-------|
+| Tautulli | Core | `http://tautulli.media.svc.cluster.local:8181` | Uses the Tautulli API key. HA's `hostNetwork` traffic needs the `allow-tautulli-home-assistant` CiliumNetworkPolicy in `LeviathanCluster.Media/kubernetes/apps/media`. |
+| SparkyFitness | Marketplace custom repo `CodeWithCJ/SparkyFitness` | `https://sparkyfitness.${SECRET_DOMAIN}` | Full-access API key from SparkyFitness **Settings → API Key Management**; exposes sensors and logging actions (`sparkyfitness.log_water`, `log_weight`, `start_fast`, etc.). |
+| Tandoor | Marketplace custom repo `FragForward/ha-tandoor` | `https://recipes.${SECRET_DOMAIN}` | Tandoor API token (`read write`); exposes meal-plan calendar/sensors and the shopping-list `todo`. The optional Kochliste/Essensplan URL is cleared in the integration options. |
+
+Use the public URLs for SparkyFitness and Tandoor so recipe images and links
+open correctly in the browser. Tautulli is reached over the in-cluster service.
