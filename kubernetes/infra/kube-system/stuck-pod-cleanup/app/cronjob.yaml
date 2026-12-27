@@ -1,0 +1,127 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/batch/v1/cronjob.json
+# Force-deletes pods stuck in Terminating on nodes whose kubelet has been
+# unreachable for longer than GRACE_SECONDS. This unblocks StatefulSet
+# controllers (which cannot recreate an ordinal while the old pod object
+# exists). DaemonSet-owned pods and pods using hostPath volumes are skipped
+# so node-bound workloads (Ceph OSDs, CSI plugins, etc.) are not disrupted.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: stuck-pod-cleanup
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: stuck-pod-cleanup
+    app.kubernetes.io/part-of: kube-system
+    app.kubernetes.io/component: maintenance
+spec:
+  schedule: "*/10 * * * *"
+  timeZone: "UTC"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 300
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: stuck-pod-cleanup
+            app.kubernetes.io/component: maintenance
+        spec:
+          serviceAccountName: stuck-pod-cleanup
+          restartPolicy: OnFailure
+          containers:
+            - name: kubectl
+              image: alpine/kubectl:1.38.0 # datasource=docker depName=alpine/kubectl
+              imagePullPolicy: IfNotPresent
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  set -o errexit -o pipefail
+                  set -f
+
+                  grace_seconds="${GRACE_SECONDS:-900}"
+                  now="$(date -u +%s)"
+
+                  nodes="$(kubectl get nodes \
+                    -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.status.conditions[?(@.type=="Ready")].status}{"\n"}{end}')"
+
+                  printf '%s\n' "${nodes}" | while read -r node status; do
+                    [ -z "${node}" ] && continue
+                    if [ "${status}" = "True" ]; then
+                      continue
+                    fi
+
+                    heartbeat="$(kubectl get node "${node}" \
+                      -o jsonpath='{.status.conditions[?(@.type=="Ready")].lastHeartbeatTime}')"
+                    if ! heartbeat_epoch="$(date -u -D '%Y-%m-%dT%H:%M:%SZ' -d "${heartbeat}" +%s 2>/dev/null)"; then
+                      echo "Skipping ${node}: could not parse last heartbeat '${heartbeat}'"
+                      continue
+                    fi
+
+                    age=$((now - heartbeat_epoch))
+                    if [ "${age}" -lt "${grace_seconds}" ]; then
+                      echo "Skipping ${node}: last heartbeat ${age}s ago (< ${grace_seconds}s)"
+                      continue
+                    fi
+
+                    echo "Node ${node} not ready for ${age}s; checking terminating pods"
+                    kubectl get pods --all-namespaces --field-selector "spec.nodeName=${node}" \
+                      -o custom-columns='NS:.metadata.namespace,NAME:.metadata.name,DEL:.metadata.deletionTimestamp,OWNER:.metadata.ownerReferences[0].kind' \
+                      --no-headers | while read -r namespace name deleting owner; do
+                        [ "${deleting}" = "<none>" ] && continue
+                        [ "${owner}" = "DaemonSet" ] && continue
+
+                        hostpaths="$(kubectl -n "${namespace}" get pod "${name}" \
+                          -o jsonpath='{.spec.volumes[*].hostPath}' 2>/dev/null || true)"
+                        if [ -n "${hostpaths}" ]; then
+                          echo "Skipping ${namespace}/${name}: uses hostPath volumes"
+                          continue
+                        fi
+
+                        echo "Force deleting ${namespace}/${name}"
+                        kubectl -n "${namespace}" delete pod "${name}" \
+                          --force --grace-period=0 --wait=false || true
+                      done
+                  done
+
+                  echo "Stuck pod cleanup complete."
+              env:
+                - name: HOME
+                  value: /tmp
+                - name: GRACE_SECONDS
+                  value: "900"
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 65534
+                seccompProfile:
+                  type: RuntimeDefault
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+          securityContext:
+            fsGroup: 65534
+            runAsGroup: 65534
+            runAsNonRoot: true
+            runAsUser: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          volumes:
+            - name: tmp
+              emptyDir: {}

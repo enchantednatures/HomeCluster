@@ -4,7 +4,7 @@ kind: NodeHealthCheck
 metadata:
   name: nodehealthcheck-baremetal
 spec:
-  minHealthy: 0
+  minHealthy: 51%
   selector:
     matchLabels:
       medik8s.io/baremetal: "true"

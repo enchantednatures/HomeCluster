@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/scheduling.k8s.io/v1/priorityclass.json
+# Critical user-facing/stateful workloads should be able to preempt CI runners
+# and other low-value work when a node is lost and the cluster is tight.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: home-critical
+value: 10000000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "Critical workloads (databases, auth, storage, ingress) that should preempt standard and batch work."
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/scheduling.k8s.io/v1/priorityclass.json
+# Global default for pods that do not specify a priority class. Sits above the
+# existing actions-runner-high-priority (1000000) so CI cannot preempt apps.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: home-standard
+value: 2000000
+globalDefault: true
+preemptionPolicy: PreemptLowerPriority
+description: "Default priority for regular workloads; above CI runners, below home-critical."
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/scheduling.k8s.io/v1/priorityclass.json
+# Existing live class, declared here so it is managed by GitOps. Keep the value
+# unchanged: PriorityClass.spec.value is immutable.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: actions-runner-high-priority
+value: 1000000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "Priority for self-hosted GitHub Actions runner pods."

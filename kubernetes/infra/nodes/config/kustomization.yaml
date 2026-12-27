@@ -6,3 +6,4 @@ resources:
   - noxx.yaml
   - gateway-1.yaml
   - tower.yaml
+  - titan.yaml

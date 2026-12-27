@@ -4,21 +4,22 @@ This directory contains NodeHealthCheck configurations for different node types 
 
 ## Node Types
 
-### 1. Proxmox VMs (work-00, work-01, work-02, work-03, ctrl-01)
-- **Selector**: `topology.kubernetes.io/zone: pve`
+### 1. Proxmox VMs (retired 2026-12-18 — ctrl-01, work-00..03 removed from cluster)
+- **Selector**: `topology.kubernetes.io/zone: pve` (no matching nodes remain)
 - **Health Check**: nodehealthcheck-proxmox.yaml
 - **Remediation**:
   - Order 1: Self-node remediation (watchdog-based)
   - Order 2: Proxmox API fencing (via fence_proxmox agent)
 - **Threshold**: 5 minutes unhealthy before remediation
 
-### 2. Bare Metal (melusine, noxx)
+### 2. Bare Metal (melusine, noxx, tower)
 - **Selector**: `medik8s.io/baremetal: "true"`
 - **Health Check**: nodehealthcheck-baremetal.yaml
 - **Remediation**:
   - Order 1: Self-node remediation (watchdog-based)
   - Order 2: IPMI fencing (via fence_ipmilan agent)
 - **Threshold**: 5 minutes unhealthy before remediation
+- **Quorum guard**: `minHealthy: 51%` (blocks remediation if too few bare-metal nodes are healthy)
 
 ### 3. UnRAID Worker (unraid-worker)
 - **Selector**: `kubernetes.io/hostname: unraid-worker`
@@ -27,17 +28,18 @@ This directory contains NodeHealthCheck configurations for different node types 
   - Order 1: Self-node remediation only (longer timeout due to VM nature)
 - **Threshold**: 10 minutes unhealthy before remediation
 
+### 4. Titan (titan)
+- **Selector**: `kubernetes.io/hostname: titan`
+- **Health Check**: nodehealthcheck-titan.yaml
+- **Remediation**: Self-node remediation only (no IPMI/Proxmox fencing; power cycle via the Home Assistant smart plug manually if SNR cannot recover it)
+- **Threshold**: 5 minutes unhealthy before remediation
+
 ## Node Labeling Requirements
 
 Ensure nodes are labeled correctly for the health checks to work:
 
 ```bash
-# Proxmox VMs (should already have this label)
-kubectl label node work-00 topology.kubernetes.io/zone=pve --overwrite
-kubectl label node work-01 topology.kubernetes.io/zone=pve --overwrite
-kubectl label node work-02 topology.kubernetes.io/zone=pve --overwrite
-kubectl label node work-03 topology.kubernetes.io/zone=pve --overwrite
-kubectl label node ctrl-01 topology.kubernetes.io/zone=pve --overwrite
+# Proxmox VMs (retired — no pve nodes remain)
 
 # Bare Metal (melusine, noxx) - labels are Git-managed in kubernetes/infra/nodes/config/
 kubectl label node melusine topology.kubernetes.io/zone=external --overwrite

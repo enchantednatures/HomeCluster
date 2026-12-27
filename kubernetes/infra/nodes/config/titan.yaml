@@ -1,0 +1,16 @@
+---
+# Node configuration for titan control-plane node.
+# Titan is fenced via self-node-remediation only (no IPMI/Proxmox access);
+# its power can be cycled through the Home Assistant smart plug if needed.
+# Deliberately not labeled medik8s.io/baremetal so nodehealthcheck-baremetal
+# (IPMI fence escalation) does not also select it.
+apiVersion: v1
+kind: Node
+metadata:
+  name: titan
+  labels:
+    topology.kubernetes.io/zone: external
+    node.kubernetes.io/instance-type: external
+    kubevirt.io/schedulable: "true"
+  annotations:
+    node-description: "Bare-metal control-plane node with NVMe storage, fenced via self-node-remediation"

@@ -109,6 +109,20 @@ Automatically restarts pods when ConfigMaps or Secrets are updated, ensuring app
 
 Distributed container image registry that caches images across cluster nodes for improved performance and reduced external bandwidth usage.
 
+### Priority Classes
+**Location**: `kubernetes/infra/kube-system/priority-classes/`
+
+Manages cluster scheduling priority via GitOps. `home-standard` (`2000000`) is the default, `actions-runner-high-priority` (`1000000`) sits below it for CI runners, and `home-critical` (`10000000`) protects stateful workloads such as CloudNativePG databases.
+
+See `kubernetes/infra/kube-system/priority-classes/README.md`.
+
+### Stuck Pod Cleanup
+**Location**: `kubernetes/infra/kube-system/stuck-pod-cleanup/`
+
+CronJob (every 10 minutes) that force-deletes pods stuck in `Terminating` on nodes whose kubelet heartbeat has been stale for over 15 minutes. Skips DaemonSet-owned pods and pods using `hostPath` volumes so node-bound workloads (Ceph OSDs, CSI plugins) are not disrupted.
+
+See `kubernetes/infra/kube-system/stuck-pod-cleanup/README.md`.
+
 ## Service Mesh
 
 ### Istio Architecture (Ambient Mode)

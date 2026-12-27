@@ -9,9 +9,11 @@ resources:
   - ./failed-pod-cleanup/ks.yaml
   - ./goldilocks/ks.yaml
   - ./metrics-server/ks.yaml
+  - ./priority-classes/ks.yaml
   # - ./nvme-labeler/ks.yaml
   - ./reloader/ks.yaml
   - ./snapshot-controller/ks.yaml
+  - ./stuck-pod-cleanup/ks.yaml
   - ./csi-driver-nfs/ks.yaml
   - ./spegel/ks.yaml
 ---
