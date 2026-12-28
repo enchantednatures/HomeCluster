@@ -63,7 +63,8 @@ spec:
         - ports:
             - port: "15012"
               protocol: TCP
-    # Backend workloads in this namespace (frontend HTTP + API server + HBONE)
+    # Backend workloads in this namespace (frontend HTTP + API server +
+    # CloudNative-PG + HBONE)
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: sparkyfitness
@@ -72,6 +73,8 @@ spec:
             - port: "80"
               protocol: TCP
             - port: "3010"
+              protocol: TCP
+            - port: "5432"
               protocol: TCP
             - port: "15008"
               protocol: TCP
