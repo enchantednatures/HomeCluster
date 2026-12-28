@@ -9,6 +9,7 @@ spec:
   dependsOn:
     - name: csi-driver-nfs
     - name: rook-ceph-cluster
+    - name: gateway-api
   targetNamespace: harbor
   commonMetadata:
     labels:

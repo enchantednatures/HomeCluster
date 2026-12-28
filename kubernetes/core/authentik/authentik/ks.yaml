@@ -52,6 +52,7 @@ metadata:
 spec:
   targetNamespace: authentik
   dependsOn:
+    - name: gateway-api
     - name: authentik-dragonfly
     - name: authentik-db
   commonMetadata:
