@@ -18,6 +18,9 @@ spec:
   restic:
     repository: sparkyfitness-backup-secret
     copyMethod: Direct
+    moverPodLabels:
+      # Keep VolSync mover pods out of the ambient dataplane.
+      istio.io/dataplane-mode: "none"
     destinationPVC: sparkyfitness-uploads-restore
     capacity: 10Gi
     cacheStorageClassName: ceph-block

@@ -9,5 +9,8 @@ resources:
   - ./oidc-secret.sops.yaml
   - ./helmrelease.yaml
   - ./ciliumnetworkpolicy.yaml
+  - ./waypoint-ciliumnetworkpolicy.yaml
+  - ./networkpolicy.yaml
+  - ./networkpolicy-server.yaml
   - ./virtualservice.yaml
   - ./destinationrule.yaml

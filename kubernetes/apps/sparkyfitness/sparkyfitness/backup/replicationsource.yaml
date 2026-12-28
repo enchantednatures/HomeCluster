@@ -24,3 +24,5 @@ spec:
     cacheCapacity: 10Gi
     moverPodLabels:
       app: volsync-sparkyfitness-backup
+      # Keep VolSync mover pods out of the ambient dataplane.
+      istio.io/dataplane-mode: "none"
