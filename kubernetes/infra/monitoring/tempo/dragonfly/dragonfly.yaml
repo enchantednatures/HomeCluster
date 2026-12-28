@@ -8,6 +8,11 @@ metadata:
   name: tempo-dragonfly
 spec:
   replicas: 1
+  podMetadata:
+    labels:
+      # Keep Dragonfly out of the ambient dataplane so ztunnel does not
+      # intercept cache traffic and replication.
+      istio.io/dataplane-mode: "none"
   memcachedPort: 11211
   resources:
     requests:

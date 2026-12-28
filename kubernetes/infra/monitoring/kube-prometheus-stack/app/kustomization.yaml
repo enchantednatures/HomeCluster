@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./helmrelease.yaml
   - ./scrape-config.yaml
+  - ./ambient-monitors.yaml
   - ./rules.yaml
   - ./alertmanager-config.sops.yaml
   - ./discord-webhook.sops.yaml
