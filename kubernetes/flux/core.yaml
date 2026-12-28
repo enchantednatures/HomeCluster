@@ -12,6 +12,7 @@ spec:
   dependsOn:
     - name: cluster-infrastructure
     - name: kyverno-policies
+    - name: gateway-api
   sourceRef:
     kind: GitRepository
     name: flux-system

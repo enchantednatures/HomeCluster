@@ -80,3 +80,11 @@ spec:
       logAsJson: true
       meshID: enchantednatures
       istioNamespace: istio-system
+      # Keep waypoint requests small: each migrated namespace gets its own
+      # waypoint Deployment. Chart defaults (100m/128Mi each) reserve too much
+      # for 11 waypoints. Limits remain at the chart defaults (2 CPU / 1Gi).
+      waypoint:
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
