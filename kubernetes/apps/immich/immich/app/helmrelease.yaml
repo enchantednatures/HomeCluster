@@ -49,9 +49,6 @@ spec:
     server:
       controllers:
         main:
-          # The library PVC is ReadWriteOnce; default RollingUpdate deadlocks
-          # with multi-attach across nodes during pod restarts.
-          strategy: Recreate
           containers:
             main:
               image:
