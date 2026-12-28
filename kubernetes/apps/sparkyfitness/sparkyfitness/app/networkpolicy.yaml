@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/networking.k8s.io/networkpolicy_v1.json
+# The Helm chart's generated `sparkyfitness-frontend` NetworkPolicy is disabled
+# in the HelmRelease; this policy uses a distinct name so Helm upgrade cleanup
+# cannot delete it, and adds ambient HBONE/probe allowances.
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sparkyfitness-frontend-ambient
+  namespace: sparkyfitness
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: frontend
+      app.kubernetes.io/instance: sparkyfitness
+      app.kubernetes.io/name: sparkyfitness
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # kubelet health probes (SNATed to the ambient link-local addresses)
+    - from:
+        - ipBlock:
+            cidr: 169.254.7.127/32
+        - ipBlock:
+            cidr: fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128
+    # HTTP from the Istio external gateway and ambient HBONE overlay
+    - ports:
+        - port: 80
+          protocol: TCP
+        - port: 15008
+          protocol: TCP
+  egress:
+    # frontend nginx -> API server
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: sparkyfitness
+              app.kubernetes.io/name: sparkyfitness
+              sparkyfitness.io/server: "true"
+      ports:
+        - port: 3010
+          protocol: TCP
+    # HBONE overlay to waypoints / ambient destinations
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - port: 15008
+          protocol: TCP
+    # DNS
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP

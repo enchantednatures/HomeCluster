@@ -8,6 +8,7 @@ metadata:
 spec:
   targetNamespace: sparkyfitness
   dependsOn:
+    - name: gateway-api
     - name: sparkyfitness-db
   commonMetadata:
     labels:
