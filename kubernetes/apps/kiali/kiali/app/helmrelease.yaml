@@ -47,6 +47,8 @@ spec:
     istio_namespace: istio-system
     deployment:
       replicas: 1
+      network_policy:
+        enabled: false
       resources:
         requests:
           cpu: 50m

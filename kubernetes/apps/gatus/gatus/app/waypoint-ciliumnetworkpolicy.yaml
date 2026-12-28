@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-waypoint
+  namespace: gatus
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:gateway.networking.k8s.io/gateway-name: waypoint
+  ingress:
+    # HBONE traffic from ztunnels
+    - toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    # kubelet health probes (waypoint is not in the ambient dataplane, so
+    # probes arrive from the node identity)
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "15020"
+              protocol: TCP
+            - port: "15021"
+              protocol: TCP
+            - port: "15090"
+              protocol: TCP
+    # Ambient SNATed health probes
+    - fromCIDR:
+        - 169.254.7.127/32
+        - fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128
+    # Prometheus scraping of waypoint/envoy metrics
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+      toPorts:
+        - ports:
+            - port: "15020"
+              protocol: TCP
+            - port: "15090"
+              protocol: TCP
+  egress:
+    # DNS (TCP + UDP)
+    - toEndpoints:
+        - matchLabels:
+            k8s:k8s-app: kube-dns
+            k8s:io.kubernetes.pod.namespace: kube-system
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # istiod xDS + workload certificate issuance
+    - toEndpoints:
+        - matchLabels:
+            k8s:app: istiod
+            k8s:io.kubernetes.pod.namespace: istio-system
+      toPorts:
+        - ports:
+            - port: "15012"
+              protocol: TCP
+    # Backend workloads in this namespace (original port and HBONE)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: gatus
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "15008"
+              protocol: TCP
+    # OTLP trace export
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+      toPorts:
+        - ports:
+            - port: "4317"
+              protocol: TCP

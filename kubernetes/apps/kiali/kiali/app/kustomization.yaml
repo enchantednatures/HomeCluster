@@ -5,4 +5,6 @@ kind: Kustomization
 resources:
   - ./helmrelease.yaml
   - ./ciliumnetworkpolicy.yaml
+  - ./waypoint-ciliumnetworkpolicy.yaml
+  - ./networkpolicy.yaml
   - ./ingress.yaml

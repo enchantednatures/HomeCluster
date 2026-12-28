@@ -6,7 +6,10 @@ metadata:
   name: allow-gatus
   namespace: gatus
 spec:
-  endpointSelector: {}
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/instance: gatus
+      k8s:app.kubernetes.io/name: gatus
   ingress:
     # istio-ingress gateway (status page via external-gateway VirtualService)
     - fromEndpoints:
@@ -24,6 +27,19 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # HBONE overlay traffic terminated by the in-pod ztunnel
+    - toPorts:
+        - ports:
+            - port: "15008"
+              protocol: TCP
+    # kubelet health probes (SNATed to the ambient link-local addresses)
+    - fromCIDR:
+        - 169.254.7.127/32
+        - fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
   egress:
     # DNS (TCP + UDP)
     - toEndpoints:
@@ -35,15 +51,6 @@ spec:
             - port: "53"
               protocol: UDP
             - port: "53"
-              protocol: TCP
-    # istiod (xDS + workload certificate issuance for the sidecar)
-    - toEndpoints:
-        - matchLabels:
-            k8s:app: istiod
-            k8s:io.kubernetes.pod.namespace: istio-system
-      toPorts:
-        - ports:
-            - port: "15012"
               protocol: TCP
     # HTTPS health checks against public endpoints (public DNS-resolved
     # ${SECRET_DOMAIN} URLs); 'world' = any destination outside the cluster

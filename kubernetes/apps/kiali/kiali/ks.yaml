@@ -8,6 +8,7 @@ metadata:
 spec:
   targetNamespace: kiali
   dependsOn:
+    - name: gateway-api
     - name: istio-base
     - name: istio-cni
     - name: ztunnel
