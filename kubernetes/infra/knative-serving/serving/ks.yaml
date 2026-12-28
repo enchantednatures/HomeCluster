@@ -9,6 +9,7 @@ spec:
   targetNamespace: knative-serving
   dependsOn:
     - name: knative-operator
+    - name: gateway-api
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
