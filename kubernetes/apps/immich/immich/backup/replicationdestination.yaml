@@ -15,6 +15,9 @@ spec:
   restic:
     repository: immich-backup-secret
     copyMethod: Direct
+    moverPodLabels:
+      # Keep VolSync mover pods out of the ambient dataplane.
+      istio.io/dataplane-mode: "none"
     destinationPVC: immich-library-pvc
     cacheStorageClassName: ceph-block
     cacheCapacity: 10Gi

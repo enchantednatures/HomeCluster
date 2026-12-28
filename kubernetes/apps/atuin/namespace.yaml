@@ -6,5 +6,6 @@ metadata:
   name: atuin
   labels:
     kustomize.toolkit.fluxcd.io/prune: disabled
-    istio-injection: enabled
+    istio.io/dataplane-mode: ambient
+    istio.io/use-waypoint: waypoint
     goldilocks.fairwinds.com/enabled: "true"

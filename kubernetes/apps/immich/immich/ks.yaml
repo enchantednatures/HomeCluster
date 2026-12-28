@@ -8,6 +8,7 @@ metadata:
 spec:
   targetNamespace: immich
   dependsOn:
+    - name: gateway-api
     - name: immich-db
     - name: immich-dragonfly
   commonMetadata:

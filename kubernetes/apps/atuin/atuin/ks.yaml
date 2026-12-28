@@ -8,6 +8,7 @@ metadata:
 spec:
   targetNamespace: atuin
   dependsOn:
+    - name: gateway-api
     - name: atuin-db
   commonMetadata:
     labels:

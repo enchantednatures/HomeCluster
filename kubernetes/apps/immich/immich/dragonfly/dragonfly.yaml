@@ -11,6 +11,11 @@ spec:
   # Single instance: BullMQ undeclared-key errors only occur with replication enabled
   # https://github.com/dragonflydb/dragonfly/issues/2598
   replicas: 1
+  podMetadata:
+    labels:
+      # Keep Dragonfly out of the ambient dataplane so ztunnel does not
+      # intercept client/cache traffic and replication.
+      istio.io/dataplane-mode: "none"
   resources:
     requests:
       cpu: 500m
