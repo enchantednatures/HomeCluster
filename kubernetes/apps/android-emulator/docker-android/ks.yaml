@@ -8,7 +8,6 @@ metadata:
 spec:
   targetNamespace: android-emulator
   dependsOn:
-    - name: gateway-api
     - name: rook-ceph-cluster
   commonMetadata:
     labels:

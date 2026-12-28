@@ -6,6 +6,5 @@ metadata:
   name: android-emulator
   labels:
     kustomize.toolkit.fluxcd.io/prune: disabled
-    istio.io/dataplane-mode: ambient
-    istio.io/use-waypoint: waypoint
+    istio-injection: enabled
     goldilocks.fairwinds.com/enabled: "true"

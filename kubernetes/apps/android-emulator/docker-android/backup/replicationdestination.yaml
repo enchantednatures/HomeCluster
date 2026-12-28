@@ -12,9 +12,6 @@ spec:
   restic:
     repository: docker-android-backup-secret
     copyMethod: Direct
-    moverPodLabels:
-      # Keep VolSync mover pods out of the ambient dataplane.
-      istio.io/dataplane-mode: "none"
     moverResources:
       requests:
         cpu: 100m

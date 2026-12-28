@@ -31,10 +31,8 @@ spec:
   values:
     global:
       storageClass: ceph-block
-    # NetworkPolicies are managed explicitly in app/networkpolicy*.yaml so
-    # they include ambient HBONE and link-local health-probe allowances.
     networkPolicy:
-      enabled: false
+      enabled: true
     config:
       timezone: ${TIMEZONE}
       frontendUrl: https://sparkyfitness.${SECRET_DOMAIN}

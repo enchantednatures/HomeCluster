@@ -7,8 +7,6 @@ metadata:
   namespace: flux-system
 spec:
   targetNamespace: renovate
-  dependsOn:
-    - name: gateway-api
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
