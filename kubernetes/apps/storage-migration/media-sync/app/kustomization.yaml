@@ -4,14 +4,4 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./secret.sops.yaml
-  - ./job.yaml
-  - ./disk3-job.yaml
-  - ./disk3-verify-job.yaml
-  - ./disk4-job.yaml
-  - ./disk4-verify-job.yaml
-  - ./disk4-wipe-job.yaml
-  - ./disk3-wipe-job.yaml
-  - ./disk2-job.yaml
   - ./disk2-verify-job.yaml
-  - ./media-multipart-check-job.yaml
-  - ./media-multipart-cleanup-job.yaml
