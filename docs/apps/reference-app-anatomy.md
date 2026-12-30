@@ -9,7 +9,8 @@ Canonical tree for a namespace directory. Optional files are marked in their rol
 ```text
 kubernetes/apps/<namespace>/
 ├── namespace.yaml                  # Namespace object and namespace-level labels
-├── kustomization.yaml              # Namespace registration: namespace.yaml plus app and component ks.yaml files
+├── waypoint.yaml                   # Ambient waypoint Gateway (mesh-enabled namespaces only)
+├── kustomization.yaml              # Namespace registration: namespace.yaml, waypoint.yaml, and app/component ks.yaml files
 └── <app>/
     ├── ks.yaml                     # Flux Kustomization definitions for the app and its inline components
     ├── app/                        # Main workload component
@@ -44,7 +45,8 @@ kubernetes/apps/<namespace>/
 | File | Contains | Exists when |
 |------|----------|-------------|
 | `namespace.yaml` | `v1` Namespace with `metadata.name` equal to the namespace directory, plus namespace labels | Always |
-| `kustomization.yaml` (namespace level) | `kustomize.config.k8s.io/v1beta1` Kustomization listing `./namespace.yaml`, each app `ks.yaml`, and each component `ks.yaml` stored separately | Always |
+| `waypoint.yaml` | `gateway.networking.k8s.io/v1` Gateway named `waypoint` (`gatewayClassName: istio-waypoint`, HBONE listener on port 15008) | Ambient mesh namespaces (`gatus`, `atuin`, `immich`, `kiali`, `monitoring`, ...) |
+| `kustomization.yaml` (namespace level) | `kustomize.config.k8s.io/v1beta1` Kustomization listing `./namespace.yaml`, `./waypoint.yaml` when mesh-enabled, each app `ks.yaml`, and each component `ks.yaml` stored separately | Always |
 | `<app>/ks.yaml` | One or more `kustomize.toolkit.fluxcd.io/v1` Kustomization documents, one per component defined inline | Always |
 | `app/kustomization.yaml` | Kustomization listing the resources in `app/` | Always |
 | `app/helmrelease.yaml` | `helm.toolkit.fluxcd.io/v2` HelmRelease, chart version, `sourceRef`, and chart values | Always |
@@ -84,9 +86,11 @@ Additional directories appear where an application needs them. The component nam
 | Label | Purpose | Used by |
 |-------|---------|---------|
 | `kustomize.toolkit.fluxcd.io/prune: disabled` | Tells the Flux kustomize-controller not to prune the Namespace object | 13 of 15 namespace files, including `immich`, `gatus`, `atuin`, `default`, and `lakehouse`. Absent from `actions-runner-system` and `postgres` |
-| `istio-injection: enabled` | Enables Istio sidecar injection in the namespace | `immich`, `gatus`, `atuin`, `kiali`, `renovate` |
-| `istio-injection: disabled` | Disables Istio sidecar injection in the namespace | `erpnext`, `kellnr` |
+| `istio.io/dataplane-mode: ambient` | Enrolls namespace pods in the Istio ambient mesh (ztunnel, no sidecars) | `immich`, `gatus`, `atuin`, `kiali`, `monitoring` |
+| `istio.io/use-waypoint: waypoint` | Routes namespace service traffic through the namespace's `waypoint` Gateway for L7 policy/telemetry | Ambient namespaces with a `waypoint.yaml` |
 | `goldilocks.fairwinds.com/enabled: "true"` | Enables Goldilocks VPA recommendations for workloads in the namespace | All 15 namespace files |
+
+Sidecar injection is globally disabled (`global.proxy.autoInject: disabled` in istiod). Ambient enrollment replaces the old `istio-injection: enabled` label; non-mesh namespaces omit Istio labels. Namespaces outside the mesh stay on plain Kubernetes networking, while CNPG/Dragonfly pods in ambient namespaces opt out with `istio.io/dataplane-mode: "none"`.
 
 Namespaces use a subset as needed. For example, `actions-runner-system` and `postgres` set only the Goldilocks label. `default`, `dns`, `home-automation`, `lakehouse`, `lancache`, and `netboot` set the prune and Goldilocks labels without an Istio injection label.
 

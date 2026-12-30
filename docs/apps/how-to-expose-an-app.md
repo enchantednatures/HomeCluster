@@ -6,7 +6,7 @@ This guide publishes an application at `<app>.${SECRET_DOMAIN}` through the shar
 
 - The application is deployed per [How to Add an Application](how-to-add-an-application.md).
 - The application's Service exists; you know its name and port.
-- The namespace is part of the mesh (`istio-injection: enabled`, as used by `gatus`, `atuin`, and `immich`).
+- The namespace is part of the ambient mesh: labels `istio.io/dataplane-mode: ambient` and `istio.io/use-waypoint: waypoint`, plus a `waypoint.yaml` Gateway next to its `namespace.yaml` (as used by `gatus`, `atuin`, `immich`, and `kiali`). Sidecar injection is globally disabled.
 - `${SECRET_DOMAIN}` is defined (see the [Cluster Variables Reference](reference-cluster-variables.md)).
 - The `istio-ingress/external-gateway` gateway exists; it is deployed by the infrastructure layer.
 

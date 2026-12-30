@@ -27,37 +27,3 @@ spec:
   trafficPolicy:
     tls:
       mode: DISABLE
----
-# Sidecar configuration to allow egress to Kubernetes API and external traffic
-apiVersion: networking.istio.io/v1beta1
-kind: Sidecar
-metadata:
-  name: tailscale-sidecar
-  namespace: networking
-spec:
-  workloadSelector:
-    labels:
-      tailscale.com/managed: "true"
-  egress:
-    - hosts:
-        - "./*"
-        - "istio-system/*"
-        - "kubernetes.default.svc.cluster.local"
-    - hosts:
-        - "./*"
-      port:
-        number: 443
-        name: https
-        protocol: HTTPS
-    - hosts:
-        - "*/*"
-      port:
-        number: 41641
-        name: tailscale-derp
-        protocol: TCP
-    - hosts:
-        - "*/*"
-      port:
-        number: 3478
-        name: tailscale-stun
-        protocol: UDP

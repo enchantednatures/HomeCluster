@@ -86,8 +86,6 @@ spec:
               limits:
                 memory: 8Gi
     defaultPodOptions:
-      annotations:
-        sidecar.istio.io/inject: "false"
       securityContext:
         fsGroup: 1301
         fsGroupChangePolicy: OnRootMismatch

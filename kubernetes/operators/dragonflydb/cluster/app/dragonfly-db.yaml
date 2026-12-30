@@ -12,6 +12,11 @@ metadata:
   name: dragonfly
 spec:
   replicas: 3
+  podMetadata:
+    labels:
+      # Keep Dragonfly out of the ambient dataplane so ztunnel does not
+      # intercept client/cache traffic and replication.
+      istio.io/dataplane-mode: "none"
   resources:
     requests:
       cpu: 500m

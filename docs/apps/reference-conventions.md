@@ -56,9 +56,11 @@ Namespace labels in use:
 | Label | Purpose | Example |
 |-------|---------|---------|
 | `kustomize.toolkit.fluxcd.io/prune: disabled` | Prevents Flux from pruning the Namespace object | `gatus`, `immich`, most namespaces |
-| `istio-injection: enabled` | Enables Istio sidecar injection for exposed apps | `gatus`, `atuin`, `immich` |
-| `istio-injection: disabled` | Opts the namespace out of injection | `erpnext`, `kellnr` |
+| `istio.io/dataplane-mode: ambient` | Enrolls the namespace's pods in the Istio ambient mesh (ztunnel L4 mTLS, no sidecars) | `gatus`, `atuin`, `immich`, `monitoring` |
+| `istio.io/use-waypoint: waypoint` | Routes L7 traffic for namespace services through the namespace's `waypoint` Gateway | Every ambient namespace with a waypoint (`gatus`, `atuin`, `immich`, ...) |
 | `goldilocks.fairwinds.com/enabled: "true"` | Enables Goldilocks VPA recommendations | All namespace files |
+
+Sidecar injection is globally disabled, so `istio-injection: enabled`/`disabled` labels are no longer used. Ambient namespaces also carry a `waypoint.yaml` Gateway next to `namespace.yaml`; namespaces outside the mesh omit the Istio labels and waypoint. Database/cache pods that must bypass ambient interception use the pod label `istio.io/dataplane-mode: "none"`.
 
 Quoting rules: truthy values are quoted (`"true"`), numeric strings may be quoted (`"25"`), and lists use block style in new files. A few existing files use flow-style lists (`resources: [./namespace.yaml, ./app/ks.yaml]`); do not copy that form.
 

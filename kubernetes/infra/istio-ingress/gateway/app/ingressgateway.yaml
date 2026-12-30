@@ -20,11 +20,9 @@ spec:
         prometheus.io/port: "15020"
         prometheus.io/scrape: "true"
         prometheus.io/path: "/stats/prometheus"
-        sidecar.istio.io/inject: "false"
       labels:
         app: istio-ingressgateway
         istio: gateway
-        sidecar.istio.io/inject: "false"
     spec:
       serviceAccountName: istio-ingressgateway
       securityContext:

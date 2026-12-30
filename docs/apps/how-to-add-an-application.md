@@ -25,8 +25,29 @@ metadata:
   name: <namespace>
   labels:
     kustomize.toolkit.fluxcd.io/prune: disabled
-    istio-injection: enabled
+    istio.io/dataplane-mode: ambient
+    istio.io/use-waypoint: waypoint
     goldilocks.fairwinds.com/enabled: "true"
+```
+
+If the namespace joins the ambient mesh, add `waypoint.yaml` next to `namespace.yaml`:
+
+```yaml
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/gateway.networking.k8s.io/gateway_v1.json
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: waypoint
+  namespace: <namespace>
+  labels:
+    istio.io/waypoint-for: service
+spec:
+  gatewayClassName: istio-waypoint
+  listeners:
+    - name: mesh
+      port: 15008
+      protocol: HBONE
 ```
 
 and `kubernetes/apps/<namespace>/kustomization.yaml`:
@@ -38,6 +59,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./namespace.yaml
+  - ./waypoint.yaml   # only for ambient mesh namespaces
   - ./<app>/ks.yaml
 ```
 
@@ -45,7 +67,9 @@ Notes:
 
 - Do **not** add a `kustomization.yaml` at `kubernetes/apps/` root. Flux generates the top-level index; the namespace index is the registration point.
 - `kustomize.toolkit.fluxcd.io/prune: disabled` prevents Flux from deleting the Namespace when app manifests are removed. Delete namespaces manually when they are no longer needed.
-- Use `istio-injection: enabled` if the app will be exposed through the mesh; otherwise the label can be omitted.
+- Sidecar injection is globally disabled. Enroll a namespace in the mesh with `istio.io/dataplane-mode: ambient` and `istio.io/use-waypoint: waypoint`, and deploy the matching `waypoint.yaml` Gateway. Istiod creates the waypoint Deployment/Service from that Gateway. For namespaces that stay outside the mesh, omit the Istio labels and waypoint.
+- Ambient namespaces with NetworkPolicies must allow HBONE TCP `15008` to application pods and to the waypoint pod, plus kubelet probes from the ambient link-local ranges (`169.254.7.127/32`, `fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128`).
+- Database/cache pods that should bypass ambient interception (CloudNative-PG clusters/poolers, Dragonfly) set `istio.io/dataplane-mode: "none"` on their pod metadata.
 
 ## Step 2: Ensure the chart source exists
 

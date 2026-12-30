@@ -11,8 +11,6 @@ resources:
   - ./ghcr-pull-secret-replication.yaml
   - ./harbor-ghcr-pull-secret-replication.yaml
   - ./cnpg-object-store-replication.yaml
-  - ./cnpg-disable-istio-sidecar.yaml
-  - ./dragonfly-disable-istio-sidecar.yaml
   - ./set-dns-ndots.yaml
   - ./serviceentry-rbac.yaml
   - ./cnpg-dragonfly-rbac.yaml

@@ -18,11 +18,13 @@ The HomeCluster networking stack consists of **Cilium** for the CNI and **Istio*
 - Ambient mode uses ztunnel for Layer 4 traffic -- no sidecar proxies needed
 - Components:
   - `base/` -- Istio CRDs and base configuration
+  - `gateway-api/` -- Gateway API standard-channel CRDs (waypoint Gateways)
   - `istiod/` -- Control plane (config distribution, certificate management)
   - `cni/` -- CNI plugin for pod network setup
   - `ztunnel/` -- Ambient mesh data plane
-  - `kiali/` -- Service mesh observability UI
   - `ambient-config/` -- Ambient mesh configuration
+- Waypoints are per-namespace: each ambient namespace has a `waypoint.yaml` Gateway (`gatewayClassName: istio-waypoint`, HBONE listener on port `15008`), and Istiod creates the waypoint Deployment/Service for it.
+- An app that is mesh-enabled is in `kubernetes/apps/<namespace>/<app>/` and its namespace has labels `istio.io/dataplane-mode: ambient` and `istio.io/use-waypoint: waypoint`.
 
 ### External-DNS
 - **Location**: `kubernetes/infra/networking/external-dns/`
@@ -47,12 +49,42 @@ The HomeCluster networking stack consists of **Cilium** for the CNI and **Istio*
 ## Key Configuration Files
 
 - `kubernetes/infra/kube-system/cilium/` -- Cilium HelmRelease and configuration
+- `kubernetes/infra/istio-system/gateway-api/app/crds.yaml` -- Gateway API standard-channel CRDs
 - `kubernetes/infra/istio-system/istiod/app/peer-auth.yaml` -- Mutual TLS configuration
 - `kubernetes/infra/istio-system/istiod/app/authorization-policy.yaml` -- Authorization policies
+- `kubernetes/apps/<namespace>/waypoint.yaml` -- Per-namespace ambient waypoint Gateway
 - `kubernetes/infra/istio-ingress/gateway/` -- External gateway configuration
 - `kubernetes/infra/networking/services/` -- Network service definitions
 
 ## Service Mesh Patterns
+
+### Ambient enrollment and waypoints
+Sidecar injection is globally disabled. A namespace joins ambient mode with two labels and a per-namespace waypoint Gateway (`waypoint.yaml` next to `namespace.yaml`):
+
+```yaml
+metadata:
+  labels:
+    istio.io/dataplane-mode: ambient
+    istio.io/use-waypoint: waypoint
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: waypoint
+  namespace: <namespace>
+  labels:
+    istio.io/waypoint-for: service
+spec:
+  gatewayClassName: istio-waypoint
+  listeners:
+    - name: mesh
+      port: 15008
+      protocol: HBONE
+```
+
+- `ztunnel` handles L4 mTLS for enrolled pods; the waypoint handles L7 policies/telemetry for services in the namespace.
+- Ambient traffic is tunneled over HBONE TCP `15008`. NetworkPolicies in ambient namespaces must allow `15008` to application and waypoint pods plus kubelet probes from `169.254.7.127/32` and `fd16:9254:7127:1337:ffff:ffff:ffff:ffff/128`.
+- CloudNative-PG and Dragonfly pods opt out with pod metadata/label `istio.io/dataplane-mode: "none"`.
 
 ### VirtualService
 Defines routing rules for traffic entering through gateways:
@@ -104,11 +136,14 @@ cilium status
 # Verify Istio components
 kubectl -n istio-system get pods
 
-# Check Istio proxy status
-istioctl proxy-status
+# Check ambient waypoint Gateways and ztunnel membership
+kubectl get gatewayclass
+kubectl get gateways -A
+istioctl ztunnel-config workloads
+istioctl ztunnel-config services
 
 # Analyze Istio configuration
-istioctl analyze
+istioctl analyze -A
 
 # Check external-dns logs for DNS sync issues
 kubectl -n networking logs -l app.kubernetes.io/name=external-dns
