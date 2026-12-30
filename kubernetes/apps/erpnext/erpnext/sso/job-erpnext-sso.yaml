@@ -27,15 +27,17 @@
 # host_name set-config and the idempotent Social Login Key insert are unchanged.
 # v9: frappe/erpnext v16.63.0. Job templates are immutable, so bump the name
 # again; the setup logic remains idempotent.
+# v10: frappe/erpnext v16.64.1 (chart 8.0.98). Same immutability bump; the
+# host_name set-config and the idempotent Social Login Key insert are unchanged.
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: erpnext-sso-v9
+  name: erpnext-sso-v10
   namespace: erpnext
   labels:
     app.kubernetes.io/name: erpnext
     app.kubernetes.io/instance: erpnext
-    app.kubernetes.io/version: "v16.60.0"
+    app.kubernetes.io/version: "v16.64.1"
     app.kubernetes.io/component: sso
 spec:
   backoffLimit: 0
