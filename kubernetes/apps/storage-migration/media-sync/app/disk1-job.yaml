@@ -9,6 +9,7 @@ metadata:
     app.kubernetes.io/name: storage-migration
     app.kubernetes.io/component: media-archive-sync-disk1
 spec:
+  suspend: true  # Pause until disk2 OSD21 rebalance frees capacity
   backoffLimit: 1
   activeDeadlineSeconds: 2592000
   template:
