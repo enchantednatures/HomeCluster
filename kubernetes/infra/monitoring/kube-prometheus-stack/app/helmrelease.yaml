@@ -361,7 +361,7 @@ spec:
               storageClassName: ceph-block
               resources:
                 requests:
-                  storage: 30Gi
+                  storage: 50Gi
         tolerations:
           - effect: NoSchedule
             key: node-role.kubernetes.io/control-plane
