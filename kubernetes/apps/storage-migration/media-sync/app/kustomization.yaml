@@ -5,4 +5,3 @@ kind: Kustomization
 resources:
   - ./secret.sops.yaml
   - ./disk1-job.yaml
-  - ./cache-ssd-wipe-job.yaml
