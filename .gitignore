@@ -37,3 +37,4 @@ provision/terraform/harbor/.terraform
 kubernetes/wip/
 .archive
 .sisyphus/
+.kube

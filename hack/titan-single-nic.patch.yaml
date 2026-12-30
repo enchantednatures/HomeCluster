@@ -1,0 +1,18 @@
+# Single-NIC Talos machine-config patch for titan (192.168.1.215).
+#
+# Keep enp6s0 (static 192.168.1.215/24, default route, Layer2 VIP 192.168.1.200)
+# and stop Talos default-DHCP from configuring enp3s0 (.221) and enp4s0 (.219).
+# Without this, etcd advertises multiple peer/client URLs on the same subnet.
+#
+# Dry run:
+#   talosctl -n 192.168.1.215 patch mc --dry-run --patch-file hack/titan-single-nic.patch.yaml
+#
+# Apply:
+#   talosctl -n 192.168.1.215 patch mc --patch-file hack/titan-single-nic.patch.yaml
+machine:
+  network:
+    interfaces:
+      - interface: enp3s0
+        ignore: true
+      - interface: enp4s0
+        ignore: true

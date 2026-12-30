@@ -27,8 +27,8 @@ spec:
               set -e
               echo "Starting NVMe node labeling process..."
 
-              # List of worker nodes with NVMe storage
-              NVME_NODES="work-00 work-01 work-02 work-03"
+              # List of worker nodes with NVMe storage (pve work nodes removed)
+              NVME_NODES=""
 
               for node in $NVME_NODES; do
                 echo "Checking if node $node exists..."
