@@ -5,6 +5,8 @@ kind: Cluster
 metadata:
   name: home-assistant-db
   namespace: home-automation
+  annotations:
+    kubectl.kubernetes.io/restartedAt: "2026-12-30T05:20:00Z"
   labels:
     app.kubernetes.io/name: home-assistant-db
 spec:

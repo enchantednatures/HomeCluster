@@ -109,6 +109,16 @@ spec:
         existingClaim: docker-android-data
         globalMounts:
           - path: /home/androidusr/.android
+      # Persist /home/androidusr/emulator (AVD config.ini and userdata). Without
+      # this, avdmanager deletes the AVD .ini when the target dir is missing on
+      # restart and the emulator cannot start.
+      emulator:
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        size: 20Gi
+        storageClass: ceph-block-ssd
+        globalMounts:
+          - path: /home/androidusr/emulator
       kvm:
         type: hostPath
         hostPath: /dev/kvm

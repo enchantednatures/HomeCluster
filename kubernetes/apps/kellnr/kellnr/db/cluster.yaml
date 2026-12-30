@@ -5,6 +5,8 @@ kind: Cluster
 metadata:
   name: kellnr-db
   namespace: kellnr
+  annotations:
+    kubectl.kubernetes.io/restartedAt: "2026-12-30T05:20:00Z"
   labels:
     app.kubernetes.io/name: kellnr-db
 spec:
