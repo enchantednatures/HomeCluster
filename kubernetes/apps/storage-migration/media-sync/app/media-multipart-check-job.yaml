@@ -3,7 +3,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: media-multipart-check-v5
+  name: media-multipart-check-v6
   namespace: storage-migration
   labels:
     app.kubernetes.io/name: storage-migration
@@ -62,6 +62,7 @@ spec:
               check_key "movies/Ace Ventura When Nature Calls (1995)/Ace Ventura When Nature Calls (1995) Remux-1080p.mkv"
               check_key "movies/Everything Everywhere All at Once (2022)/Everything Everywhere All at Once (2022).iso"
               check_key "movies/Around the World in 80 Days (2004)/Around the World in 80 Days (2004).mkv"
+              check_key "TV/Gargantia on the Verdurous Planet/Season 1/Gargantia on the Verdurous Planet s01e08 Separation.mkv"
 
               echo "--- RCLONE BACKEND HELP ---"
               rclone --config /tmp/rclone.conf backend help economy:media || true
@@ -79,6 +80,7 @@ spec:
               echo "Dune_upload_matches=$(grep -c 'rNhEfTM-njYeUvHvA8qBI40PCu4dVXL' /tmp/multipart-uploads.json || true)"
               echo "Oceans11_upload_matches=$(grep -c 'CmsuYkUKG2DlgibLW3rm92Y_AHIU6Yw' /tmp/multipart-uploads.json || true)"
               echo "JumpStreet_upload_matches=$(grep -c 'qHf5kJdy2zzUjKei9YULdHV3fESWUMZ' /tmp/multipart-uploads.json || true)"
+              echo "Gargantia_upload_matches=$(grep -c 'RMYv-J0IY2tKOBVQLnrll8Bf0XXV3CS' /tmp/multipart-uploads.json || true)"
               echo "--- FULL PENDING MULTIPART UPLOAD LIST ---"
               cat /tmp/multipart-uploads.json
               echo "MULTIPART CHECK DONE $(date -u +%FT%TZ)"
