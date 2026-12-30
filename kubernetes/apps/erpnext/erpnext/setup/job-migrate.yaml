@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/k8s/job-v1.json
 ---
-# One-shot `bench migrate` for the chart 8.0.93 / frappe/erpnext v16.60.0 bump
-# (ERPNext v16.54.0 -> v16.60.0). Rendered from the chart's
+# One-shot `bench migrate` for the chart 8.0.98 / frappe/erpnext v16.64.1
+# (ERPNext v16.60.0 -> v16.64.1). Rendered from the chart's
 # `templates/job-migrate-site.yaml` with the values from the HelmRelease and
 # `jobs.migrate.enabled=true`.
 #
@@ -15,13 +15,13 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: erpnext-migrate-v1
+  name: erpnext-migrate-v2
   namespace: erpnext
   labels:
-    helm.sh/chart: erpnext-8.0.93
+    helm.sh/chart: erpnext-8.0.98
     app.kubernetes.io/name: erpnext
     app.kubernetes.io/instance: erpnext
-    app.kubernetes.io/version: "v16.60.0"
+    app.kubernetes.io/version: "v16.64.1"
     app.kubernetes.io/managed-by: Helm
 spec:
   backoffLimit: 0
