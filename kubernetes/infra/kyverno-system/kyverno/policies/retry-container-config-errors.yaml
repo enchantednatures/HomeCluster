@@ -15,8 +15,9 @@ metadata:
     policies.kyverno.io/description: >-
       Deletes controller-managed Pods that remain stuck in CreateContainerError
       or CreateContainerConfigError for over 10 minutes so their owner can
-      recreate them. DaemonSet-owned Pods, static/mirror Pods, Pods with hostPath
-      volumes, and core system namespaces are excluded.
+      recreate them. DaemonSet-owned Pods, static/mirror Pods, Pods with
+      persistent hostPath volumes (device passthroughs allowed), and core system
+      namespaces are excluded.
 spec:
   schedule: "* * * * *"
   deletionPropagationPolicy: Background
@@ -56,10 +57,14 @@ spec:
       expression: >-
         !has(object.metadata.ownerReferences) ||
         !object.metadata.ownerReferences.exists(o, o.kind == 'DaemonSet')
-    - name: no-hostpath-volumes
+    # Skip persistent hostPath mounts (e.g. Ceph OSD data), but allow device
+    # passthrough hostPath volumes such as /dev/fuse or /dev/kvm.
+    - name: no-persistent-hostpath-volumes
       expression: >-
         !(has(object.spec.volumes) &&
-        object.spec.volumes.exists(v, has(v.hostPath)))
+        object.spec.volumes.exists(v,
+          has(v.hostPath) &&
+          !(has(v.hostPath.type) && v.hostPath.type == 'CharDevice')))
     - name: container-config-error
       expression: >-
         has(object.status) &&
