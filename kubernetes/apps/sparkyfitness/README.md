@@ -116,6 +116,69 @@ on `8080`), and Tandoor's `ALLOWED_HOSTS` includes the service DNS name.
 private URL. Imported recipe photos are presigned S3 URLs, so the browser loads
 them from `s3.${SECRET_DOMAIN}` without needing the internal hostname.
 
+## AI via Ollama
+
+AI chat, photo estimates and label scans use the in-cluster Ollama deployment
+(`kubernetes/apps/ollama`). Models live on the `ollama-models` PVC and are
+pulled once:
+
+```bash
+kubectl -n ollama exec deploy/ollama -- ollama pull qwen2.5:7b-instruct
+kubectl -n ollama exec deploy/ollama -- ollama pull qwen2.5vl:3b
+```
+
+- Chat / tool calling: `qwen2.5:7b-instruct`
+- Vision (photos and labels): `qwen2.5vl:3b`
+- `OLLAMA_CONTEXT_LENGTH=16384` is set in the Ollama HelmRelease for the chat
+  tool profile; SparkyFitness allows 300 s for local provider cold starts and
+  model swaps (`OLLAMA_MAX_LOADED_MODELS=1`).
+
+The server reaches Ollama over the cluster service
+`http://ollama.ollama.svc.cluster.local:11434`. Enter the base URL **without**
+`/v1`: SparkyFitness appends `/v1` for the `ollama` service type.
+`networkpolicy-server.yaml` and `ciliumnetworkpolicy.yaml` allow server egress
+to `ollama/11434`.
+
+Both AI services are admin-created global settings (DB-backed, like Tandoor),
+so every account can use them. Global services may use private URLs without
+`ALLOW_PRIVATE_NETWORK_AI`; that toggle is only needed if users add their own
+private-URL service. Each global service needs `is_active: true` and
+`chat_tool_profile: core` (the app logs a warning when Ollama uses `full`).
+
+```bash
+BASE="https://sparkyfitness.${SECRET_DOMAIN}"
+KEY="$SPARKYFITNESS_ADMIN_API_KEY"   # admin full-scope API key
+
+# Chat service
+curl -fsS -X POST -H "x-api-key: $KEY" -H 'Content-Type: application/json' \
+  "$BASE/api/admin/ai-service-settings/global" -d '{
+    "service_name": "Ollama (local)",
+    "service_type": "ollama",
+    "custom_url": "http://ollama.ollama.svc.cluster.local:11434",
+    "model_name": "qwen2.5:7b-instruct",
+    "is_active": true,
+    "chat_tool_profile": "core"
+  }'
+
+# Vision service, then set it as the global vision default (use the id
+# returned by the POST above)
+curl -fsS -X POST -H "x-api-key: $KEY" -H 'Content-Type: application/json' \
+  "$BASE/api/admin/ai-service-settings/global" -d '{
+    "service_name": "Ollama vision",
+    "service_type": "ollama",
+    "custom_url": "http://ollama.ollama.svc.cluster.local:11434",
+    "model_name": "qwen2.5vl:3b",
+    "is_active": true,
+    "chat_tool_profile": "core"
+  }'
+curl -fsS -X PUT -H "x-api-key: $KEY" -H 'Content-Type: application/json' \
+  "$BASE/api/admin/global-settings" -d '{"default_vision_ai_service_id":"<vision-id>"}'
+```
+
+API keys cannot create other API keys; create the admin full-scope key once
+from the app UI or `POST /api/identity/user/generate-api-key` with a signed-in
+admin session.
+
 ## Notes
 
 - The app strips a trailing slash from the env issuer only when building the

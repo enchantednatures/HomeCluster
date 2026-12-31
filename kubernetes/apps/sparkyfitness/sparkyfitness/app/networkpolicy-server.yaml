@@ -45,6 +45,14 @@ spec:
           protocol: TCP
         - port: 443
           protocol: TCP
+    # Ollama (in-cluster LLM)
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ollama
+      ports:
+        - port: 11434
+          protocol: TCP
     # HBONE overlay to waypoints / ambient destinations
     - to:
         - namespaceSelector: {}

@@ -91,6 +91,15 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # Ollama (in-cluster LLM)
+    - toEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/name: ollama
+            k8s:io.kubernetes.pod.namespace: ollama
+      toPorts:
+        - ports:
+            - port: "11434"
+              protocol: TCP
     # Other HTTPS integrations
     - toEntities:
         - world
