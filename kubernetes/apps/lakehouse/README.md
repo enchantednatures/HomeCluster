@@ -6,11 +6,11 @@ Apache Gravitino (Iceberg REST catalog + REST API/UI) + CloudNative-PG + Rook-Ce
 
 | Component | Source | Notes |
 |---|---|---|
-| Apache Gravitino | Official OCI Helm chart `gravitino-helm` 1.3.11 (image `apache/gravitino:1.3.1`) | REST API + Web UI on 8090, auxiliary Iceberg REST service on 9001 |
-| Gravitino DB | CNPG cluster `gravitino-db` | 1 instance, PostgreSQL 16 (`ghcr.io/cloudnative-pg/postgresql:16.9-22`), storage class `ceph-nvme-block`, barman WAL/backups to `rustfs-store`, nightly `ScheduledBackup` at 03:00 |
+| Apache Gravitino | Official OCI Helm chart `gravitino-helm` 1.3.11 (image `apache/gravitino:2.0.0`) | REST API + Web UI on 8090, auxiliary Iceberg REST service on 9001. Chart 2.0.x is not yet published to the OCI registry, so the 1.3.11 chart is kept with the 2.0.0 image. |
+| Gravitino DB | CNPG cluster `gravitino-db` | 1 instance, PostgreSQL 16 (`ghcr.io/cloudnative-pg/postgresql:16.9-22`), storage class `ceph-block-ssd`, barman WAL/backups to `rustfs-store`, nightly `ScheduledBackup` at 03:00 |
 | Warehouse bucket | Rook-Ceph RGW bucket `lakehouse-warehouse` | Provisioned declaratively by ObjectBucketClaim `lakehouse-warehouse` (storage class `ceph-bucket-retain`); scoped credentials live in the OBC-generated Secret/ConfigMap of the same name |
-| Schema job | `gravitino-schema-v3` Job | Waits for the DB, creates schemas `gravitino` (entity store) and `lakehouse` (Iceberg JDBC catalog), applies the versioned DDL copied from `/opt/gravitino/scripts/postgresql/schema-<version>-postgresql.sql` |
-| Bootstrap job | `gravitino-bootstrap-v6` Job | Authenticates to Gravitino via Authentik OIDC, then performs the phase-1 RBAC migration (creates users `akadmin`/`gravitino-service`, group `Gravitino Admins`, and assigns the group as metalake owner) and creates metalake `lakehouse` and catalog `lakehouse` (provider `lakehouse-iceberg`, JDBC backend, warehouse `s3://lakehouse-warehouse/`, S3 endpoint from the OBC ConfigMap) via the Gravitino REST API. Idempotent (GET-before-POST; tolerates 409) |
+| Schema job | `gravitino-schema-v4` Job | Waits for the DB, creates schemas `gravitino` (entity store) and `lakehouse` (Iceberg JDBC catalog), applies `schema-2.0.0-postgresql.sql` on a fresh DB or `upgrade-1.3.0-to-2.0.0-postgresql.sql` on an existing 1.3 database, and records the version in `gravitino_schema_migration` |
+| Bootstrap job | `gravitino-bootstrap-v7` Job | Authenticates to Gravitino via Authentik OIDC, then performs the phase-1 RBAC migration (creates users `akadmin`/`gravitino-service`, group `Gravitino Admins`, and assigns the group as metalake owner) and creates metalake `lakehouse` and catalog `lakehouse` (provider `lakehouse-iceberg`, JDBC backend, warehouse `s3://lakehouse-warehouse/`, S3 endpoint from the OBC ConfigMap) via the Gravitino REST API. Idempotent (GET-before-POST; tolerates 409) |
 
 ## Architecture
 
@@ -50,7 +50,7 @@ The Postgres JDBC password is stored SOPS-encrypted in git and injected via the 
 
 ### Bootstrap / schema re-run
 
-Jobs are immutable. To re-run either one, bump its version suffix (`-v1` in `gravitino/schema/job.yaml`, `-v3` in `gravitino/bootstrap/job.yaml`), commit, and push. Flux recreates the Job with the new name. Verify with `kubectl -n lakehouse get job`.
+Jobs are immutable. To re-run either one, bump its version suffix (`-v4` in `gravitino/schema/job.yaml`, `-v7` in `gravitino/bootstrap/job.yaml`), commit, and push. Flux recreates the Job with the new name. Verify with `kubectl -n lakehouse get job`.
 
 ### RBAC migration (two phases)
 
@@ -92,7 +92,7 @@ If it isn't Ready, the OCI URL or the chart tag is wrong; the URL points at `oci
 **Schema job failing or pending.** Check the Job logs and the DB cluster:
 
 ```sh
-kubectl -n lakehouse logs job/gravitino-schema-v3
+kubectl -n lakehouse logs job/gravitino-schema-v4
 kubectl -n lakehouse get cluster gravitino-db
 ```
 
@@ -104,7 +104,7 @@ If the CNPG cluster isn't ready, the schema Job stays pending waiting for the da
 flux get kustomizations -A | grep gravitino         # 5x Ready=True
 flux get helmreleases -A | grep gravitino           # Ready=True
 kubectl -n lakehouse get objectbucketclaim lakehouse-warehouse
-kubectl -n lakehouse get job gravitino-schema-v3 gravitino-bootstrap-v6
+kubectl -n lakehouse get job gravitino-schema-v4 gravitino-bootstrap-v7
 kubectl run curl --rm -it --image=curlimages/curl:8.22.0 -n lakehouse -- http://gravitino.lakehouse.svc.cluster.local:8090/health/ready
 ```
 
