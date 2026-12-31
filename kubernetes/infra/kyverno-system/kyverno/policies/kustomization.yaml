@@ -16,3 +16,5 @@ resources:
   - ./cnpg-dragonfly-rbac.yaml
   - ./obc-bucket-owner-guardrail.yaml
   - ./austin-guardrails.yaml
+  - ./retry-container-config-errors.yaml
+  - ./retry-container-config-errors-rbac.yaml

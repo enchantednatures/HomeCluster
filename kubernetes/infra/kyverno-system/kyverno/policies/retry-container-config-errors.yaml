@@ -1,0 +1,75 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/policies.kyverno.io/v1/deletingpolicy.json
+apiVersion: policies.kyverno.io/v1
+kind: DeletingPolicy
+metadata:
+  name: retry-container-config-errors
+  annotations:
+    policies.kyverno.io/title: Retry Pods Stuck in Container Config Errors
+    policies.kyverno.io/category: Reliability
+    policies.kyverno.io/severity: medium
+    kyverno.io/kyverno-version: 1.20.0
+    policies.kyverno.io/minversion: 1.20.0
+    kyverno.io/kubernetes-version: "1.30"
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/description: >-
+      Deletes controller-managed Pods that remain stuck in CreateContainerError
+      or CreateContainerConfigError for over 10 minutes so their owner can
+      recreate them. DaemonSet-owned Pods, static/mirror Pods, Pods with hostPath
+      volumes, and core system namespaces are excluded.
+spec:
+  schedule: "* * * * *"
+  deletionPropagationPolicy: Background
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - ""
+        apiVersions:
+          - v1
+        operations:
+          - "*"
+        resources:
+          - pods
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - kube-system
+            - kube-public
+            - kube-node-lease
+            - kyverno-system
+            - flux-system
+  conditions:
+    - name: older-than-grace-period
+      expression: >-
+        time.now() - timestamp(object.metadata.creationTimestamp) > duration("10m")
+    - name: controller-managed
+      expression: >-
+        has(object.metadata.ownerReferences) &&
+        object.metadata.ownerReferences.size() > 0
+    - name: not-static-pod
+      expression: >-
+        !has(object.metadata.annotations) ||
+        !('kubernetes.io/config.mirror' in object.metadata.annotations)
+    - name: not-daemonset-owned
+      expression: >-
+        !has(object.metadata.ownerReferences) ||
+        !object.metadata.ownerReferences.exists(o, o.kind == 'DaemonSet')
+    - name: no-hostpath-volumes
+      expression: >-
+        !(has(object.spec.volumes) &&
+        object.spec.volumes.exists(v, has(v.hostPath)))
+    - name: container-config-error
+      expression: >-
+        has(object.status) &&
+        ((has(object.status.initContainerStatuses) &&
+          object.status.initContainerStatuses.exists(c,
+            has(c.state.waiting) &&
+            has(c.state.waiting.reason) &&
+            c.state.waiting.reason in ['CreateContainerError', 'CreateContainerConfigError'])) ||
+        (has(object.status.containerStatuses) &&
+          object.status.containerStatuses.exists(c,
+            has(c.state.waiting) &&
+            has(c.state.waiting.reason) &&
+            c.state.waiting.reason in ['CreateContainerError', 'CreateContainerConfigError'])))
