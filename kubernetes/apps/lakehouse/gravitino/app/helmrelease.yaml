@@ -89,7 +89,7 @@ spec:
         protocol: TCP
         name: http1
         targetPort: 9001
-    replicas: 1
+    replicas: 0
     podLabels:
       istio.io/dataplane-mode: none
     readinessProbe:
