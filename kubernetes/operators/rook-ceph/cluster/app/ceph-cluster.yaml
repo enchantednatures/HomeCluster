@@ -6,6 +6,7 @@ metadata:
   name: rook-ceph
   namespace: rook-ceph
   annotations:
+    storage-migration/cache-ssd-wiped: "2026-12-30T05:06Z"
     storage-migration/disk2-wiped: "2026-12-30T02:31Z"
     storage-migration/disk3-wiped: "2026-12-24T14:54Z"
     storage-migration/disk4-wiped: "2026-12-23T18:56Z"
@@ -341,10 +342,15 @@ spec:
           deviceClass: nvme
       # tower: former Unraid array HDDs form the replica-1 hdd-economy media
       # tier. Only devices whose data has been copied and verified are listed
-      # here; adding one lets Rook wipe and claim it. The 1TB WDC cache SSD is
-      # held back until its configs are preserved, then joins the ssd class.
+      # here; adding one lets Rook wipe and claim it. The 1TB WDC cache SSD was
+      # wiped 2026-12-30 and is pinned per-device to the ssd class.
       - name: "tower"
         devices:
+          # cache SSD: 1TB WDC WDS100T2B0A, wiped 2026-12-30; approved
+          # appdata/VM/media/s4 contents discarded, joins default~ssd.
+          - name: "/dev/disk/by-id/wwn-0x5001b444a767d64e"
+            config:
+              deviceClass: ssd
           # disk2: 8TB HDD, media/photos verified 2026-12-29; duplicate-photos
           # hash-compared with all 108,737 files matched 2026-12-24; old s4
           # backups intentionally discarded.
