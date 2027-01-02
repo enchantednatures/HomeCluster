@@ -51,7 +51,7 @@ spec:
           - 1000
       containers:
         - name: sso
-          image: "frappe/erpnext:v16.64.1"
+          image: "frappe/erpnext:v16.64.2"
           imagePullPolicy: IfNotPresent
           command:
             - bash
