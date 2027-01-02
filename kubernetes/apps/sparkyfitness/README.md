@@ -145,11 +145,31 @@ so every account can use them. Global services may use private URLs without
 private-URL service. Each global service needs `is_active: true` and
 `chat_tool_profile: core` (the app logs a warning when Ollama uses `full`).
 
+Order matters: SparkyFitness picks the newest active global service
+(`ORDER BY created_at DESC LIMIT 1`) as the text/chat fallback. Create the
+vision service first and the chat service **last**; if the chat service is
+older, chat selects the vision model and Ollama rejects tools with
+`registry.ollama.ai/library/qwen2.5vl:3b does not support tools`. `PUT` does
+not change `created_at`; delete and recreate the chat service to reorder it.
+
 ```bash
 BASE="https://sparkyfitness.${SECRET_DOMAIN}"
 KEY="$SPARKYFITNESS_ADMIN_API_KEY"   # admin full-scope API key
 
-# Chat service
+# Vision service, set as the global vision default (use the id returned below)
+VISION_ID=$(curl -fsS -X POST -H "x-api-key: $KEY" -H 'Content-Type: application/json' \
+  "$BASE/api/admin/ai-service-settings/global" -d '{
+    "service_name": "Ollama vision",
+    "service_type": "ollama",
+    "custom_url": "http://ollama.ollama.svc.cluster.local:11434",
+    "model_name": "qwen2.5vl:3b",
+    "is_active": true,
+    "chat_tool_profile": "core"
+  }' | jq -r .id)
+curl -fsS -X PUT -H "x-api-key: $KEY" -H 'Content-Type: application/json' \
+  "$BASE/api/admin/global-settings" -d "{\"default_vision_ai_service_id\":\"$VISION_ID\"}"
+
+# Chat service — create last so it is the newest global service
 curl -fsS -X POST -H "x-api-key: $KEY" -H 'Content-Type: application/json' \
   "$BASE/api/admin/ai-service-settings/global" -d '{
     "service_name": "Ollama (local)",
@@ -159,20 +179,6 @@ curl -fsS -X POST -H "x-api-key: $KEY" -H 'Content-Type: application/json' \
     "is_active": true,
     "chat_tool_profile": "core"
   }'
-
-# Vision service, then set it as the global vision default (use the id
-# returned by the POST above)
-curl -fsS -X POST -H "x-api-key: $KEY" -H 'Content-Type: application/json' \
-  "$BASE/api/admin/ai-service-settings/global" -d '{
-    "service_name": "Ollama vision",
-    "service_type": "ollama",
-    "custom_url": "http://ollama.ollama.svc.cluster.local:11434",
-    "model_name": "qwen2.5vl:3b",
-    "is_active": true,
-    "chat_tool_profile": "core"
-  }'
-curl -fsS -X PUT -H "x-api-key: $KEY" -H 'Content-Type: application/json' \
-  "$BASE/api/admin/global-settings" -d '{"default_vision_ai_service_id":"<vision-id>"}'
 ```
 
 API keys cannot create other API keys; create the admin full-scope key once
