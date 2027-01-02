@@ -23,7 +23,7 @@ spec:
   chart:
     spec:
       chart: kube-prometheus-stack
-      version: 96.11.0 # datasource=helm depName=kube-prometheus-stack repository=oci://ghcr.io/prometheus-community/charts
+      version: 97.3.1 # datasource=helm depName=kube-prometheus-stack repository=oci://ghcr.io/prometheus-community/charts
       sourceRef:
         kind: HelmRepository
         name: prometheus-community
